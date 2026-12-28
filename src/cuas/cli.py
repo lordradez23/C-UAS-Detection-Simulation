@@ -1,12 +1,16 @@
-"""Command line: ``cuas validate`` and ``cuas run``."""
+"""Command line: ``cuas validate``, ``cuas run`` and ``cuas report``."""
 
 import argparse
+import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from cuas.runner import run
+from cuas.evaluate.report import Report, ReportError, score
+from cuas.runner import EVENTS_FILE, run
 from cuas.scenario import Scenario, ScenarioError, load_scenario
+
+REPORT_FILE = "report.json"
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -16,16 +20,29 @@ def _parser() -> argparse.ArgumentParser:
     validate = commands.add_parser("validate", help="check a scenario file without running it")
     validate.add_argument("scenario", type=Path)
 
-    execute = commands.add_parser("run", help="run a scenario and record it")
+    execute = commands.add_parser("run", help="run a scenario, record it and score it")
     execute.add_argument("scenario", type=Path)
     execute.add_argument("--seed", type=int, help="override the scenario's seed")
     execute.add_argument("--out", type=Path, help="output folder (default runs/NAME-SEED)")
+
+    report = commands.add_parser("report", help="score a recorded run again")
+    report.add_argument("directory", type=Path)
     return parser
+
+
+def _score(directory: Path) -> Report:
+    result = score(directory / EVENTS_FILE)
+    text = json.dumps(result.as_dict(), indent=2) + "\n"
+    (directory / REPORT_FILE).write_text(text, encoding="utf-8")
+    return result
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
+        if args.command == "report":
+            print(_score(args.directory))
+            return 0
         scenario = load_scenario(args.scenario)
         if args.command == "validate":
             print(f"{args.scenario}: valid")
@@ -36,11 +53,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             scenario = Scenario.model_validate(scenario.model_dump() | {"seed": args.seed})
         out = args.out or Path("runs") / f"{scenario.name}-{scenario.seed}"
         result = run(scenario, out)
-    except (ScenarioError, OSError) as error:
+        report = _score(out)
+    except (ScenarioError, ReportError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     print(f"scenario {scenario.name}, seed {scenario.seed}")
     print(f"events   {result.events}")
     print(f"sha256   {result.sha256}")
     print(f"saved to {result.directory}")
+    print()
+    print(report)
     return 0

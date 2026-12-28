@@ -290,6 +290,7 @@ Rows are evaluated in order; the first match applies.
 
 ### 7.3 Statistical rules
 - **Sample size.** 385 runs give ±0.03 at 95% confidence around a proportion of 0.90.
+- **GOSPA** uses order 2 and a 100 m cutoff on 3D position, over confirmed tracks sampled every second. An estimate over 100 m from every target counts as one false track and one miss.
 - **Proportions** use Wilson intervals; paired binary outcomes use McNemar's test.
 - **GOSPA differences** use paired bootstrap intervals over seeds.
 - **Alert rates** use exact Poisson intervals. Zero events requires at least 3.0 simulated hours to support "below 1 per hour"; 100 hours are planned.

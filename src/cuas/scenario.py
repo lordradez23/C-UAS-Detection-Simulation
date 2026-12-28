@@ -61,6 +61,15 @@ class Site(Config):
     zones: Annotated[tuple[Zone, ...], Field(min_length=1)]
 
 
+class RadarAccuracy(Config):
+    """Standard deviation of each radar measurement. Assumed, generic values."""
+
+    range_m: Positive = 2.0
+    azimuth_deg: Positive = 0.3
+    elevation_deg: Positive = 0.5
+    radial_velocity_mps: Positive = 0.5
+
+
 class Sensor(Config):
     id: Identifier
     kind: SensorKind
@@ -69,6 +78,13 @@ class Sensor(Config):
     coverage_m: Positive
     latency_s: NonNegative = 0.0
     latency_jitter_s: NonNegative = 0.0
+    radar_accuracy: RadarAccuracy | None = None
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        if (self.kind is SensorKind.RADAR) != (self.radar_accuracy is not None):
+            raise ValueError("radar_accuracy is required for a radar and invalid for other sensors")
+        return self
 
 
 class Platform(StrEnum):
@@ -129,6 +145,7 @@ class Scenario(Config):
     seed: Annotated[int, Field(ge=0, lt=2**63)]
     duration_s: Positive
     step_s: Positive = 0.05
+    report_period_s: Positive = 1.0  # how often tracks and truth are recorded for scoring
     site: Site
     sensors: Annotated[tuple[Sensor, ...], Field(min_length=1)]
     targets: tuple[Target, ...] = ()
@@ -138,6 +155,8 @@ class Scenario(Config):
     def _check(self) -> Self:
         if not _is_multiple(self.duration_s, self.step_s):
             raise ValueError("duration_s must be a multiple of step_s")
+        if not _is_multiple(self.report_period_s, self.step_s):
+            raise ValueError("report_period_s must be a multiple of step_s")
         for sensor in self.sensors:
             if not _is_multiple(sensor.period_s, self.step_s):
                 raise ValueError(f"sensor '{sensor.id}': period_s must be a multiple of step_s")

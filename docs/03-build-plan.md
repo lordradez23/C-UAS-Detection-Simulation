@@ -44,6 +44,25 @@ flowchart LR
 
 Phases 2 and 3 are independent of each other, as are 7 and 8.
 
+### Progress
+
+| Phase | State | Evidence |
+|---|---|---|
+| 0 | Complete | Same seed gives an identical recording in separate processes |
+| 1 | Complete | `cuas run` prints a GOSPA score; the ground-truth isolation tests pass; GOSPA agrees with Stone Soup on randomly generated cases |
+
+**Phase 1 check, scenario S1, 100 seeds (100 to 199), idealised radar:**
+
+| Measure | Mean | Range over seeds |
+|---|---|---|
+| Mean GOSPA | 16.0 m | 13.1 to 19.7 m |
+| Horizontal RMSE at 1–2 km, tracked | 5.9 m | 3.5 to 8.2 m |
+| Same, raw radar plots without tracking | 9.3 m | 6.8 to 11.6 m |
+
+The two RMSE rows are not measured identically: the tracked error includes sensor delay, and the raw error does not. These figures check the pipeline. They are not evidence for the performance requirements, which need the realistic radar of Phase 2.
+
+**Known limitation:** the filter is slightly overconfident. Across eight repeats of the consistency test, average normalised squared error was about 6.1 against an ideal of 6.0. It stayed within the 95% bounds at the end of every repeat.
+
 ## 3. Explanation check
 
 At the end of each phase, without notes, you should be able to answer the phase's question aloud. If not, the phase is not finished, whatever the tests say.

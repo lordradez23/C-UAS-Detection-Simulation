@@ -10,7 +10,7 @@ from typing import Annotated, Literal, Self
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 Probability = Annotated[float, Field(ge=0.0, le=1.0)]
 Time = Annotated[float, Field(ge=0.0, description="Seconds since scenario start")]
@@ -39,6 +39,7 @@ class ObjectClass(StrEnum):
 
 
 # Order of the measurement vector for each sensor. Metres, radians, metres per second.
+# Azimuth is clockwise from north; positive radial velocity means moving away.
 MEASUREMENT_AXES: dict[SensorKind, tuple[str, ...]] = {
     SensorKind.RADAR: ("range", "azimuth", "elevation", "radial_velocity"),
     SensorKind.RF: ("azimuth",),
@@ -69,7 +70,7 @@ class Plot(Message):
     arrived_at: Time
     measurement: tuple[float, ...]
     covariance: Matrix
-    snr_db: float
+    snr_db: float | None = None  # None where the sensor model does not compute it
     signature_ref: str | None = None
 
     @model_validator(mode="after")
@@ -98,8 +99,8 @@ class Track(Message):
     status: TrackStatus
     state: tuple[float, float, float, float, float, float]
     covariance: Matrix
-    existence: Probability
-    emission: Probability
+    existence: Probability | None = None  # None until the tracker estimates it (Phase 4)
+    emission: Probability | None = None
     class_probabilities: dict[ObjectClass, Probability]
     sensor_ids: tuple[str, ...]
 
@@ -137,6 +138,14 @@ class Alert(Message):
     state: AlertState
     raised_at: Time
     updated_at: Time
+
+
+class SensorSite(Message):
+    """What the detection domain is told about an installed sensor."""
+
+    sensor_id: str
+    sensor_kind: SensorKind
+    position: Vector3
 
 
 class SensorHealth(StrEnum):

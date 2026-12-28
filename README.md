@@ -4,7 +4,9 @@ Final-year project: *Design and Simulation of an Unauthorized UAV/Drone Detectio
 
 A physics-based, fully simulated multi-sensor system (radar, passive RF, acoustic, EO/IR) that detects, tracks and classifies small drones, decides whether each is authorised, and measures its own performance statistically. Detection only: no jamming, spoofing or interception.
 
-**Status:** Phase 0 (foundation) of the [build plan](docs/03-build-plan.md) is in place: scenario files, message formats, repeatable random streams, event recording and automated checks. Targets do not move and sensors do not detect anything yet; that starts in Phase 1.
+**Status:** Phases 0 and 1 of the [build plan](docs/03-build-plan.md) are complete. One drone flies its route, a radar measures it, a Kalman filter tracks it, and the recording is scored against the true position.
+
+**What the numbers do not mean yet:** the Phase 1 radar is idealised. It never misses a target in range and never raises a false alarm, so results show that the tracking works, not how well drones are detected. The RF, acoustic and camera sensors only report that they are running.
 
 ## Run it
 
@@ -18,7 +20,13 @@ uv sync --locked
 uv run cuas run scenarios/s1-single-inbound.yaml
 ```
 
-This records the run in `runs/s1-single-inbound-1/`: every message in `events.jsonl`, and the seed, code revision and content hash in `manifest.json`. The same scenario, seed and code always give the same hash.
+This records the run in `runs/s1-single-inbound-1/`: every message in `events.jsonl`, the seed, code revision and content hash in `manifest.json`, and the scores in `report.json`. The same scenario, seed and code always give the same hash.
+
+Score a recording again without rerunning it:
+
+```bash
+uv run cuas report runs/s1-single-inbound-1
+```
 
 ```bash
 uv run pytest --cov

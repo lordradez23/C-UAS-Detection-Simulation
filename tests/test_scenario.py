@@ -28,6 +28,8 @@ def test_shipped_scenarios_load(path: Path) -> None:
         (("sensors", 1, "id"), "radar-1", "sensors: duplicate id radar-1"),
         (("sensors", 0, "period_s"), 0.07, "sensor 'radar-1': period_s must be a multiple"),
         (("sensors", 0, "latency_s"), float("nan"), "sensors.0.latency_s: "),
+        (("sensors", 0, "radar_accuracy"), None, "sensors.0: radar_accuracy is required"),
+        (("report_period_s",), 0.07, "report_period_s must be a multiple of step_s"),
         (("targets", 0, "speed_mps"), 90, "targets.0: speed_mps must be 0 to 20"),
         (("targets", 0, "waypoints"), [[0, 0, -1]], "targets.0: waypoints must not be below"),
         (("targets", 0, "waypoints"), [[0, 0, 1], [0, 0, 1]], "targets.0: consecutive"),

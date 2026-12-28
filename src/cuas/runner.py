@@ -1,18 +1,20 @@
-"""Runs a scenario and records it."""
+"""Runs a scenario through the simulator and the tracker, and records everything."""
 
 import json
 import platform
 import subprocess
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import numpy as np
 
 from cuas import __version__
-from cuas.contracts import SCHEMA_VERSION
+from cuas.contracts import SCHEMA_VERSION, SensorSite
+from cuas.detect.tracker import SingleTargetTracker, TrackerSettings
 from cuas.eventlog import EventLog
 from cuas.scenario import Scenario
-from cuas.sim.schedule import sensor_reports
+from cuas.sim.motion import world_at
+from cuas.sim.schedule import SensorReport, sensor_reports
 
 EVENTS_FILE = "events.jsonl"
 MANIFEST_FILE = "manifest.json"
@@ -40,17 +42,57 @@ def _source_revision() -> str:
     return completed.stdout.strip()
 
 
-def run(scenario: Scenario, directory: Path) -> RunResult:
+def _simulate(scenario: Scenario, tracker: SingleTargetTracker, log: EventLog) -> None:
+    """Deliver reports as they arrive; sample truth and tracks at regular times.
+
+    A sample at time t uses only reports that had arrived by t, so tracking error
+    includes the effect of sensor delay.
+    """
+
+    def deliver(report: SensorReport) -> None:
+        log.append(report.status)
+        for plot in report.plots:
+            log.append(plot)
+        tracker.process(report.plots)
+
+    reports = sensor_reports(scenario)
+    pending = next(reports, None)
+    period_steps = round(scenario.report_period_s / scenario.step_s)
+    for step in range(0, round(scenario.duration_s / scenario.step_s) + 1, period_steps):
+        now = step * scenario.step_s
+        while pending is not None and pending.status.arrived_at <= now:
+            deliver(pending)
+            pending = next(reports, None)
+        log.append({"type": "sample", "time": now})
+        for truth in world_at(scenario, now):
+            log.append(truth)
+        for track in tracker.tracks_at(now):
+            log.append(track)
+    while pending is not None:
+        deliver(pending)
+        pending = next(reports, None)
+
+
+def run(scenario: Scenario, directory: Path, settings: TrackerSettings | None = None) -> RunResult:
     """Run into ``directory``, which must not already hold a run."""
     directory.mkdir(parents=True, exist_ok=True)
     if any((directory / name).exists() for name in (EVENTS_FILE, MANIFEST_FILE)):
         raise FileExistsError(f"{directory} already contains a run")
 
-    config = scenario.model_dump(mode="json")
+    settings = settings or TrackerSettings()
+    sites = [
+        SensorSite(sensor_id=s.id, sensor_kind=s.kind, position=s.position)
+        for s in scenario.sensors
+    ]
+    header = {
+        "type": "header",
+        "schema_version": SCHEMA_VERSION,
+        "scenario": scenario.model_dump(mode="json"),
+        "tracker": asdict(settings),
+    }
     with EventLog(directory / EVENTS_FILE) as log:
-        log.append({"type": "header", "schema_version": SCHEMA_VERSION, "scenario": config})
-        for report in sensor_reports(scenario):
-            log.append(report)
+        log.append(header)
+        _simulate(scenario, SingleTargetTracker(sites, settings), log)
 
     # Environment details stay out of the hashed log so they cannot disguise or fake a change.
     manifest = {

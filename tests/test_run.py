@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from cuas.cli import main
-from cuas.contracts import SensorStatus
+from cuas.contracts import Plot, SensorStatus
 from cuas.eventlog import read_events
 from cuas.runner import run
 from cuas.scenario import Scenario
@@ -35,18 +35,19 @@ def test_same_seed_gives_identical_log_in_separate_processes(tmp_path: Path) -> 
 def test_different_seed_gives_different_log(tmp_path: Path, reference: Scenario) -> None:
     other = reference.model_copy(update={"seed": 2})
     a, b = list(sensor_reports(reference)), list(sensor_reports(other))
-    assert [r.arrived_at for r in a] != [r.arrived_at for r in b]
+    assert [r.status.arrived_at for r in a] != [r.status.arrived_at for r in b]
 
 
 @pytest.mark.req("SRS-EXP-02")
 def test_removing_a_sensor_leaves_the_others_unchanged(reference: Scenario) -> None:
     fewer = reference.model_copy(update={"sensors": reference.sensors[1:]})
-    expected = [r for r in sensor_reports(reference) if r.sensor_id != reference.sensors[0].id]
+    removed = reference.sensors[0].id
+    expected = [r for r in sensor_reports(reference) if r.status.sensor_id != removed]
     assert list(sensor_reports(fewer)) == expected
 
 
 def test_reports_follow_schedule_and_arrive_in_order(reference: Scenario) -> None:
-    reports = list(sensor_reports(reference))
+    reports = [r.status for r in sensor_reports(reference)]
     arrivals = [r.arrived_at for r in reports]
     assert arrivals == sorted(arrivals)
     assert arrivals[-1] <= reference.duration_s
@@ -69,7 +70,12 @@ def test_record_holds_everything_needed_to_repeat_the_run(
     manifest = json.loads((tmp_path / "manifest.json").read_text())
 
     assert Scenario.model_validate(header["scenario"]) == reference
-    assert [SensorStatus.model_validate(e) for e in events] == list(sensor_reports(reference))
+    expected = list(sensor_reports(reference))
+    statuses = [SensorStatus.model_validate(e) for e in events if e["type"] == "sensor_status"]
+    plots = [Plot.model_validate(e) for e in events if e["type"] == "plot"]
+    assert statuses == [report.status for report in expected]
+    assert plots == [plot for report in expected for plot in report.plots]
+    assert "tracker" in header
     digest = hashlib.sha256((tmp_path / "events.jsonl").read_bytes()).hexdigest()
     assert digest == result.sha256 == manifest["sha256"]
     assert manifest["seed"] == reference.seed

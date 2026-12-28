@@ -1,0 +1,134 @@
+"""Scores a recorded run. Reads only the recording, never the live system."""
+
+import math
+from collections import defaultdict
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+import numpy as np
+
+from cuas.contracts import SCHEMA_VERSION, Track, TrackStatus
+from cuas.evaluate.gospa import gospa
+from cuas.eventlog import read_events
+from cuas.geometry import Array
+from cuas.sim.truth import TruthState
+
+GOSPA_CUTOFF_M = 100.0
+GOSPA_ORDER = 2.0
+ACCURACY_BAND_M = (1000.0, 2000.0)  # SRS-PRF-04
+
+
+class ReportError(Exception):
+    """The recording cannot be scored."""
+
+
+@dataclass(frozen=True)
+class Report:
+    """Scores for confirmed tracks. None means there was nothing to measure."""
+
+    scenario: str
+    seed: int
+    samples: int
+    gospa_cutoff_m: float
+    mean_gospa_m: float | None
+    missed_fraction: float | None  # of target samples
+    false_track_samples: int
+    first_confirmed_s: float | None
+    first_confirmed_range_m: float | None
+    horizontal_rmse_m: float | None
+    horizontal_rmse_1_to_2_km_m: float | None
+
+    def as_dict(self) -> dict[str, object]:
+        return asdict(self)
+
+    def __str__(self) -> str:
+        def show(value: float | None, unit: str) -> str:
+            return "not measured" if value is None else f"{value:.1f} {unit}"
+
+        missed = None if self.missed_fraction is None else 100 * self.missed_fraction
+        return "\n".join(
+            [
+                f"mean GOSPA          {show(self.mean_gospa_m, 'm')} "
+                f"(cutoff {self.gospa_cutoff_m:g} m, {self.samples} samples)",
+                f"targets missed      {show(missed, '% of samples')}",
+                f"false tracks        {self.false_track_samples} samples",
+                f"first confirmed     {show(self.first_confirmed_range_m, 'm')} "
+                f"at {show(self.first_confirmed_s, 's')}",
+                f"horizontal RMSE     {show(self.horizontal_rmse_m, 'm')}",
+                f"  at 1 to 2 km      {show(self.horizontal_rmse_1_to_2_km_m, 'm')}",
+            ]
+        )
+
+
+def _positions(states: list[TruthState] | list[Track]) -> Array:
+    return np.array([s.state[:3] for s in states], dtype=np.float64).reshape(-1, 3)
+
+
+def _rmse(errors: list[float]) -> float | None:
+    return math.sqrt(sum(e * e for e in errors) / len(errors)) if errors else None
+
+
+def score(events_file: Path) -> Report:
+    events = read_events(events_file)
+    header = next(events, None)
+    if header is None or header.get("type") != "header":
+        raise ReportError(f"{events_file}: no header")
+    if header["schema_version"] != SCHEMA_VERSION:
+        raise ReportError(
+            f"{events_file}: recorded in format {header['schema_version']}, "
+            f"this version reads {SCHEMA_VERSION}"
+        )
+
+    truths: dict[float, list[TruthState]] = defaultdict(list)
+    tracks: dict[float, list[Track]] = defaultdict(list)
+    times: list[float] = []
+    for event in events:
+        if event["type"] == "sample":
+            times.append(event["time"])
+        elif event["type"] == "truth":
+            truths[event["time"]].append(TruthState.model_validate(event))
+        elif event["type"] == "track":
+            track = Track.model_validate(event)
+            if track.status is TrackStatus.CONFIRMED:
+                tracks[track.time].append(track)
+
+    distances: list[float] = []
+    missed = false = 0
+    errors: list[float] = []
+    band_errors: list[float] = []
+    first: tuple[float, float] | None = None
+    for time in times:
+        actual, estimated = _positions(truths[time]), _positions(tracks[time])
+        result = gospa(actual, estimated, GOSPA_CUTOFF_M, GOSPA_ORDER)
+        distances.append(result.distance)
+        missed += result.missed
+        false += result.false
+        if len(actual) == 0 or len(estimated) == 0:
+            continue
+        # RMSE and range follow the nearest target; with several targets GOSPA is the fair score.
+        for position in estimated:
+            nearest = actual[np.argmin(np.linalg.norm(actual - position, axis=1))]
+            if np.linalg.norm(nearest - position) >= GOSPA_CUTOFF_M:
+                continue
+            error = math.dist(position[:2], nearest[:2])
+            ground_range = math.hypot(nearest[0], nearest[1])
+            errors.append(error)
+            if ACCURACY_BAND_M[0] <= ground_range <= ACCURACY_BAND_M[1]:
+                band_errors.append(error)
+            if first is None:
+                first = (time, ground_range)
+
+    target_samples = sum(len(truths[time]) for time in times)
+    return Report(
+        scenario=header["scenario"]["name"],
+        seed=header["scenario"]["seed"],
+        samples=len(times),
+        gospa_cutoff_m=GOSPA_CUTOFF_M,
+        mean_gospa_m=float(np.mean(distances)) if distances else None,
+        missed_fraction=missed / target_samples if target_samples else None,
+        false_track_samples=false,
+        first_confirmed_s=first[0] if first else None,
+        first_confirmed_range_m=first[1] if first else None,
+        horizontal_rmse_m=_rmse(errors),
+        horizontal_rmse_1_to_2_km_m=_rmse(band_errors),
+    )

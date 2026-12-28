@@ -4,7 +4,12 @@ version = "0.1.0"
 description = "Simulation of an unauthorised drone detection system for restricted airspace"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
-dependencies = ["numpy>=2.0", "pydantic>=2.8", "pyyaml>=6.0"]
+dependencies = [
+    "numpy>=2.0",
+    "pydantic>=2.8",
+    "pyyaml>=6.0",
+    "scipy>=1.18.1",
+]
 
 [project.scripts]
 cuas = "cuas.cli:main"
@@ -17,6 +22,8 @@ dev = [
   "pytest>=8.0",
   "pytest-cov>=5.0",
   "ruff>=0.6",
+  "scipy-stubs>=1.18.1.3",
+  "stonesoup>=1.9.1",
   "types-pyyaml>=6.0",
 ]
 
@@ -45,6 +52,11 @@ strict = true
 files = ["src", "tests"]
 plugins = ["pydantic.mypy"]
 
+[[tool.mypy.overrides]]
+module = "stonesoup.*"
+ignore_missing_imports = true
+follow_imports = "skip"
+
 [tool.ruff]
 line-length = 100
 src = ["src", "tests"]
@@ -61,6 +73,13 @@ name = "Detection never imports the simulation or evaluation domains"
 type = "forbidden"
 source_modules = ["cuas.detect", "cuas.contracts"]
 forbidden_modules = ["cuas.sim", "cuas.evaluate", "cuas.scenario", "cuas.runner"]
+
+# The scorer works from the recording alone, so any run can be re-scored later.
+[[tool.importlinter.contracts]]
+name = "Evaluation never imports the detection domain or live simulation"
+type = "forbidden"
+source_modules = ["cuas.evaluate"]
+forbidden_modules = ["cuas.detect", "cuas.runner", "cuas.sim.motion", "cuas.sim.radar", "cuas.sim.schedule"]
 
 [[tool.importlinter.contracts]]
 name = "Simulation never imports the detection or evaluation domains"
