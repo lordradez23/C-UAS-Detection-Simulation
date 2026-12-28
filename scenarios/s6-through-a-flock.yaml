@@ -1,0 +1,16 @@
+# S6: a drone that flies through a flock (SRS section 7.4).
+extends: common/reference-site.yaml
+name: s6-through-a-flock
+description: Bird and drone detections overlap in space and time
+seed: 1
+duration_s: 150
+
+flocks:
+  - {id: gulls, count: 20, style: flapping, centre: [0, 1500, 100], radius_m: 200, speed_mps: 12, spread_m: 40}
+
+targets:
+  - id: intruder-1
+    platform: multirotor
+    speed_mps: 18
+    waypoints: [[0, 3500, 100], [0, 800, 100]]
+    emitting: true

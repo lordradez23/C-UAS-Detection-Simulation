@@ -1,0 +1,11 @@
+# S5: birds and no drone (SRS section 7.4). Any drone alert is false.
+extends: common/reference-site.yaml
+name: s5-birds-only
+description: Dense bird activity, both flapping and soaring
+seed: 1
+duration_s: 300
+
+flocks:
+  - {id: gulls, count: 15, style: flapping, centre: [600, 900, 80], radius_m: 700, speed_mps: 12, spread_m: 35}
+  - {id: starlings, count: 25, style: flapping, centre: [-900, 1200, 70], radius_m: 400, speed_mps: 15, spread_m: 30}
+  - {id: kites, count: 4, style: soaring, centre: [300, 1800, 220], radius_m: 60, speed_mps: 10, spread_m: 60}
