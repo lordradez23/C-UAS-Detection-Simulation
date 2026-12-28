@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from cuas.contracts import Plot, SensorHealth, SensorKind, SensorStatus
 from cuas.rng import stream
 from cuas.scenario import Scenario, Sensor
+from cuas.sim.acoustic import AcousticSensor
 from cuas.sim.echo import SensorModel
 from cuas.sim.radar import make_radar
 from cuas.sim.rf import RfSensor
@@ -33,6 +34,8 @@ def _make_sensor(scenario: Scenario, world: World, sensor: Sensor) -> SensorMode
             return make_radar(scenario, world, sensor)
         case SensorKind.RF:
             return RfSensor(scenario, world, sensor)
+        case SensorKind.ACOUSTIC:
+            return AcousticSensor(scenario, world, sensor)
         case _:
             return _StatusOnly()
 
