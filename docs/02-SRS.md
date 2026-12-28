@@ -83,12 +83,14 @@ flowchart TB
     W --> RF[Passive RF]
     W --> AC[Acoustic]
     W --> EO[EO/IR]
+    W --> RID[Broadcast ID receiver]
   end
   subgraph DET[Detection domain: no access to truth]
     BUS[[Plots]] --> TRK[Association, IMM, existence and emission]
     TRK --> CLS[Classifier]
     TRK --> THR[Authorisation and threat]
     CLS --> THR
+    RID --> THR
     THR --> AL[Alert manager]
     TRK -.cue.-> SM[Sensor manager]
   end
@@ -96,6 +98,7 @@ flowchart TB
     REC[(Event log)] --> MET[Metrics and statistics]
   end
   RAD & RF & AC & EO --> BUS
+  RID --> REC
   SM -.dwell and pointing requests.-> RAD & EO
   W -->|truth| REC
   BUS & TRK & AL --> REC
@@ -149,6 +152,7 @@ Each random process (every target, sensor and noise source) draws from its own s
 | SRS-SCN-05 | The system shall model line-of-sight occlusion by terrain and buildings. | M | T |
 | SRS-SCN-06 | The system shall model rain, fog, wind, ambient noise and illumination, and apply each to the sensors it affects. | M | T |
 | SRS-SCN-07 | The system shall allow each drone to be transmitting, radio-silent, or to change state during flight. | M | T |
+| SRS-SCN-09 | The system shall simulate broadcast identity reports that are correct, absent or falsified, as set per drone. | M | T |
 | SRS-SCN-08 | The system should import trajectories from PX4 flight logs. | S | T |
 
 ### 4.2 Sensors
