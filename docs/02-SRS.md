@@ -363,7 +363,7 @@ The same detection rule applies with 3 dB† variation. Ambient noise is 45 dB�
 
 The implemented curve is $P_D = x^4/(1+x^4)$ with $x$ = pixels × remaining contrast / 8†. Contrast falls as $e^{-3.912R/V}$ for visibility $V$ (Koschmieder), a third as fast in IR†, and with rain. The two channels are treated as independent and share a 2°† field of view and a 60°/s† mount.
 
-**Weather on radar.** Rain attenuation follows ITU-R P.838-3 (horizontal polarisation): 0.57 dB/km each way at 25 mm/h. Rain backscatter is not modelled. Wind speeds up vegetation clutter by 0.05 m/s† per m/s.
+**Weather on radar.** Rain attenuation follows ITU-R P.838-3 (horizontal polarisation): 0.59 dB/km each way at 25 mm/h. Rain backscatter is not modelled. Wind speeds up vegetation clutter by 0.05 m/s† per m/s.
 
 **Terrain and buildings.** Hills are smooth bell shapes and buildings are boxes on level ground. Either blocks radar and camera completely and weakens RF and sound. Diffraction and reflections are not modelled.
 

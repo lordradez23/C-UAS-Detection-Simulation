@@ -183,13 +183,13 @@ def test_scenario_selects_the_radar_model(reference: Scenario) -> None:
 
 @pytest.mark.req("SRS-SCN-06")
 def test_rain_lowers_detection(reference: Scenario) -> None:
-    """25 mm/h at 9.4 GHz costs 0.57 dB/km each way: 3.4 dB over 3 km out and back."""
+    """25 mm/h at 9.4 GHz costs 0.59 dB/km each way: 3.5 dB over 3 km out and back."""
     wet = reference.model_copy(
         update={"weather": reference.weather.model_copy(update={"rain_mm_h": 25})}
     )
     n = 3000
     loss_db = 2 * 3 * radar_rain_loss_db_per_km(RADAR.frequency_hz, 25)
-    assert loss_db == pytest.approx(3.4, abs=0.2)
+    assert loss_db == pytest.approx(3.53, abs=0.02)
     for scenario, loss in ((reference, 0.0), (wet, loss_db)):
         radar = radar_for(scenario, drone(3000))
         hits = sum(bool(radar.target_echoes(0.0)) for _ in range(n))
