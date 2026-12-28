@@ -1,0 +1,167 @@
+"""Messages exchanged between modules (SRS section 3.5).
+
+Ground truth is deliberately absent: it lives in ``cuas.sim.truth``, which the
+detection domain is forbidden to import.
+"""
+
+from enum import StrEnum
+from typing import Annotated, Literal, Self
+
+import numpy as np
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+SCHEMA_VERSION = 1
+
+Probability = Annotated[float, Field(ge=0.0, le=1.0)]
+Time = Annotated[float, Field(ge=0.0, description="Seconds since scenario start")]
+Vector3 = tuple[float, float, float]
+Matrix = tuple[tuple[float, ...], ...]
+
+
+class Message(BaseModel):
+    """Immutable, strictly validated base for everything sent between modules."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
+
+
+class SensorKind(StrEnum):
+    RADAR = "radar"
+    RF = "rf"
+    ACOUSTIC = "acoustic"
+    EO_IR = "eo_ir"
+
+
+class ObjectClass(StrEnum):
+    DRONE = "drone"
+    BIRD = "bird"
+    AIRCRAFT = "aircraft"
+    UNKNOWN = "unknown"
+
+
+# Order of the measurement vector for each sensor. Metres, radians, metres per second.
+MEASUREMENT_AXES: dict[SensorKind, tuple[str, ...]] = {
+    SensorKind.RADAR: ("range", "azimuth", "elevation", "radial_velocity"),
+    SensorKind.RF: ("azimuth",),
+    SensorKind.ACOUSTIC: ("azimuth", "elevation"),
+    SensorKind.EO_IR: ("azimuth", "elevation"),
+}
+
+STATE_AXES = ("x", "y", "z", "vx", "vy", "vz")
+
+
+def _require_covariance(matrix: Matrix, size: int) -> None:
+    if len(matrix) != size or any(len(row) != size for row in matrix):
+        raise ValueError(f"covariance must be {size}x{size}")
+    array = np.array(matrix)
+    if not np.allclose(array, array.T):
+        raise ValueError("covariance must be symmetric")
+    if np.linalg.eigvalsh(array)[0] <= 0:
+        raise ValueError("covariance must be positive definite")
+
+
+class Plot(Message):
+    """One sensor detection at one instant."""
+
+    type: Literal["plot"] = "plot"
+    sensor_id: str
+    sensor_kind: SensorKind
+    measured_at: Time
+    arrived_at: Time
+    measurement: tuple[float, ...]
+    covariance: Matrix
+    snr_db: float
+    signature_ref: str | None = None
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        size = len(MEASUREMENT_AXES[self.sensor_kind])
+        if len(self.measurement) != size:
+            raise ValueError(f"{self.sensor_kind} measurement must have {size} values")
+        _require_covariance(self.covariance, size)
+        if self.arrived_at < self.measured_at:
+            raise ValueError("a plot cannot arrive before it was measured")
+        return self
+
+
+class TrackStatus(StrEnum):
+    TENTATIVE = "tentative"
+    CONFIRMED = "confirmed"
+    DELETED = "deleted"
+
+
+class Track(Message):
+    """A target estimate maintained over time."""
+
+    type: Literal["track"] = "track"
+    track_id: int
+    time: Time
+    status: TrackStatus
+    state: tuple[float, float, float, float, float, float]
+    covariance: Matrix
+    existence: Probability
+    emission: Probability
+    class_probabilities: dict[ObjectClass, Probability]
+    sensor_ids: tuple[str, ...]
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        _require_covariance(self.covariance, len(STATE_AXES))
+        if set(self.class_probabilities) != set(ObjectClass):
+            raise ValueError("class_probabilities must cover every class")
+        if abs(sum(self.class_probabilities.values()) - 1.0) > 1e-6:
+            raise ValueError("class_probabilities must sum to 1")
+        return self
+
+
+class AlertLevel(StrEnum):
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+
+class AlertState(StrEnum):
+    OPEN = "open"
+    ACKNOWLEDGED = "acknowledged"
+    CLOSED = "closed"
+
+
+class Alert(Message):
+    """Notification that a confirmed track is judged an unauthorised drone."""
+
+    type: Literal["alert"] = "alert"
+    alert_id: int
+    track_id: int
+    level: AlertLevel
+    score: Probability
+    reasons: Annotated[tuple[str, ...], Field(min_length=1)]
+    state: AlertState
+    raised_at: Time
+    updated_at: Time
+
+
+class SensorHealth(StrEnum):
+    OK = "ok"
+    DEGRADED = "degraded"
+    FAILED = "failed"
+
+
+class SensorStatus(Message):
+    """Periodic report from a sensor, sent whether or not it detected anything."""
+
+    type: Literal["sensor_status"] = "sensor_status"
+    sensor_id: str
+    sensor_kind: SensorKind
+    measured_at: Time
+    arrived_at: Time
+    health: SensorHealth
+    coverage_m: Annotated[float, Field(gt=0)]
+
+
+class RemoteIdReport(Message):
+    """Broadcast identity as claimed by the sender. Unverified by definition."""
+
+    type: Literal["remote_id"] = "remote_id"
+    claimed_id: str
+    time: Time
+    claimed_position: Vector3
+    claimed_velocity: Vector3

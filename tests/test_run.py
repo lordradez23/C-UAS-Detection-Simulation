@@ -1,0 +1,98 @@
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from cuas.cli import main
+from cuas.contracts import SensorStatus
+from cuas.eventlog import read_events
+from cuas.runner import run
+from cuas.scenario import Scenario
+from cuas.sim.schedule import sensor_reports
+
+LAUNCH = "from cuas.cli import main; raise SystemExit(main())"
+S1 = str(Path(__file__).parent.parent / "scenarios/s1-single-inbound.yaml")
+
+
+@pytest.mark.req("SRS-NFR-01")
+def test_same_seed_gives_identical_log_in_separate_processes(tmp_path: Path) -> None:
+    logs = []
+    for hash_seed in ("1", "2"):
+        out = tmp_path / hash_seed
+        subprocess.run(
+            [sys.executable, "-c", LAUNCH, "run", S1, "--out", str(out)],
+            env=os.environ | {"PYTHONHASHSEED": hash_seed},
+            check=True,
+        )
+        logs.append((out / "events.jsonl").read_bytes())
+    assert logs[0] == logs[1]
+
+
+def test_different_seed_gives_different_log(tmp_path: Path, reference: Scenario) -> None:
+    other = reference.model_copy(update={"seed": 2})
+    a, b = list(sensor_reports(reference)), list(sensor_reports(other))
+    assert [r.arrived_at for r in a] != [r.arrived_at for r in b]
+
+
+@pytest.mark.req("SRS-EXP-02")
+def test_removing_a_sensor_leaves_the_others_unchanged(reference: Scenario) -> None:
+    fewer = reference.model_copy(update={"sensors": reference.sensors[1:]})
+    expected = [r for r in sensor_reports(reference) if r.sensor_id != reference.sensors[0].id]
+    assert list(sensor_reports(fewer)) == expected
+
+
+def test_reports_follow_schedule_and_arrive_in_order(reference: Scenario) -> None:
+    reports = list(sensor_reports(reference))
+    arrivals = [r.arrived_at for r in reports]
+    assert arrivals == sorted(arrivals)
+    assert arrivals[-1] <= reference.duration_s
+    for sensor in reference.sensors:
+        own = [r for r in reports if r.sensor_id == sensor.id]
+        times = sorted(r.measured_at for r in own)
+        assert times == pytest.approx([i * sensor.period_s for i in range(len(times))])
+        lowest, highest = sensor.latency_s, sensor.latency_s + sensor.latency_jitter_s
+        assert all(lowest - 1e-9 <= r.arrived_at - r.measured_at <= highest + 1e-9 for r in own)
+        # Only reports still in transit at the end may be missing.
+        assert len(own) >= (reference.duration_s - highest) / sensor.period_s
+
+
+@pytest.mark.req("SRS-REC-01")
+def test_record_holds_everything_needed_to_repeat_the_run(
+    tmp_path: Path, reference: Scenario
+) -> None:
+    result = run(reference, tmp_path)
+    header, *events = read_events(tmp_path / "events.jsonl")
+    manifest = json.loads((tmp_path / "manifest.json").read_text())
+
+    assert Scenario.model_validate(header["scenario"]) == reference
+    assert [SensorStatus.model_validate(e) for e in events] == list(sensor_reports(reference))
+    digest = hashlib.sha256((tmp_path / "events.jsonl").read_bytes()).hexdigest()
+    assert digest == result.sha256 == manifest["sha256"]
+    assert manifest["seed"] == reference.seed
+    assert manifest["events"] == result.events == len(events) + 1
+    assert manifest["source_revision"]
+
+
+def test_cli_runs_with_seed_override(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["run", S1, "--seed", "7", "--out", str(tmp_path)]) == 0
+    assert "seed 7" in capsys.readouterr().out
+    assert next(read_events(tmp_path / "events.jsonl"))["scenario"]["seed"] == 7
+
+
+def test_cli_never_overwrites_a_run(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["run", S1, "--out", str(tmp_path)]) == 0
+    before = (tmp_path / "events.jsonl").read_bytes()
+    assert main(["run", S1, "--seed", "9", "--out", str(tmp_path)]) == 1
+    assert "already contains a run" in capsys.readouterr().err
+    assert (tmp_path / "events.jsonl").read_bytes() == before
+
+
+def test_cli_validates(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["validate", S1]) == 0
+    assert main(["validate", str(tmp_path / "absent.yaml")]) == 1
+    assert main(["run", S1, "--seed", "-1", "--out", str(tmp_path)]) == 1
+    assert "--seed must be" in capsys.readouterr().err

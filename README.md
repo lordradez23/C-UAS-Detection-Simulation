@@ -4,7 +4,39 @@ Final-year project: *Design and Simulation of an Unauthorized UAV/Drone Detectio
 
 A physics-based, fully simulated multi-sensor system (radar, passive RF, acoustic, EO/IR) that detects, tracks and classifies small drones, decides whether each is authorised, and measures its own performance statistically. Detection only: no jamming, spoofing or interception.
 
-**Status:** specification. No simulator code exists yet.
+**Status:** Phase 0 (foundation) of the [build plan](docs/03-build-plan.md) is in place: scenario files, message formats, repeatable random streams, event recording and automated checks. Targets do not move and sensors do not detect anything yet; that starts in Phase 1.
+
+## Run it
+
+Needs [uv](https://docs.astral.sh/uv/), which installs the right Python and exact dependency versions.
+
+```bash
+uv sync --locked
+```
+
+```bash
+uv run cuas run scenarios/s1-single-inbound.yaml
+```
+
+This records the run in `runs/s1-single-inbound-1/`: every message in `events.jsonl`, and the seed, code revision and content hash in `manifest.json`. The same scenario, seed and code always give the same hash.
+
+```bash
+uv run pytest --cov
+```
+
+The tests also write `build/traceability.md`, which lists the tests covering each SRS requirement.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/cuas/contracts.py` | Messages passed between modules |
+| `src/cuas/sim/` | Simulated world and sensors; may read ground truth |
+| `src/cuas/detect/` | Tracking, classification, authorisation; blocked from ground truth |
+| `src/cuas/evaluate/` | Scoring against ground truth |
+| `scenarios/` | Scenario files |
+
+## Documents
 
 | Read in this order | What it answers |
 |---|---|
