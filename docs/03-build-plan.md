@@ -1,0 +1,99 @@
+# Build Plan
+
+**Version:** 0.1 · **Companions:** [PRD](01-PRD.md) · [SRS](02-SRS.md)
+
+Phases are ordered by dependency and end at a testable gate. They carry no dates because the defence date is not yet known; fix the dates by working backwards from it, and reserve the end for thesis writing and rehearsal.
+
+## 1. Strategy
+
+1. **Thin slice first.** One drone, one radar, one tracker, one score, end to end, before any depth. After Phase 1 there is always something working to show.
+2. **Science before screens.** The console comes after the experiments. A polished display over weak results will not survive questioning.
+3. **Freeze targets before measuring.** Acceptance values live in the SRS and are versioned.
+4. **Every phase produces thesis text.** Draft the matching section while the reasoning is fresh.
+
+## 2. Phases
+
+```mermaid
+flowchart LR
+  P0[0 Foundation] --> P1[1 Thin slice]
+  P1 --> P2[2 Radar depth]
+  P1 --> P3[3 RF, acoustic, EO/IR]
+  P2 --> P4[4 Fusion tracker]
+  P3 --> P4
+  P2 --> P5[5 Classification]
+  P4 --> P6[6 Authorisation and threat]
+  P5 --> P6
+  P6 --> P7[7 Experiments]
+  P6 --> P8[8 Console]
+  P7 --> P9[9 Freeze and defence]
+  P8 --> P9
+```
+
+| # | Build | Exit gate | Thesis section |
+|---|---|---|---|
+| **0** | Package skeleton, typed message contracts, CI, configuration, seeded random streams | CI green; same seed gives an identical event log | Methodology |
+| **1** | Kinematic target, ideal radar measurement, single-target EKF, GOSPA scorer, run report | `cuas run` prints a GOSPA score; ground-truth isolation test passes | System overview |
+| **2** | Radar link budget, Swerling fluctuation, clutter and Doppler notch, dwell scheduler; signal-level I/Q model with micro-Doppler | Measured Pd matches theory; the two fidelity levels agree (SRS-SEN-07) | Radar modelling |
+| **3** | RF propagation and bearing, acoustic propagation, EO/IR geometry and cueing, occlusion, weather, birds | Each model reproduces its analytic curve | Sensor modelling |
+| **4** | JPDA association, IMM filter, existence and emission probability, asynchronous sensor updates | Agrees with the Stone Soup baseline on a linear reference case; filter consistency test passes | Tracking and fusion |
+| **5** | Feature extraction, classical baseline, spectrogram CNN, probability calibration, real-data test | Classifier beats the kinematics-only baseline on held-out data, or the shortfall is documented | Classification |
+| **6** | Zones, authorisation registry, broadcast-ID consistency, threat score, alert lifecycle | All decision-table cases pass | Decision logic |
+| **7** | Batch runner, experiments E1–E7, statistics, figures generated from data | Every hypothesis has a result with a confidence interval | Results |
+| **8** | API, live stream, 3D console, replay, fault injection | Full demo runs offline on the presentation machine | Implementation |
+| **9** | Freeze, rerun all experiments from a clean checkout, traceability audit, rehearsal | Clean-checkout figures match the thesis | Discussion, conclusion |
+
+Phases 2 and 3 are independent of each other, as are 7 and 8.
+
+## 3. Explanation check
+
+At the end of each phase, without notes, you should be able to answer the phase's question aloud. If not, the phase is not finished, whatever the tests say.
+
+| Phase | Question |
+|---|---|
+| 1 | Why must the tracker never see ground truth, and how is that enforced? |
+| 2 | Derive maximum detection range from the radar equation. Why does range scale with the fourth root of power? |
+| 3 | Why does a hovering drone disappear from a Doppler radar? |
+| 4 | What does JPDA do that nearest-neighbour does not? When does IMM help? |
+| 5 | How do you know the classifier learned the target and not an artefact of the simulator? |
+| 6 | Why is a missing broadcast ID not proof that a drone is hostile? |
+| 7 | Why 385 runs? What does the confidence interval *not* cover? |
+
+Confirm your institution's rules on AI-assisted code and writing now, and keep a record of assistance as you go.
+
+## 4. Cut order
+
+If time runs short, cut from the top. Each cut leaves a coherent project.
+
+1. Sensor-placement optimisation (F13), SAPIENT export (F12)
+2. PX4 trajectories (F11); kinematic models remain
+3. 3D terrain in the console; use a 2D map
+4. CNN classifier; keep the classical feature-based one
+5. Acoustic sensor; drops fusion to three modalities, and H1 must be reworded
+
+**Never cut:** ground-truth isolation, radar validation, the fusion comparison (E2, E3), confidence intervals, model-mismatch experiment (E6).
+
+## 5. Defence demonstration
+
+A sequence chosen so each step shows a claim:
+
+1. **Quiet site with birds.** No alert. Shows the false-alarm problem being handled.
+2. **Authorised survey flight.** Identified and left alone, until it leaves its approved area.
+3. **Radio-silent intruder.** RF sees nothing; radar and camera carry the track. Emission-aware fusion is toggled off, then on.
+4. **Examiner's choice.** They disable a sensor or change the weather, live.
+5. **The evidence.** Move from the single run to the Monte Carlo result: one demo is an anecdote, the distribution is the finding.
+
+## 6. Questions to expect
+
+| Question | Where the answer comes from |
+|---|---|
+| Isn't this circular? You made the data. | PRD section 8; experiment E6; real-data test |
+| Why not just MATLAB? | SRS section 3.4: reproducibility without a licence, one codebase from physics to console; MATLAB is an optional cross-check |
+| Which parts did you write and which are libraries? | SRS section 3.4, "build or reuse" |
+| Where does it fail? | SRS section 2.4; results of E5 and E6 |
+| How would this move to real hardware? | Sensor adapters replace simulated sensors behind the same message contract; calibration and field validation would then be required |
+
+## 7. Immediate next steps
+
+1. Take the PRD's five questions (section 10) to the supervisor.
+2. Literature check on emission-aware or non-cooperative-emitter track existence.
+3. Start Phase 0, which depends on neither.

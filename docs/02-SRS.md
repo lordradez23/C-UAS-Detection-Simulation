@@ -1,0 +1,366 @@
+# System Requirements Specification
+
+**Project:** Design and Simulation of an Unauthorized UAV/Drone Detection System for Restricted Airspace Environments
+**Version:** 0.1, draft for supervisor review
+**Companions:** [PRD](01-PRD.md) · [Build plan](03-build-plan.md)
+
+The structure is informed by ISO/IEC/IEEE 29148 and the evaluation approach by CWA 18150:2024, the COURAGEOUS counter-UAS test methodology [1]. Compliance with neither is claimed.
+
+## 1. Introduction
+
+### 1.1 Purpose
+Defines what the system shall do, how it is structured, which models it uses and how each requirement is verified.
+
+### 1.2 Terms
+
+| Term | Meaning |
+|---|---|
+| Plot | A single sensor detection at one instant |
+| Track | A target estimate maintained over time |
+| Confirmed track | A track whose existence probability has passed the confirmation threshold |
+| Alert | A notification that a confirmed track is judged an unauthorised drone |
+| CPI | Coherent processing interval: the radar's integration time |
+| RCS | Radar cross-section, in m² or dBsm |
+| Pd / Pfa | Probability of detection / of false alarm |
+| JPDA | Joint probabilistic data association |
+| IMM | Interacting multiple model filter |
+| GOSPA | Generalised optimal sub-pattern assignment: one error combining localisation, missed and false targets [2] |
+| L1 / L2 | Measurement-level / signal-level sensor fidelity |
+
+### 1.3 Conventions
+"Shall" is binding. Priorities: **M** must, **S** should, **C** could. Verification: **T** test, **A** analysis, **D** demonstration, **I** inspection.
+
+## 2. System context
+
+### 2.1 Boundary
+
+```mermaid
+flowchart LR
+  R[Researcher] -->|scenario and experiment files| SYS
+  O[Operator] <-->|air picture, alerts, acknowledgements| SYS
+  E[Examiner] -->|fault injection| SYS
+  PX[PX4 logs, optional] -->|trajectories| SYS
+  DS[(Public datasets)] -->|real signatures, for validation| SYS
+  SYS[C-UAS simulation] -->|metrics, figures, recordings| R
+```
+
+### 2.2 Reference site
+A fictional site in a local East-North-Up frame: critical zone radius 500 m, warning zone 1.5 km, surveillance zone 3 km, simulated volume 6 km radius and 0–500 m above ground. The sensors sit at the centre by default. Zones are configurable polygons with altitude limits.
+
+### 2.3 Target set
+
+| Class | RCS model mean | Speed | Notes |
+|---|---|---|---|
+| Multirotor | 0.01–0.02 m² | 0–20 m/s | Can hover; reported X-band values are around −15 to −20 dBsm [3] |
+| FPV racer | 0.005–0.01 m² | up to 40 m/s | Hardest timing case; RCS assumed |
+| Fixed-wing | 0.01–0.05 m² | 15–30 m/s | Weaker micro-Doppler; RCS assumed |
+| Bird | 0.001–0.03 m² | 0–20 m/s | Flapping and soaring, single and flock; RCS assumed, overlap with drones is intentional |
+| Light aircraft | 1–10 m² | 40–70 m/s | Must not raise a drone alert; RCS assumed |
+
+### 2.4 Known limits, by design
+- Two drones closer than one beamwidth in angle (about 210 m at 3 km) and 5 m in range, at similar radial speed, are not separable by radar.
+- A hovering or tangentially flying drone falls in the radar's clutter notch; other sensors must cover it.
+- A drone screened by terrain or buildings is invisible to line-of-sight sensors.
+- Absolute performance is not a field prediction.
+
+## 3. Architecture
+
+### 3.1 Principles
+
+1. **Truth is quarantined.** Only sensors and the evaluator may read ground truth.
+2. **One pipeline, two modes.** Batch experiments and the live demo execute the same code. Only the clock and the output sinks differ.
+3. **Contracts between modules.** Modules exchange typed, versioned messages, so a real sensor could replace a simulated one.
+4. **Modular monolith.** One Python process for the pipeline. Microservices and message brokers would add failure modes and non-determinism without answering the research question.
+5. **Everything is replayable.** Configuration + seed + code version determines the result.
+
+### 3.2 Components
+
+```mermaid
+flowchart TB
+  subgraph SIM[Simulation domain: may read truth]
+    SC[Scenario engine] --> W[World: targets, birds, terrain, weather, RF background]
+    W --> RAD[Radar L1/L2]
+    W --> RF[Passive RF]
+    W --> AC[Acoustic]
+    W --> EO[EO/IR]
+  end
+  subgraph DET[Detection domain: no access to truth]
+    BUS[[Plots]] --> TRK[Association, IMM, existence and emission]
+    TRK --> CLS[Classifier]
+    TRK --> THR[Authorisation and threat]
+    CLS --> THR
+    THR --> AL[Alert manager]
+    TRK -.cue.-> SM[Sensor manager]
+  end
+  subgraph EVAL[Evaluation domain]
+    REC[(Event log)] --> MET[Metrics and statistics]
+  end
+  RAD & RF & AC & EO --> BUS
+  SM -.dwell and pointing requests.-> RAD & EO
+  W -->|truth| REC
+  BUS & TRK & AL --> REC
+  AL --> API[API and stream] --> UI[Operator console]
+  TRK --> API
+```
+
+### 3.3 Runtime
+A fixed-step world clock (default 50 ms) advances targets. Sensors fire on their own schedules. Plots carry a measurement time and an arrival time, so latency and out-of-order arrival are simulated explicitly. In live mode the clock is paced to wall time; in batch mode it runs as fast as possible.
+
+Each random process (every target, sensor and noise source) draws from its own stream derived from the master seed. Switching one sensor off therefore leaves all others' noise unchanged, which makes paired comparison between configurations valid.
+
+### 3.4 Technology and "build or reuse"
+
+| Area | Choice | Why | Build or reuse |
+|---|---|---|---|
+| Simulation core | Python 3.12, NumPy, SciPy, Numba | One language from physics to machine learning | **Build** |
+| Sensor models | Own implementation | Core of the academic work | **Build** |
+| Tracking | Own JPDA-IMM with existence and emission states | Contains the contribution. Stone Soup 1.9.1 ships JPDA and GOSPA, but no IMM was found in its source | **Build**, with Stone Soup [4] as independent baseline |
+| Classification | scikit-learn baseline, PyTorch CNN | Baseline shows whether deep learning earns its place | Reuse frameworks, build features |
+| Configuration | YAML validated by Pydantic | Invalid scenarios fail before running | Reuse |
+| Experiment data | Parquet, queried with DuckDB | Files are portable, diffable by hash, need no server | Reuse |
+| Live state | In memory, recorded to the event log | The demo needs no database | n/a |
+| API | FastAPI, WebSocket | Typed, shares the message models | Reuse |
+| Console | React, TypeScript, CesiumJS | Real 3D geospatial display; assets bundled for offline use | Build on libraries |
+| Realistic flight (optional) | PX4 SITL with Gazebo, logs imported offline | Real autopilot dynamics without coupling the simulator to Gazebo | Reuse |
+| Cross-check (optional) | MATLAB radar toolboxes | Independent confirmation where a licence exists | Reuse |
+| Quality | pytest, Hypothesis, mypy, Ruff, GitHub Actions, Docker | Repeatable verification | Reuse |
+
+### 3.5 Message contracts
+
+| Message | Key fields |
+|---|---|
+| `Plot` | sensor id, type, measurement time, arrival time, measurement vector, covariance, SNR, optional signature reference |
+| `Track` | id, time, state, covariance, existence, emission probability, class probabilities, contributing sensors, status |
+| `Alert` | id, track id, level, score, reasons, state, timestamps |
+| `SensorStatus` | sensor id, health, coverage, last report |
+| `RemoteIdReport` | claimed id, claimed position and velocity, time |
+| `TruthState` | target id, class, state, emitting, authorised. **Evaluator and simulation domain only** |
+
+## 4. Functional requirements
+
+### 4.1 Scenario and world
+
+| ID | Requirement | Pri | Ver |
+|---|---|---|---|
+| SRS-SCN-01 | The system shall load scenarios from a validated YAML file defining site, zones, sensors, targets, weather, duration and seed. | M | T |
+| SRS-SCN-02 | The system shall reject an invalid scenario before execution, naming the offending field. | M | T |
+| SRS-SCN-03 | The system shall simulate waypoint, loiter, hover, evasive and terrain-following drone trajectories within class kinematic limits. | M | T |
+| SRS-SCN-04 | The system shall simulate individual and flocking birds in flapping and soaring flight. | M | T |
+| SRS-SCN-05 | The system shall model line-of-sight occlusion by terrain and buildings. | M | T |
+| SRS-SCN-06 | The system shall model rain, fog, wind, ambient noise and illumination, and apply each to the sensors it affects. | M | T |
+| SRS-SCN-07 | The system shall allow each drone to be transmitting, radio-silent, or to change state during flight. | M | T |
+| SRS-SCN-08 | The system should import trajectories from PX4 flight logs. | S | T |
+
+### 4.2 Sensors
+
+| ID | Requirement | Pri | Ver |
+|---|---|---|---|
+| SRS-SEN-01 | The radar model shall generate range, azimuth, elevation and radial-velocity plots with Pd derived from the radar equation and Swerling fluctuation. | M | T, A |
+| SRS-SEN-02 | The radar model shall generate noise false alarms and clutter, and suppress returns inside a configurable Doppler notch. | M | T |
+| SRS-SEN-03 | The radar model shall enforce a time budget shared by search dwells and longer micro-Doppler track dwells. | M | T |
+| SRS-SEN-04 | The RF model shall generate bearing plots from emitting targets using path loss, occlusion, receiver noise and background emitters, and none from silent targets. | M | T |
+| SRS-SEN-05 | The acoustic model shall generate bearing and elevation plots using spreading, atmospheric absorption, array gain and ambient noise, including sound propagation delay. | M | T |
+| SRS-SEN-06 | The EO/IR model shall generate angular plots only within its current field of view, with Pd a function of pixels on target, visibility and illumination, and shall model slew time. | M | T |
+| SRS-SEN-07 | A signal-level (L2) radar model shall synthesise I/Q including rotor and wingbeat micro-Doppler. L1 and L2 Pd shall differ by no more than 0.05 at each of at least five SNR points in the noise-limited case. | M | T, A |
+| SRS-SEN-08 | Every sensor shall support injected failure, degradation, bias and added latency at run time. | M | T |
+
+### 4.3 Tracking and fusion
+
+| ID | Requirement | Pri | Ver |
+|---|---|---|---|
+| SRS-TRK-01 | The system shall initiate, confirm, maintain and delete tracks for multiple simultaneous targets. | M | T |
+| SRS-TRK-02 | The system shall associate plots with tracks using JPDA, with nearest-neighbour association available as a baseline. | M | T |
+| SRS-TRK-03 | The system shall estimate motion with an IMM filter covering at least near-constant velocity, manoeuvre and hover. | M | T |
+| SRS-TRK-04 | The system shall fuse asynchronous plots of differing dimension, including bearing-only plots, in measurement-time order within a configurable buffer. | M | T |
+| SRS-TRK-05 | The system shall maintain an existence probability per track using sensor-, range- and geometry-dependent Pd. | M | T |
+| SRS-TRK-06 | The system shall maintain an emission probability per track and use it to weight missed RF detections. This shall be switchable. | M | T |
+| SRS-TRK-07 | The system shall continue operating when any one sensor fails, and shall report reduced coverage. | M | T, D |
+| SRS-TRK-08 | The system shall cue the camera and micro-Doppler dwells to tracks by classification uncertainty and time to boundary. | M | T |
+
+### 4.4 Classification
+
+| ID | Requirement | Pri | Ver |
+|---|---|---|---|
+| SRS-CLS-01 | The system shall output calibrated probabilities over {drone, bird, aircraft, unknown} for each confirmed track. | M | T |
+| SRS-CLS-02 | The system shall update class probabilities over time as evidence accumulates. | M | T |
+| SRS-CLS-03 | The system shall provide a kinematics-only baseline classifier. | M | T |
+| SRS-CLS-04 | Training, validation and test sets shall be split by scenario seed and target instance, never by individual sample. | M | I, T |
+| SRS-CLS-05 | A micro-Doppler classifier trained on synthetic data should be evaluated on the public 77 GHz drone and bird dataset [5], using synthetic data generated for that radar's parameters. | S | A |
+
+### 4.5 Authorisation, threat and alerts
+
+| ID | Requirement | Pri | Ver |
+|---|---|---|---|
+| SRS-THR-01 | The system shall match tracks to an authorised-flight registry by claimed identity, position, time window and approved volume. | M | T |
+| SRS-THR-02 | The system shall treat a broadcast identity as unverified when its claimed position is statistically inconsistent with the track. | M | T |
+| SRS-THR-03 | The system shall assign each track *authorised*, *unauthorised* or *undetermined* using the decision table in 4.6. | M | T |
+| SRS-THR-04 | The system shall compute a threat score from class, authorisation, zone, time to boundary and heading, and expose each factor's contribution. | M | T |
+| SRS-THR-05 | The system shall raise, update, acknowledge and close alerts, with hysteresis to prevent repeated alerts from one track. | M | T |
+| SRS-THR-06 | The system shall not recommend, initiate or simulate countermeasures. | M | I |
+
+### 4.6 Authorisation decision table
+
+Rows are evaluated in order; the first match applies.
+
+| # | Drone probability | Broadcast ID | Registry match | Inside approved volume and time | Result |
+|---|---|---|---|---|---|
+| 1 | Below threshold | any | any | any | No drone alert; keep tracking |
+| 2 | Above | Inconsistent with track | any | any | Unauthorised, reason: identity mismatch |
+| 3 | Above | Consistent | Yes | Yes | Authorised |
+| 4 | Above | Consistent | Yes | No | Unauthorised, reason: outside approval |
+| 5 | Above | Consistent | No | n/a | Unauthorised, reason: not registered |
+| 6 | Above | None | n/a | Track lies in an active approved volume | Undetermined, operator check |
+| 7 | Above | None | n/a | Otherwise | Unauthorised, reason: unidentified |
+
+### 4.7 Console, recording and experiments
+
+| ID | Requirement | Pri | Ver |
+|---|---|---|---|
+| SRS-UI-01 | The console shall show tracks, uncertainty, zones, sensor coverage and sensor health on a 3D map. | M | D |
+| SRS-UI-02 | The console shall list alerts by threat, each with its reasons. | M | D |
+| SRS-UI-03 | The console shall allow live sensor failure, weather change and emission-aware fusion switching. | M | D |
+| SRS-UI-04 | Ground truth shall be hidden by default and visibly labelled when shown. | M | D |
+| SRS-REC-01 | The system shall record all messages, configuration, seed and code version for each run, and replay a run from the record. | M | T |
+| SRS-EXP-01 | The system shall run parameter sweeps and Monte Carlo batches in parallel from one experiment file. | M | T |
+| SRS-EXP-02 | The system shall use identical seeds across compared configurations and report paired differences. | M | T |
+| SRS-EXP-03 | The system shall generate every reported figure and table from recorded data by script. | M | I |
+| SRS-EXP-04 | The system could export tracks and detections as SAPIENT (BSI Flex 335 v2) messages [6]. | C | T |
+
+## 5. Performance requirements
+
+"Reference conditions" means clear weather, one target, all sensors working, reference site.
+
+| ID | Requirement | Pri | Ver |
+|---|---|---|---|
+| SRS-PRF-01 | For a 0.01 m² drone inbound at 20 m/s under reference conditions, a confirmed track shall exist at or beyond 3.0 km in at least 90% of runs. | M | T |
+| SRS-PRF-02 | As above at 40 m/s, at or beyond 2.7 km. | M | T |
+| SRS-PRF-03 | Unauthorised-drone alerts with no drone present shall not exceed 1 per simulated hour in the bird-dense scenario, judged on the upper 95% confidence bound. | M | T |
+| SRS-PRF-04 | Horizontal position RMSE of confirmed tracks at 1–2 km shall not exceed 15 m under reference conditions. | M | T |
+| SRS-PRF-05 | Drone-versus-bird balanced accuracy on held-out simulated tracks shall be at least 0.90 after 10 s of confirmed track. | M | T |
+| SRS-PRF-06 | An alert shall be raised within 10 s (simulated) of confirmation for an unauthorised drone in at least 90% of runs. | M | T |
+| SRS-PRF-07 | Time-averaged normalised estimation error squared shall lie within its 95% chi-square bounds when filter and simulator models match. | M | T |
+
+**Basis.** The feasibility budget predicts confirmation beyond 3.41 km (20 m/s) and 3.09 km (40 m/s) in 90% of runs. The requirements sit about 12% lower to allow for clutter and scheduling losses that the budget omits. The budget uses simple 4-of-5 confirmation as a stand-in for existence-based confirmation. PRF-04 follows from an assumed 0.3° azimuth error, which is about 10 m at 2 km. PRF-03, 05 and 06 are engineering targets with no analytic basis yet.
+
+## 6. Quality requirements
+
+| ID | Requirement | Pri | Ver |
+|---|---|---|---|
+| SRS-NFR-01 | Identical configuration, seed, code version and container image on the same CPU architecture shall produce an identical event-log hash. | M | T |
+| SRS-NFR-02 | The detection domain shall not import or receive ground-truth types, enforced by an automated architecture test. | M | T |
+| SRS-NFR-03 | L1 batch simulation of the reference scenario shall run at least 10 times faster than real time per core. | M | T |
+| SRS-NFR-04 | Live mode shall sustain 20 simultaneous targets in real time on the demonstration computer. | M | T |
+| SRS-NFR-05 | 95th-percentile delay from plot arrival to console update shall not exceed 500 ms in live mode. | M | T |
+| SRS-NFR-06 | The demonstration shall run without internet access. | M | D |
+| SRS-NFR-07 | Sensor, tracking and decision modules shall have at least 85% branch coverage and pass strict type checking. | S | T |
+| SRS-NFR-08 | A new sensor type shall be addable without changing the tracker's association or existence code. | S | I |
+| SRS-NFR-09 | A clean checkout shall reproduce a small reference experiment with one documented command. | M | D |
+| SRS-NFR-10 | The API shall bind to the local machine by default and validate all input. | M | T |
+| SRS-NFR-11 | Alert severity shall be conveyed by text or shape as well as colour. | S | I |
+
+**Why 10 times real time.** 385 runs of 180 s take 1.9 core-hours at that speed. Eight scenarios by six configurations then need about 92 core-hours, or roughly 12 hours on eight cores: one overnight batch.
+
+## 7. Verification and experiments
+
+### 7.1 Levels
+
+| Level | Example |
+|---|---|
+| Unit and property | Radar SNR falls 12 dB per doubling of range; association probabilities sum to one |
+| Model validation | Simulated Pd against the Swerling 1 closed form |
+| Independent comparison | Own tracker against Stone Soup on a common dataset |
+| System | Scenario suite against section 5 |
+| Statistical | Experiments E1–E7 |
+
+### 7.2 Experiments
+
+| ID | Question | Compared | Primary metric |
+|---|---|---|---|
+| E1 | Are the sensor models right? | Simulation, theory, L1 and L2 | Pd error |
+| E2 | Does fusion help? (H1) | Each sensor alone, leave-one-out, all four | Mean GOSPA |
+| E3 | Does emission-awareness help? (H2) | On and off, over silent-drone proportion | Track continuity on silent drones; false-track rate as guard |
+| E4 | Does micro-Doppler help? (H3) | Kinematics only, micro-Doppler only, both | False alerts per hour at fixed detection rate |
+| E5 | How does it degrade? | Sensor failures, weather, target count | GOSPA and warning time |
+| E6 | Does it survive wrong assumptions? | Mismatched noise, RCS, clutter and motion | Change from matched case |
+| E7 | Do the classifiers transfer to real data? | Synthetic-trained, real-trained | Balanced accuracy |
+
+### 7.3 Statistical rules
+- **Sample size.** 385 runs give ±0.03 at 95% confidence around a proportion of 0.90.
+- **Proportions** use Wilson intervals; paired binary outcomes use McNemar's test.
+- **GOSPA differences** use paired bootstrap intervals over seeds.
+- **Alert rates** use exact Poisson intervals. Zero events requires at least 3.0 simulated hours to support "below 1 per hour"; 100 hours are planned.
+- **H1–H3 are the primary tests**, with Holm correction. All other comparisons are labelled exploratory.
+- **Tuning seeds and evaluation seeds are disjoint.** Evaluation seeds are used once the configuration is frozen.
+- Intervals cover sampling variation only, not error in the models themselves.
+
+### 7.4 Scenario suite
+
+| ID | Scenario | Stresses |
+|---|---|---|
+| S1 | Single inbound multirotor | Baseline range |
+| S2 | Fast FPV, low altitude | Reaction time, occlusion |
+| S3 | Radio-silent waypoint drone | RF blindness |
+| S4 | Drone that stops and hovers | Radar Doppler notch |
+| S5 | Birds only, dense | False alerts |
+| S6 | Drone flying through a flock | Association and classification |
+| S7 | Five-drone coordinated approach | Multi-target resolution |
+| S8 | Authorised flight, then deviation, plus false identity | Authorisation logic |
+
+## 8. Traceability
+
+| Hypothesis | Features | Requirements | Experiments | Scenarios |
+|---|---|---|---|---|
+| H1 | F2, F3, F4 | SEN-01 to 06, TRK-01 to 05 | E2, E5 | all |
+| H2 | F4 | SCN-07, SEN-04, TRK-05, TRK-06 | E3 | S3, S5, S7 |
+| H3 | F2, F5 | SEN-03, SEN-07, CLS-01 to 05 | E4, E7 | S5, S6 |
+
+During the build each test names the requirement it verifies, and CI generates the requirement-to-test matrix from those names.
+
+## Appendix A. Models
+
+Values marked † are assumptions about generic sensors, collected here so they can be challenged and varied.
+
+**A.1 Radar**
+
+$$\mathrm{SNR}=\frac{P_{avg}\,G^2\lambda^2\sigma\,T_{CPI}}{(4\pi)^3R^4\,kT_0\,F\,L},\qquad P_d=P_{fa}^{\,1/(1+\mathrm{SNR})}\ \text{(Swerling 1)}$$
+
+| Parameter† | Value | | Derived | Value |
+|---|---|---|---|---|
+| Frequency | 9.4 GHz | | Range resolution | 5.0 m |
+| Average power | 10 W | | Velocity resolution | 1.6 m/s |
+| Antenna gain | 28.5 dB | | Unambiguous velocity | ±80 m/s |
+| Bandwidth | 30 MHz | | Unambiguous range | 15 km |
+| Pulse rate, CPI | 10 kHz, 10 ms | | Search load per panel | 0.69 s per 1 s scan |
+| Beam, per panel | 4° × 10° | | Time left for track dwells | 0.31 s: three 100 ms dwells |
+| Noise figure, losses | 5 dB, 8 dB | | Noise false plots per scan | about 28 |
+| Pfa | 10⁻⁶ | | Pd, 0.01 m² at 3 km | 0.71 per scan |
+
+Four fixed panels cover 360°. Only three micro-Doppler dwells per panel per second are available, so *which* track to examine is a genuine scheduling problem (SRS-TRK-08). Rotor-tip returns can exceed ±80 m/s and will alias; the model retains this effect.
+
+**A.2 Micro-Doppler (L2).** The body is a fluctuating point scatterer. Each blade is a rotating line of scatterers whose phase follows its range to the radar; summing rotors with independent speeds and phases gives blade flashes. Wings use a jointed flapping model. Blade-flash spacing is checked against $f = N_b f_{rot}$.
+
+**A.3 Passive RF.** $P_r = P_t + G_t + G_r - L_{fs} - L_{obs}$, with 20 dBm† transmitted EIRP, 6 dBi† receive gain, 10 MHz bandwidth, 6 dB† noise figure. Bearing error widens as SNR falls. Two or more receivers permit triangulation.
+
+**A.4 Acoustic.** Received level $= L_1 - 20\log_{10}R - \alpha R$, with $L_1$ = 75 dB† at 1 m, 12 dB gain from 16 microphones, 12 dB† harmonic integration gain. At 200 m, sound arrives about 0.6 s late, by which time a 20 m/s target has moved about 12 m; the tracker must account for it.
+
+**A.5 EO/IR.** Pixels on target $= d/(R\cdot\mathrm{IFOV})$. Pd is a logistic function of pixel count, contrast and visibility, fitted from public imagery where possible [7]. IR has a third of the EO pixel count but works at night.
+
+**A.6 Emission-aware existence.** Each track carries existence probability $r$ and, given existence, emission probability $e$. With no RF detection, and RF detection probability $P_D$ for an emitting target, ignoring gated clutter:
+
+$$r' = \frac{r\,(1-eP_D)}{1-r\,e\,P_D},\qquad e' = \frac{e\,(1-P_D)}{1-eP_D}$$
+
+Conventional fusion is the special case $e=1$. As silence persists, $e$ falls towards zero and further silence stops reducing $r$. An RF detection raises both. A two-state Markov model lets a drone start or stop transmitting. The risk to test is that false tracks also survive longer, hence the guard metric in E3.
+
+## Appendix B. References
+
+1. CEN-CENELEC, [CWA 18150:2024, *Unmanned aircraft systems – Counter UAS – Testing methodology*](https://www.cencenelec.eu/media/CEN-CENELEC/CWAs/ICT/cwa-18150.pdf).
+2. A. S. Rahmathullah, Á. F. García-Fernández, L. Svensson, "Generalized optimal sub-pattern assignment metric," FUSION 2017, pp. 182–189. [arXiv:1601.05585](https://arxiv.org/abs/1601.05585).
+3. X-band drone RCS review, [NSF public access repository 10379104](https://par.nsf.gov/servlets/purl/10379104). *Complete the citation from the document.*
+4. Dstl, [Stone Soup](https://github.com/dstl/Stone-Soup), MIT licence.
+5. Radar measurements of drones, birds and humans at 77 GHz, [doi:10.5281/zenodo.5896641](https://researchdata.se/en/catalogue/dataset/doi-10-5281-zenodo-5896641); used in Karlsson, Jansson and Hämäläinen, IEEE Radar Conference 2022.
+6. BSI Flex 335 v2.0, [SAPIENT interface control document](https://www.gov.uk/guidance/sapient-autonomous-sensor-system).
+7. F. Svanström, F. Alonso-Fernandez, C. Englund, "A dataset for multi-sensor drone detection," *Data in Brief* 39, 107521, 2021. [arXiv:2111.01888](https://arxiv.org/abs/2111.01888). Maximum recorded range is 200 m, so it cannot validate long-range EO/IR performance.
+8. D. White, M. Jahangir, C. J. Baker, M. Antoniou, "Urban Bird-Drone Classification with Synthetic Micro-Doppler Spectrograms," *IEEE Transactions on Radar Systems*, 2023. [doi:10.1109/TRS.2023.3326317](https://doi.org/10.1109/TRS.2023.3326317).
+9. M. F. Al-Sa'd et al., "RF-based drone detection and identification using deep learning approaches," *Future Generation Computer Systems* 100, pp. 86–97, 2019. Companion dataset: [DroneRF](https://data.mendeley.com/datasets/f4c2b4n755/1). Candidate for RF signature validation.
+
+These were located through search summaries. Read each source in full before citing it in the thesis.
