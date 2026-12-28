@@ -31,6 +31,7 @@ from cuas.scenario import Platform, Radar, Scenario, load_scenario
 from cuas.sim.radar import PhysicalRadar
 from cuas.sim.radar_equation import detection_threshold, mean_snr, swerling1_pd
 from cuas.sim.signal import doppler_bin, doppler_power, spectrogram, synthesise
+from cuas.sim.world import World
 
 ROOT = Path(__file__).parent.parent
 OUT = ROOT / "docs/results/phase-2"
@@ -71,7 +72,8 @@ def measured_pd(range_m: float) -> tuple[float, float, float, float]:
     radar = Radar()
     height = 100.0 - S1.sensors[0].position[2]
     ground = math.sqrt(range_m**2 - height**2)
-    level1 = PhysicalRadar(with_target(20.0, ground, 0.0, 1.0), S1.sensors[0])
+    scenario = with_target(20.0, ground, 0.0, 1.0)
+    level1 = PhysicalRadar(scenario, World(scenario), S1.sensors[0])
     hits1 = sum(bool(level1.target_echoes(0.0)) for _ in range(TRIALS))
 
     threshold = detection_threshold(radar.false_alarm_probability)

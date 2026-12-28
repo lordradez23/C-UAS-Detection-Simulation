@@ -11,29 +11,17 @@ rescue it from the Doppler notch.
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Protocol
 
 import numpy as np
 
-from cuas.contracts import Plot, SensorKind
+from cuas.contracts import Plot
 from cuas.geometry import Array, observe, wrap_angle
 from cuas.rng import stream
 from cuas.scenario import Radar, RadarModel, Scenario, Sensor
-from cuas.sim.motion import world_at
+from cuas.sim.echo import Echo, SensorModel, relative, to_plots
 from cuas.sim.radar_equation import detection_threshold, mean_snr
-
-
-class RadarSensor(Protocol):
-    def scan(self, measured_at: float, arrived_at: float) -> list[Plot]: ...
-
-
-@dataclass(frozen=True)
-class Echo:
-    """A detection before conversion to a message."""
-
-    measurement: Array
-    sigma: Array
-    snr: float | None
+from cuas.sim.weather import radar_rain_loss_db_per_km, wind_speed
+from cuas.sim.world import World
 
 
 def _settings(sensor: Sensor) -> Radar:
@@ -71,38 +59,16 @@ def measurement_sigma(radar: Radar, snr: float) -> Array:
     return np.hypot(thermal, error_floor(radar))
 
 
-def _to_plots(
-    echoes: Sequence[Echo], sensor: Sensor, measured_at: float, arrived_at: float
-) -> list[Plot]:
-    plots = []
-    for echo in echoes:
-        measurement = echo.measurement.copy()
-        measurement[1] = wrap_angle(measurement[1])
-        plots.append(
-            Plot(
-                sensor_id=sensor.id,
-                sensor_kind=SensorKind.RADAR,
-                measured_at=measured_at,
-                arrived_at=arrived_at,
-                measurement=tuple(measurement.tolist()),
-                covariance=tuple(tuple(row) for row in np.diag(echo.sigma**2).tolist()),
-                snr_db=None if echo.snr is None else 10 * math.log10(echo.snr),
-            )
-        )
-    # Any other order would reveal which plots belong to real targets.
-    return sorted(plots, key=lambda plot: plot.measurement)
-
-
 class IdealRadar:
     """Sees every target in range, with noise at the error floor and no false alarms."""
 
-    def __init__(self, scenario: Scenario, sensor: Sensor) -> None:
-        self._scenario = scenario
+    def __init__(self, scenario: Scenario, world: World, sensor: Sensor) -> None:
+        self._world = world
         self._sensor = sensor
         self._sigma = error_floor(_settings(sensor))
         self._noise = {
-            t.id: stream(scenario.seed, "sensor", sensor.id, "measurement", t.id)
-            for t in scenario.targets
+            o.id: stream(scenario.seed, "sensor", sensor.id, "measurement", o.id)
+            for o in world.objects
         }
 
     def scan(self, measured_at: float, arrived_at: float) -> list[Plot]:
@@ -110,26 +76,30 @@ class IdealRadar:
         # target entering or leaving coverage never shifts later noise.
         noise = {name: rng.normal(0.0, self._sigma) for name, rng in self._noise.items()}
         echoes = []
-        for truth in world_at(self._scenario, measured_at):
-            position = np.array(truth.state[:3]) - np.array(self._sensor.position)
-            if not 1.0 <= np.linalg.norm(position) <= self._sensor.coverage_m:
+        for thing, state in self._world.present(measured_at):
+            position, velocity, distance = relative(self._sensor, state)
+            if not 1.0 <= distance <= self._sensor.coverage_m:
                 continue
-            measured = observe(position, np.array(truth.state[3:])) + noise[truth.target_id]
-            echoes.append(Echo(measured, self._sigma, None))
-        return _to_plots(echoes, self._sensor, measured_at, arrived_at)
+            if self._world.hidden(self._sensor.position, state):
+                continue
+            echoes.append(Echo(observe(position, velocity) + noise[thing.id], self._sigma))
+        return to_plots(echoes, self._sensor, measured_at, arrived_at, azimuth_axis=1)
 
 
 class PhysicalRadar:
     """Detections follow the radar equation; noise and clutter add false ones."""
 
-    def __init__(self, scenario: Scenario, sensor: Sensor) -> None:
-        self._scenario = scenario
+    def __init__(self, scenario: Scenario, world: World, sensor: Sensor) -> None:
+        self._world = world
         self._sensor = sensor
         self._radar = radar = _settings(sensor)
         self._threshold = detection_threshold(radar.false_alarm_probability)
-        self._targets = {t.id: t for t in scenario.targets}
+        rain = world.weather.rain_mm_h
+        self._rain_db_per_m = radar_rain_loss_db_per_km(radar.frequency_hz, rain) / 1000
+        # Vegetation moves more in wind (assumed rate).
+        self._clutter_speed = radar.clutter_speed_sigma_mps + 0.05 * wind_speed(world.weather)
         self._echo_noise = {
-            t.id: stream(scenario.seed, "sensor", sensor.id, "echo", t.id) for t in scenario.targets
+            o.id: stream(scenario.seed, "sensor", sensor.id, "echo", o.id) for o in world.objects
         }
         self._false_alarms = stream(scenario.seed, "sensor", sensor.id, "false alarms")
         self._clutter = stream(scenario.seed, "sensor", sensor.id, "clutter")
@@ -162,7 +132,7 @@ class PhysicalRadar:
 
     def scan(self, measured_at: float, arrived_at: float) -> list[Plot]:
         echoes = self.target_echoes(measured_at) + self._noise_echoes() + self._clutter_echoes()
-        return _to_plots(echoes, self._sensor, measured_at, arrived_at)
+        return to_plots(echoes, self._sensor, measured_at, arrived_at, azimuth_axis=1)
 
     def target_echoes(self, time: float) -> list[Echo]:
         # Drawn for every target on every scan, for the reason given in IdealRadar.
@@ -171,21 +141,21 @@ class PhysicalRadar:
         }
         r = self._radar
         found: list[tuple[float, Array, Array]] = []
-        for truth in world_at(self._scenario, time):
-            position = np.array(truth.state[:3]) - np.array(self._sensor.position)
-            distance = float(np.linalg.norm(position))
+        for thing, state in self._world.present(time):
+            position, velocity, distance = relative(self._sensor, state)
             if not 1.0 <= distance <= self._sensor.coverage_m:
                 continue
-            exact = observe(position, np.array(truth.state[3:]))
+            exact = observe(position, velocity)
             if not 0 <= exact[2] <= math.radians(r.elevation_max_deg):
                 continue
             if abs(exact[3]) < r.notch_mps:
                 continue
-            rcs = self._targets[truth.target_id].mean_rcs_m2
-            fade, errors = draws[truth.target_id]
+            fade, errors = draws[thing.id]
+            rain_loss = 10 ** (-2 * self._rain_db_per_m * distance / 10)
+            snr = mean_snr(r, distance, thing.rcs_m2, r.search_dwell_s) * rain_loss
             # A Swerling 1 echo plus noise has exponentially distributed power.
-            power = fade * (1 + mean_snr(r, distance, rcs, r.search_dwell_s))
-            if power > self._threshold:
+            power = fade * (1 + snr)
+            if power > self._threshold and not self._world.hidden(self._sensor.position, state):
                 found.append((power, exact, errors))
 
         # Targets in the same resolution cell merge into the strongest echo.
@@ -232,7 +202,7 @@ class PhysicalRadar:
     def _clutter_echoes(self) -> list[Echo]:
         r, rng = self._radar, self._clutter
         n = len(self._clutter_sites)
-        speed = rng.normal(0.0, r.clutter_speed_sigma_mps, n)
+        speed = rng.normal(0.0, self._clutter_speed, n)
         power = self._threshold * (1 + rng.exponential(size=n))
         jitter = rng.normal(size=(n, 4))
         moving = np.abs(speed) >= r.notch_mps
@@ -248,9 +218,9 @@ class PhysicalRadar:
         ]
 
 
-def make_radar(scenario: Scenario, sensor: Sensor) -> RadarSensor:
+def make_radar(scenario: Scenario, world: World, sensor: Sensor) -> SensorModel:
     ideal = _settings(sensor).model is RadarModel.IDEAL
-    return IdealRadar(scenario, sensor) if ideal else PhysicalRadar(scenario, sensor)
+    return IdealRadar(scenario, world, sensor) if ideal else PhysicalRadar(scenario, world, sensor)
 
 
 @dataclass(frozen=True)

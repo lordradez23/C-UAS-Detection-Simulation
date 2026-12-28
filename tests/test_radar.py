@@ -17,6 +17,9 @@ from cuas.sim.radar import (
 )
 from cuas.sim.radar_equation import detection_threshold, mean_snr, swerling1_pd
 from cuas.sim.signal import Rotor, doppler_bin, doppler_power, spectrogram, synthesise
+from cuas.sim.weather import radar_rain_loss_db_per_km
+from cuas.sim.world import World
+from cuas.terrain import Building, Terrain
 
 RADAR = Radar()
 
@@ -37,7 +40,8 @@ def radar_for(reference: Scenario, *targets: Target, **settings: Any) -> Physica
     sensor = reference.sensors[0]
     assert sensor.radar is not None
     sensor = sensor.model_copy(update={"radar": sensor.radar.model_copy(update=settings)})
-    return PhysicalRadar(reference.model_copy(update={"targets": targets}), sensor)
+    scenario = reference.model_copy(update={"targets": targets})
+    return PhysicalRadar(scenario, World(scenario), sensor)
 
 
 def test_derived_values_match_the_srs() -> None:
@@ -172,9 +176,35 @@ def test_long_dwells_fit_in_the_time_left_after_searching() -> None:
 
 def test_scenario_selects_the_radar_model(reference: Scenario) -> None:
     sensor = reference.sensors[0]
-    assert isinstance(make_radar(reference, sensor), PhysicalRadar)
+    assert isinstance(make_radar(reference, World(reference), sensor), PhysicalRadar)
     with pytest.raises(ValueError, match="is not a radar"):
-        make_radar(reference, reference.sensors[1])
+        make_radar(reference, World(reference), reference.sensors[1])
+
+
+@pytest.mark.req("SRS-SCN-06")
+def test_rain_lowers_detection(reference: Scenario) -> None:
+    """25 mm/h at 9.4 GHz costs 0.57 dB/km each way: 3.4 dB over 3 km out and back."""
+    wet = reference.model_copy(
+        update={"weather": reference.weather.model_copy(update={"rain_mm_h": 25})}
+    )
+    n = 3000
+    loss_db = 2 * 3 * radar_rain_loss_db_per_km(RADAR.frequency_hz, 25)
+    assert loss_db == pytest.approx(3.4, abs=0.2)
+    for scenario, loss in ((reference, 0.0), (wet, loss_db)):
+        radar = radar_for(scenario, drone(3000))
+        hits = sum(bool(radar.target_echoes(0.0)) for _ in range(n))
+        snr = mean_snr(RADAR, math.hypot(3000, 50), 0.01, 0.01) * 10 ** (-loss / 10)
+        expected = swerling1_pd(snr, RADAR.false_alarm_probability)
+        low, high = binom.interval(0.9999, n, expected)
+        assert low <= hits <= high
+
+
+@pytest.mark.req("SRS-SCN-05")
+def test_radar_cannot_see_through_a_building(reference: Scenario) -> None:
+    wall = Terrain(buildings=(Building(centre=(0, 500), size=(100, 10), height_m=80),))
+    hidden = reference.model_copy(update={"terrain": wall})
+    assert any(radar_for(reference, drone(1000)).target_echoes(0.0) for _ in range(20))
+    assert not any(radar_for(hidden, drone(1000)).target_echoes(0.0) for _ in range(20))
 
 
 def quiet(platform: Platform, duration: float, velocity: tuple[float, ...]) -> Any:

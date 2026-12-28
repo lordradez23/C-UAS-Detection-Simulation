@@ -9,12 +9,11 @@ from pathlib import Path
 import numpy as np
 
 from cuas import __version__
-from cuas.contracts import SCHEMA_VERSION, SensorKind, SensorSite
+from cuas.contracts import SCHEMA_VERSION, SensorHealth, SensorKind, SensorSite
 from cuas.detect.tracker import NearestNeighbourTracker, TrackerSettings
 from cuas.eventlog import EventLog
 from cuas.scenario import Scenario
-from cuas.sim.motion import world_at
-from cuas.sim.schedule import SensorReport, sensor_reports
+from cuas.sim.simulator import Simulator
 
 EVENTS_FILE = "events.jsonl"
 MANIFEST_FILE = "manifest.json"
@@ -46,32 +45,26 @@ def _simulate(scenario: Scenario, tracker: NearestNeighbourTracker, log: EventLo
     """Deliver reports as they arrive; sample truth and tracks at regular times.
 
     A sample at time t uses only reports that had arrived by t, so tracking error
-    includes the effect of sensor delay.
+    includes the effect of sensor delay. Only radar feeds the tracker until Phase 4;
+    the other sensors' plots are recorded.
     """
-
-    def deliver(report: SensorReport) -> None:
-        log.append(report.status)
-        for plot in report.plots:
-            log.append(plot)
-        if report.status.sensor_kind is SensorKind.RADAR:
-            tracker.process(report.status.sensor_id, report.status.measured_at, report.plots)
-
-    reports = sensor_reports(scenario)
-    pending = next(reports, None)
-    period_steps = round(scenario.report_period_s / scenario.step_s)
-    for step in range(0, round(scenario.duration_s / scenario.step_s) + 1, period_steps):
-        now = step * scenario.step_s
-        while pending is not None and pending.status.arrived_at <= now:
-            deliver(pending)
-            pending = next(reports, None)
-        log.append({"type": "sample", "time": now})
-        for truth in world_at(scenario, now):
-            log.append(truth)
-        for track in tracker.tracks_at(now):
-            log.append(track)
-    while pending is not None:
-        deliver(pending)
-        pending = next(reports, None)
+    simulator = Simulator(scenario)
+    sample_every = round(scenario.report_period_s / scenario.step_s)
+    for step in range(simulator.steps + 1):
+        for report in simulator.advance():
+            log.append(report.status)
+            for plot in report.plots:
+                log.append(plot)
+            status = report.status
+            if status.sensor_kind is SensorKind.RADAR and status.health is not SensorHealth.FAILED:
+                tracker.process(status.sensor_id, status.measured_at, report.plots)
+        if step % sample_every == 0:
+            now = simulator.time
+            log.append({"type": "sample", "time": now})
+            for truth in simulator.world.truth(now):
+                log.append(truth)
+            for track in tracker.tracks_at(now):
+                log.append(track)
 
 
 def run(scenario: Scenario, directory: Path, settings: TrackerSettings | None = None) -> RunResult:

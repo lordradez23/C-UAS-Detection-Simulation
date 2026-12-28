@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -12,10 +13,16 @@ from cuas.contracts import Plot, SensorStatus
 from cuas.eventlog import read_events
 from cuas.runner import run
 from cuas.scenario import Scenario, load_scenario
-from cuas.sim.schedule import sensor_reports
+from cuas.sim.simulator import SensorReport, Simulator
 
 LAUNCH = "from cuas.cli import main; raise SystemExit(main())"
 S1 = str(Path(__file__).parent.parent / "scenarios/s1-single-inbound.yaml")
+
+
+def sensor_reports(scenario: Scenario) -> Iterator[SensorReport]:
+    simulator = Simulator(scenario)
+    for _ in range(simulator.steps + 1):
+        yield from simulator.advance()
 
 
 @pytest.mark.req("SRS-NFR-01")
