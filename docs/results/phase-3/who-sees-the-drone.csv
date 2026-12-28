@@ -1,0 +1,17 @@
+scenario,sensor,detections,first_s,last_s
+s1-single-inbound,radar,113,2.0,179.0
+s1-single-inbound,rf,346,0.5,179.5
+s1-single-inbound,acoustic,0
+s1-single-inbound,eo_ir,79,120.0,179.9
+s2-fast-low,radar,55,38.0,109.0
+s2-fast-low,rf,129,36.5,109.5
+s2-fast-low,acoustic,27,103.2,109.8
+s2-fast-low,eo_ir,179,69.0,109.9
+s3-radio-silent,radar,113,2.0,179.0
+s3-radio-silent,rf,108,0.5,59.5
+s3-radio-silent,acoustic,0
+s3-radio-silent,eo_ir,79,120.0,179.9
+s4-stop-and-hover,radar,99,0.0,99.0
+s4-stop-and-hover,rf,359,0.0,179.5
+s4-stop-and-hover,acoustic,0
+s4-stop-and-hover,eo_ir,253,7.7,105.8

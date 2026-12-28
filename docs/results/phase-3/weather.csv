@@ -1,0 +1,8 @@
+weather,radar_m,rf_m,acoustic_m,eo_ir_m
+Clear day,3610,7749,221,1417
+"Rain, 10 mm/h",3366,7749,221,756
+"Heavy rain, 25 mm/h",2955,7749,221,572
+"Fog, 500 m visibility",3610,7749,221,340
+Night,3610,7749,221,729
+"Wind, 10 m/s",3610,7749,72,1417
+"Noisy site, 60 dB",3610,7749,44,1417
