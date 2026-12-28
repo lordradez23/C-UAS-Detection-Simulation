@@ -1,0 +1,20 @@
+# S2: a fast FPV drone that stays low behind a ridge and buildings (SRS section 7.4).
+extends: common/reference-site.yaml
+name: s2-fast-low
+description: Little warning, because terrain hides the drone until late
+seed: 1
+duration_s: 110
+
+terrain:
+  hills:
+    - {centre: [300, 2600], height_m: 90, radius_m: 350}
+  buildings:
+    - {centre: [0, 900], size: [120, 40], height_m: 30}
+    - {centre: [-250, 700], size: [60, 60], height_m: 25}
+
+targets:
+  - id: intruder-1
+    platform: fpv
+    speed_mps: 40
+    waypoints: [[400, 4200, 60], [900, 2600, 40], [100, 1500, 25], [0, 1000, 35], [0, 0, 35]]
+    emitting: true

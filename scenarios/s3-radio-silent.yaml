@@ -1,0 +1,14 @@
+# S3: a drone on a pre-programmed route that stops transmitting (SRS section 7.4).
+extends: common/reference-site.yaml
+name: s3-radio-silent
+description: The radio receiver hears nothing after the drone goes silent at 60 s
+seed: 1
+duration_s: 180
+
+targets:
+  - id: intruder-1
+    platform: multirotor
+    speed_mps: 20
+    waypoints: [[-3000, 4000, 120], [0, 0, 120]]
+    emitting: true
+    emission_switches_s: [60]
