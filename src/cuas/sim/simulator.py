@@ -3,10 +3,11 @@
 import heapq
 from dataclasses import dataclass
 
-from cuas.contracts import Plot, SensorHealth, SensorKind, SensorStatus
+from cuas.contracts import Cue, Plot, SensorHealth, SensorKind, SensorStatus
 from cuas.rng import stream
 from cuas.scenario import Scenario, Sensor
 from cuas.sim.acoustic import AcousticSensor
+from cuas.sim.camera import CameraSensor
 from cuas.sim.echo import SensorModel
 from cuas.sim.radar import make_radar
 from cuas.sim.rf import RfSensor
@@ -21,13 +22,6 @@ class SensorReport:
     plots: tuple[Plot, ...] = ()
 
 
-class _StatusOnly:
-    """Stands in for a kind of sensor that is not modelled yet."""
-
-    def scan(self, measured_at: float, arrived_at: float) -> list[Plot]:
-        return []
-
-
 def _make_sensor(scenario: Scenario, world: World, sensor: Sensor) -> SensorModel:
     match sensor.kind:
         case SensorKind.RADAR:
@@ -36,12 +30,12 @@ def _make_sensor(scenario: Scenario, world: World, sensor: Sensor) -> SensorMode
             return RfSensor(scenario, world, sensor)
         case SensorKind.ACOUSTIC:
             return AcousticSensor(scenario, world, sensor)
-        case _:
-            return _StatusOnly()
+        case SensorKind.EO_IR:
+            return CameraSensor(scenario, world, sensor)
 
 
 class Simulator:
-    """Call ``advance`` once per step."""
+    """Call ``advance`` once per step. ``cue`` may be called in between."""
 
     def __init__(self, scenario: Scenario) -> None:
         self.world = World(scenario)
@@ -59,6 +53,12 @@ class Simulator:
     def time(self) -> float:
         # Counted in whole steps, so long runs do not accumulate rounding error.
         return self._step * self._scenario.step_s
+
+    def cue(self, cue: Cue) -> None:
+        """Point a camera. Ignored by sensors that cannot be pointed."""
+        model = self._models[cue.sensor_id]
+        if isinstance(model, CameraSensor):
+            model.cue(cue)
 
     def advance(self) -> list[SensorReport]:
         """Move one step and return the reports that have now arrived, in arrival order.

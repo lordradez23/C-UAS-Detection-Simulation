@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from cuas.cli import main
-from cuas.contracts import Plot, SensorStatus
+from cuas.contracts import Plot, SensorKind, SensorStatus
 from cuas.eventlog import read_events
 from cuas.runner import run
 from cuas.scenario import Scenario, load_scenario
@@ -81,7 +81,14 @@ def test_record_holds_everything_needed_to_repeat_the_run(
     statuses = [SensorStatus.model_validate(e) for e in events if e["type"] == "sensor_status"]
     plots = [Plot.model_validate(e) for e in events if e["type"] == "plot"]
     assert statuses == [report.status for report in expected]
-    assert plots == [plot for report in expected for plot in report.plots]
+    # The tracker points the camera, so a simulator running alone cannot repeat its plots.
+    repeated = [plot for report in expected for plot in report.plots]
+    recorded, repeated = (
+        [plot for plot in some if plot.sensor_kind is not SensorKind.EO_IR]
+        for some in (plots, repeated)
+    )
+    assert len(plots) > len(recorded)
+    assert recorded == repeated
     assert "tracker" in header
     digest = hashlib.sha256((tmp_path / "events.jsonl").read_bytes()).hexdigest()
     assert digest == result.sha256 == manifest["sha256"]

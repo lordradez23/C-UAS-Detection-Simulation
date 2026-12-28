@@ -10,6 +10,7 @@ import numpy as np
 
 from cuas import __version__
 from cuas.contracts import SCHEMA_VERSION, SensorHealth, SensorKind, SensorSite
+from cuas.detect.cueing import choose_cues
 from cuas.detect.tracker import NearestNeighbourTracker, TrackerSettings
 from cuas.eventlog import EventLog
 from cuas.scenario import Scenario
@@ -41,7 +42,9 @@ def _source_revision() -> str:
     return completed.stdout.strip()
 
 
-def _simulate(scenario: Scenario, tracker: NearestNeighbourTracker, log: EventLog) -> None:
+def _simulate(
+    scenario: Scenario, sites: list[SensorSite], tracker: NearestNeighbourTracker, log: EventLog
+) -> None:
     """Deliver reports as they arrive; sample truth and tracks at regular times.
 
     A sample at time t uses only reports that had arrived by t, so tracking error
@@ -58,6 +61,9 @@ def _simulate(scenario: Scenario, tracker: NearestNeighbourTracker, log: EventLo
             status = report.status
             if status.sensor_kind is SensorKind.RADAR and status.health is not SensorHealth.FAILED:
                 tracker.process(status.sensor_id, status.measured_at, report.plots)
+                for cue in choose_cues(sites, tracker.tracks_at(simulator.time)):
+                    simulator.cue(cue)
+                    log.append(cue)
         if step % sample_every == 0:
             now = simulator.time
             log.append({"type": "sample", "time": now})
@@ -86,7 +92,7 @@ def run(scenario: Scenario, directory: Path, settings: TrackerSettings | None = 
     }
     with EventLog(directory / EVENTS_FILE) as log:
         log.append(header)
-        _simulate(scenario, NearestNeighbourTracker(sites, settings), log)
+        _simulate(scenario, sites, NearestNeighbourTracker(sites, settings), log)
 
     # Environment details stay out of the hashed log so they cannot disguise or fake a change.
     manifest = {
