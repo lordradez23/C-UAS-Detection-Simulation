@@ -10,7 +10,7 @@ from typing import Annotated, Literal, Self
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 Probability = Annotated[float, Field(ge=0.0, le=1.0)]
 Time = Annotated[float, Field(ge=0.0, description="Seconds since scenario start")]
@@ -164,6 +164,16 @@ class SensorStatus(Message):
     arrived_at: Time
     health: SensorHealth
     coverage_m: Annotated[float, Field(gt=0)]
+
+
+class Cue(Message):
+    """Instruction to point a camera at a track, given as position and velocity."""
+
+    type: Literal["cue"] = "cue"
+    sensor_id: str
+    track_id: int
+    time: Time
+    state: tuple[float, float, float, float, float, float]
 
 
 class RemoteIdReport(Message):

@@ -1,30 +1,9 @@
 # S4: one multirotor that flies in, then stops and hovers (SRS section 7.4).
-# Positions are metres East, North, Up from the site centre.
+extends: common/reference-site.yaml
 name: s4-stop-and-hover
 description: A hovering drone falls in the radar Doppler notch and is lost
 seed: 1
 duration_s: 180
-
-site:
-  name: Reference site
-  zones:
-    - {id: critical, kind: critical, area: {shape: circle, radius_m: 500}}
-    - {id: warning, kind: warning, area: {shape: circle, radius_m: 1500}}
-    - {id: surveillance, kind: surveillance, area: {shape: circle, radius_m: 3000}}
-
-# Timing and coverage are assumed values for generic sensors.
-sensors:
-  - id: radar-1
-    kind: radar
-    position: [0, 0, 10]
-    period_s: 1.0
-    coverage_m: 5000
-    latency_s: 0.10
-    latency_jitter_s: 0.05
-    radar: {model: physical}  # parameters default to SRS appendix A.1
-  - {id: rf-1, kind: rf, position: [0, 0, 15], period_s: 0.5, coverage_m: 5000, latency_s: 0.05, latency_jitter_s: 0.05}
-  - {id: acoustic-1, kind: acoustic, position: [0, 0, 2], period_s: 0.25, coverage_m: 220, latency_s: 0.02, latency_jitter_s: 0.01}
-  - {id: eo-1, kind: eo_ir, position: [0, 0, 15], period_s: 0.1, coverage_m: 2000, latency_s: 0.08, latency_jitter_s: 0.04}
 
 targets:
   - id: intruder-1
