@@ -7,21 +7,16 @@ Rewrites the tables and figures in docs/results/phase-2.
 """
 
 import argparse
-import csv
 import math
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
-import matplotlib
-import numpy as np
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.axes import Axes
+import numpy as np
+from common import BLUE, INK, MUTED, ORANGE, ROOT, read_table, save, style, write_table
 from matplotlib.colors import LinearSegmentedColormap
-from matplotlib.figure import Figure
 from scipy.stats import chi2, norm
 
 from cuas.evaluate.report import score
@@ -33,7 +28,6 @@ from cuas.sim.radar_equation import detection_threshold, mean_snr, swerling1_pd
 from cuas.sim.signal import doppler_bin, doppler_power, spectrogram, synthesise
 from cuas.sim.world import World
 
-ROOT = Path(__file__).parent.parent
 OUT = ROOT / "docs/results/phase-2"
 S1 = load_scenario(ROOT / "scenarios/s1-single-inbound.yaml")
 
@@ -42,16 +36,6 @@ RANGES_M = (1500, 2000, 2500, 3000, 3500, 4000, 5000)
 RUNS = 385  # SRS section 7.3
 FIRST_SEED = 1000
 FALSE_TRACK_HOURS = 20
-
-BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
-INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
-
-
-def write_table(name: str, header: list[str], rows: list[list[object]]) -> None:
-    with (OUT / name).open("w", newline="", encoding="utf-8") as file:
-        writer = csv.writer(file, lineterminator="\n")
-        writer.writerow(header)
-        writer.writerows(rows)
 
 
 def with_target(speed: float, start_m: float, end_m: float, duration_s: float) -> Scenario:
@@ -134,21 +118,6 @@ def poisson_interval(count: int, exposure: float) -> tuple[float, float]:
     return low / exposure, float(chi2.ppf(0.975, 2 * count + 2)) / 2 / exposure
 
 
-def style(axes: Axes, xlabel: str, ylabel: str) -> None:
-    axes.set_xlabel(xlabel, color=MUTED)
-    axes.set_ylabel(ylabel, color=MUTED)
-    axes.tick_params(colors=MUTED, length=0)
-    axes.grid(color=GRID, linewidth=0.8)
-    axes.set_axisbelow(True)
-    for side in axes.spines.values():
-        side.set_visible(False)
-
-
-def save(figure: Figure, name: str) -> None:
-    figure.savefig(OUT / name, dpi=200, bbox_inches="tight", facecolor="white")
-    plt.close(figure)
-
-
 def plot_pd(results: list[tuple[float, float]]) -> None:
     radar = Radar()
     figure, axes = plt.subplots(figsize=(7, 4.2))
@@ -169,7 +138,7 @@ def plot_pd(results: list[tuple[float, float]]) -> None:
     style(axes, "Range (km)", "Detection probability per scan")
     axes.legend(frameon=False, labelcolor=INK)
     axes.set_title("Both radar models follow theory (0.01 m² drone)", loc="left", color=INK)
-    save(figure, "pd-vs-range.png")
+    save(figure, OUT / "pd-vs-range.png")
 
 
 def plot_ranges(ranges: dict[int, list[float]]) -> None:
@@ -191,7 +160,7 @@ def plot_ranges(ranges: dict[int, list[float]]) -> None:
     style(axes, "Ground range of the approaching drone (km)", "Runs with a confirmed track (%)")
     axes.legend(frameon=False, labelcolor=INK, loc="center left", title="Drone speed")
     axes.set_title("How far out is the drone confirmed? (0.01 m²)", loc="left", color=INK)
-    save(figure, "confirmation-range.png")
+    save(figure, OUT / "confirmation-range.png")
 
 
 def plot_signatures() -> None:
@@ -223,18 +192,13 @@ def plot_signatures() -> None:
     panels[0].set_ylabel("Radial velocity (m/s)", color=MUTED)
     bar = figure.colorbar(image, ax=panels, label="Power above noise (dB)")
     bar.outline.set_visible(False)
-    save(figure, "micro-doppler.png")
-
-
-def read_table(name: str) -> list[dict[str, str]]:
-    with (OUT / name).open(newline="", encoding="utf-8") as file:
-        return list(csv.DictReader(file))
+    save(figure, OUT / "micro-doppler.png")
 
 
 def draw() -> None:
     """Every figure, using only the saved tables."""
-    plot_pd([(float(r["l1"]), float(r["l2"])) for r in read_table("pd.csv")])
-    runs = read_table("confirmation-range-runs.csv")
+    plot_pd([(float(r["l1"]), float(r["l2"])) for r in read_table(OUT / "pd.csv")])
+    runs = read_table(OUT / "confirmation-range-runs.csv")
     plot_ranges({speed: [float(r[f"range_m_at_{speed}_mps"]) for r in runs] for speed in (20, 40)})
     plot_signatures()
 
@@ -256,7 +220,7 @@ def simulate() -> None:
         cells = [f"{v:.3f}" for v in (theory, level1, level2, abs(level1 - level2), anywhere)]
         rows.append([range_m, f"{snr:.1f}", *cells])
     write_table(
-        "pd.csv",
+        OUT / "pd.csv",
         ["range_m", "snr_db", "theory", "l1", "l2", "l1_l2_difference", "l2_any_velocity"],
         rows,
     )
@@ -269,7 +233,7 @@ def simulate() -> None:
         shares = [f"{v:.3f}" for v in (met / RUNS, low, high)]
         rows.append([f"{speed:g}", RUNS, f"{required:g}", *shares, f"{tenth:.0f}", f"{middle:.0f}"])
     write_table(
-        "confirmation-range.csv",
+        OUT / "confirmation-range.csv",
         [
             "speed_mps",
             "runs",
@@ -284,7 +248,7 @@ def simulate() -> None:
     )
 
     write_table(
-        "confirmation-range-runs.csv",
+        OUT / "confirmation-range-runs.csv",
         ["seed", *(f"range_m_at_{speed}_mps" for speed in ranges)],
         [[seed, *values] for seed, *values in zip(seeds, *ranges.values(), strict=True)],
     )
@@ -293,7 +257,7 @@ def simulate() -> None:
     low, high = poisson_interval(count, FALSE_TRACK_HOURS)
     rate = count / FALSE_TRACK_HOURS
     write_table(
-        "false-tracks.csv",
+        OUT / "false-tracks.csv",
         ["hours", "false_tracks", "per_hour", "ci_low", "ci_high"],
         [[FALSE_TRACK_HOURS, count, f"{rate:.2f}", f"{low:.2f}", f"{high:.2f}"]],
     )
