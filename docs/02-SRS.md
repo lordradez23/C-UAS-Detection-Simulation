@@ -353,9 +353,21 @@ Further modelling choices, all assumed†:
 
 **A.3 Passive RF.** $P_r = P_t + G_t + G_r - L_{fs} - L_{obs}$, with 20 dBm† transmitted EIRP, 6 dBi† receive gain, 10 MHz bandwidth, 6 dB† noise figure. Bearing error widens as SNR falls. Two or more receivers permit triangulation.
 
+Received power varies by 4 dB† (standard deviation), and a transmission is recognised above 6 dB† SNR, so $P_D=\Phi((\mathrm{SNR}-6)/4)$. An obstruction costs 20 dB†. Three background transmitters† at fixed bearings are each mistaken for a drone in 2%† of reports. Rain is ignored at 2.4 GHz.
+
 **A.4 Acoustic.** Received level $= L_1 - 20\log_{10}R - \alpha R$, with $L_1$ = 75 dB† at 1 m, 12 dB gain from 16 microphones, 12 dB† harmonic integration gain. At 200 m, sound arrives about 0.6 s late, by which time a 20 m/s target has moved about 12 m; the tracker must account for it.
 
+The same detection rule applies with 3 dB† variation. Ambient noise is 45 dB† by default, wind above 3 m/s adds 1.5 dB† per m/s, and an obstruction costs 15 dB†. The sound direction is that of the drone when the sound left it.
+
 **A.5 EO/IR.** Pixels on target $= d/(R\cdot\mathrm{IFOV})$. Pd is a logistic function of pixel count, contrast and visibility, fitted from public imagery where possible [7]. IR has a third of the EO pixel count but works at night.
+
+The implemented curve is $P_D = x^4/(1+x^4)$ with $x$ = pixels × remaining contrast / 8†. Contrast falls as $e^{-3.912R/V}$ for visibility $V$ (Koschmieder), a third as fast in IR†, and with rain. The two channels are treated as independent and share a 2°† field of view and a 60°/s† mount.
+
+**Weather on radar.** Rain attenuation follows ITU-R P.838-3 (horizontal polarisation): 0.57 dB/km each way at 25 mm/h. Rain backscatter is not modelled. Wind speeds up vegetation clutter by 0.05 m/s† per m/s.
+
+**Terrain and buildings.** Hills are smooth bell shapes and buildings are boxes on level ground. Either blocks radar and camera completely and weakens RF and sound. Diffraction and reflections are not modelled.
+
+**Birds.** Each flock circles a point. Every bird has a fixed place in the group and its own slow wander of up to 1.6 m/s. Birds do not react to drones.
 
 **A.6 Emission-aware existence.** Each track carries existence probability $r$ and, given existence, emission probability $e$. With no RF detection, and RF detection probability $P_D$ for an emitting target, ignoring gated clutter:
 
