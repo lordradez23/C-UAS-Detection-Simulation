@@ -4,7 +4,7 @@ Final-year project: *Design and Simulation of an Unauthorized UAV/Drone Detectio
 
 A physics-based, fully simulated multi-sensor system (radar, passive RF, acoustic, EO/IR) that detects, tracks and classifies small drones, decides whether each is authorised, and measures its own performance statistically. Detection only: no jamming, spoofing or interception.
 
-**Status:** Phases 0 to 2 of the [build plan](docs/03-build-plan.md) are complete. Drones fly their routes past a realistic simulated radar that misses targets, raises false alarms and loses hovering drones. A multi-target tracker follows what it reports, and each recording is scored against the truth.
+**Status:** Phases 0 to 3 of the [build plan](docs/03-build-plan.md) are complete. Drones and birds fly past four simulated sensors, among hills, buildings and weather. A multi-target tracker follows what the radar reports, and each recording is scored against the truth.
 
 | Result so far | Value |
 |---|---|
@@ -12,7 +12,13 @@ A physics-based, fully simulated multi-sensor system (radar, passive RF, acousti
 | Same at 40 m/s, confirmed by 2.7 km | 99.2% of 385 runs |
 | False tracks in empty sky | 0.90 per hour (95% interval 0.53 to 1.42) |
 
-These use the radar alone, in clear air, without birds or obstructions, and with assumed radar parameters. [Full Phase 2 results](docs/results/phase-2/README.md). The RF, acoustic and camera sensors only report that they are running.
+These use the radar alone, in clear air, without birds or obstructions, and with assumed radar parameters. [Full Phase 2 results](docs/results/phase-2/README.md).
+
+No single sensor sees a drone in every situation, which is the case for combining them (Phase 4):
+
+![When each sensor detects the drone in four scenarios](docs/results/phase-3/who-sees-the-drone.png)
+
+[Full Phase 3 results](docs/results/phase-3/README.md). So far only the radar feeds the tracker, and nothing yet tells a bird from a drone.
 
 ## Run it
 
@@ -39,6 +45,19 @@ uv run pytest --cov
 ```
 
 The tests also write `build/traceability.md`, which lists the tests covering each SRS requirement.
+
+## Scenarios
+
+| File | What it tests |
+|---|---|
+| `s1-single-inbound` | One drone flying straight in |
+| `s2-fast-low` | A fast drone hidden by a ridge and buildings |
+| `s3-radio-silent` | A drone that stops transmitting |
+| `s4-stop-and-hover` | A drone that stops, so the radar loses it |
+| `s5-birds-only` | 44 birds and no drone |
+| `s6-through-a-flock` | A drone flying through a flock |
+
+All share the site in `scenarios/common/`. Weather, terrain and sensor faults can be added to any of them.
 
 ## Layout
 
