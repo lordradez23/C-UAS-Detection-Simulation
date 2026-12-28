@@ -21,7 +21,7 @@ sensors:
     coverage_m: 5000
     latency_s: 0.10
     latency_jitter_s: 0.05
-    radar_accuracy: {range_m: 2, azimuth_deg: 0.3, elevation_deg: 0.5, radial_velocity_mps: 0.5}
+    radar: {model: physical}  # parameters default to SRS appendix A.1
   - {id: rf-1, kind: rf, position: [0, 0, 15], period_s: 0.5, coverage_m: 5000, latency_s: 0.05, latency_jitter_s: 0.05}
   - {id: acoustic-1, kind: acoustic, position: [0, 0, 2], period_s: 0.25, coverage_m: 220, latency_s: 0.02, latency_jitter_s: 0.01}
   - {id: eo-1, kind: eo_ir, position: [0, 0, 15], period_s: 0.1, coverage_m: 2000, latency_s: 0.08, latency_jitter_s: 0.04}

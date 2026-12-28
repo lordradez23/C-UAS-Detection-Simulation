@@ -33,6 +33,7 @@ class Report:
     mean_gospa_m: float | None
     missed_fraction: float | None  # of target samples
     false_track_samples: int
+    false_tracks: int  # distinct tracks never within the cutoff of a real object
     first_confirmed_s: float | None
     first_confirmed_range_m: float | None
     horizontal_rmse_m: float | None
@@ -51,7 +52,7 @@ class Report:
                 f"mean GOSPA          {show(self.mean_gospa_m, 'm')} "
                 f"(cutoff {self.gospa_cutoff_m:g} m, {self.samples} samples)",
                 f"targets missed      {show(missed, '% of samples')}",
-                f"false tracks        {self.false_track_samples} samples",
+                f"false tracks        {self.false_tracks} ({self.false_track_samples} samples)",
                 f"first confirmed     {show(self.first_confirmed_range_m, 'm')} "
                 f"at {show(self.first_confirmed_s, 's')}",
                 f"horizontal RMSE     {show(self.horizontal_rmse_m, 'm')}",
@@ -97,19 +98,23 @@ def score(events_file: Path) -> Report:
     errors: list[float] = []
     band_errors: list[float] = []
     first: tuple[float, float] | None = None
+    seen: set[int] = set()
+    genuine: set[int] = set()
     for time in times:
         actual, estimated = _positions(truths[time]), _positions(tracks[time])
         result = gospa(actual, estimated, GOSPA_CUTOFF_M, GOSPA_ORDER)
         distances.append(result.distance)
         missed += result.missed
         false += result.false
+        seen.update(track.track_id for track in tracks[time])
         if len(actual) == 0 or len(estimated) == 0:
             continue
         # RMSE and range follow the nearest target; with several targets GOSPA is the fair score.
-        for position in estimated:
+        for track, position in zip(tracks[time], estimated, strict=True):
             nearest = actual[np.argmin(np.linalg.norm(actual - position, axis=1))]
             if np.linalg.norm(nearest - position) >= GOSPA_CUTOFF_M:
                 continue
+            genuine.add(track.track_id)
             error = math.dist(position[:2], nearest[:2])
             ground_range = math.hypot(nearest[0], nearest[1])
             errors.append(error)
@@ -127,6 +132,7 @@ def score(events_file: Path) -> Report:
         mean_gospa_m=float(np.mean(distances)) if distances else None,
         missed_fraction=missed / target_samples if target_samples else None,
         false_track_samples=false,
+        false_tracks=len(seen - genuine),
         first_confirmed_s=first[0] if first else None,
         first_confirmed_range_m=first[1] if first else None,
         horizontal_rmse_m=_rmse(errors),

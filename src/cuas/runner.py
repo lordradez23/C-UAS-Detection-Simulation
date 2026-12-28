@@ -9,8 +9,8 @@ from pathlib import Path
 import numpy as np
 
 from cuas import __version__
-from cuas.contracts import SCHEMA_VERSION, SensorSite
-from cuas.detect.tracker import SingleTargetTracker, TrackerSettings
+from cuas.contracts import SCHEMA_VERSION, SensorKind, SensorSite
+from cuas.detect.tracker import NearestNeighbourTracker, TrackerSettings
 from cuas.eventlog import EventLog
 from cuas.scenario import Scenario
 from cuas.sim.motion import world_at
@@ -42,7 +42,7 @@ def _source_revision() -> str:
     return completed.stdout.strip()
 
 
-def _simulate(scenario: Scenario, tracker: SingleTargetTracker, log: EventLog) -> None:
+def _simulate(scenario: Scenario, tracker: NearestNeighbourTracker, log: EventLog) -> None:
     """Deliver reports as they arrive; sample truth and tracks at regular times.
 
     A sample at time t uses only reports that had arrived by t, so tracking error
@@ -53,7 +53,8 @@ def _simulate(scenario: Scenario, tracker: SingleTargetTracker, log: EventLog) -
         log.append(report.status)
         for plot in report.plots:
             log.append(plot)
-        tracker.process(report.plots)
+        if report.status.sensor_kind is SensorKind.RADAR:
+            tracker.process(report.status.sensor_id, report.status.measured_at, report.plots)
 
     reports = sensor_reports(scenario)
     pending = next(reports, None)
@@ -92,7 +93,7 @@ def run(scenario: Scenario, directory: Path, settings: TrackerSettings | None = 
     }
     with EventLog(directory / EVENTS_FILE) as log:
         log.append(header)
-        _simulate(scenario, SingleTargetTracker(sites, settings), log)
+        _simulate(scenario, NearestNeighbourTracker(sites, settings), log)
 
     # Environment details stay out of the hashed log so they cannot disguise or fake a change.
     manifest = {

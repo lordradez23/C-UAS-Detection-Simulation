@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from cuas.contracts import Plot, SensorHealth, SensorKind, SensorStatus
 from cuas.rng import stream
 from cuas.scenario import Scenario
-from cuas.sim.radar import IdealRadar
+from cuas.sim.radar import make_radar
 
 
 @dataclass(frozen=True)
@@ -26,7 +26,7 @@ def sensor_reports(scenario: Scenario) -> Iterator[SensorReport]:
     """
     steps = round(scenario.duration_s / scenario.step_s)
     latency = {s.id: stream(scenario.seed, "sensor", s.id, "latency") for s in scenario.sensors}
-    radars = {s.id: IdealRadar(scenario, s) for s in scenario.sensors if s.kind is SensorKind.RADAR}
+    radars = {s.id: make_radar(scenario, s) for s in scenario.sensors if s.kind is SensorKind.RADAR}
     in_transit: list[tuple[float, str, int, SensorReport]] = []
 
     for step in range(steps + 1):

@@ -11,7 +11,7 @@ from cuas.cli import main
 from cuas.contracts import Plot, SensorStatus
 from cuas.eventlog import read_events
 from cuas.runner import run
-from cuas.scenario import Scenario
+from cuas.scenario import Scenario, load_scenario
 from cuas.sim.schedule import sensor_reports
 
 LAUNCH = "from cuas.cli import main; raise SystemExit(main())"
@@ -102,3 +102,17 @@ def test_cli_validates(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> No
     assert main(["validate", str(tmp_path / "absent.yaml")]) == 1
     assert main(["run", S1, "--seed", "-1", "--out", str(tmp_path)]) == 1
     assert "--seed must be" in capsys.readouterr().err
+
+
+@pytest.mark.req("SRS-SEN-02")
+def test_hovering_drone_is_lost_by_the_radar(tmp_path: Path) -> None:
+    """S4: the drone stops at 100 s. Only another kind of sensor could keep the track."""
+    scenario = load_scenario(Path(S1).with_name("s4-stop-and-hover.yaml"))
+    run(scenario, tmp_path)
+    near = {
+        e["time"]
+        for e in read_events(tmp_path / "events.jsonl")
+        if e["type"] == "track" and abs(e["state"][0]) < 100 and e["state"][1] > 1000
+    }
+    assert {90.0, 95.0, 99.0} <= near
+    assert not [t for t in near if t > 110]

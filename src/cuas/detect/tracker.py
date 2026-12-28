@@ -1,12 +1,22 @@
-"""Follows one target using radar plots."""
+"""Follows several targets among false alarms using radar plots.
+
+Each scan, plots are paired with tracks by the cheapest overall assignment
+("global nearest neighbour"). It commits to one pairing and never revisits it,
+which makes it the baseline that JPDA is compared with in Phase 4 (SRS-TRK-02).
+"""
 
 from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
+from numpy.typing import NDArray
+from scipy.optimize import linear_sum_assignment
 
-from cuas.contracts import ObjectClass, Plot, SensorKind, SensorSite, Track, TrackStatus
-from cuas.detect.ekf import Estimate, initiate, innovate, predict, update
+from cuas.contracts import ObjectClass, Plot, SensorSite, Track, TrackStatus
+from cuas.detect.ekf import Estimate, Innovation, initiate, innovate, predict, update
+from cuas.geometry import Array
+
+_FORBIDDEN = 1e9
 
 
 @dataclass(frozen=True)
@@ -14,23 +24,14 @@ class TrackerSettings:
     acceleration_density: float = 1.0  # m^2/s^3; allows for gentle manoeuvre
     cross_speed_sigma: float = 20.0  # m/s; unknown speed across the line of sight
     gate: float = 18.47  # chi-square, 4 degrees of freedom, 99.9%
-    confirm_after: int = 3  # updates
-    drop_after_s: float = 5.0  # without an update
+    confirm_hits: int = 4  # plots needed ...
+    confirm_window: int = 5  # ... within this many scans
+    drop_after_s: float = 5.0  # confirmed tracks, without an update
 
 
-@dataclass
-class _Live:
-    track_id: int
-    estimate: Estimate
-    time: float
-    updates: int
-    sensor_ids: tuple[str, ...]
+class NearestNeighbourTracker:
+    """Every unexplained plot starts a tentative track; 4 hits in 5 scans confirm it.
 
-
-class SingleTargetTracker:
-    """Starts on the first radar plot, then keeps the plot nearest its prediction.
-
-    One target only: plots from anything else are ignored while a track is live.
     Plots measured before the current estimate are discarded; ordering them
     properly is part of Phase 4 (SRS-TRK-04).
     """
@@ -40,74 +41,143 @@ class SingleTargetTracker:
     ) -> None:
         self._sites = {site.sensor_id: np.array(site.position) for site in sites}
         self._settings = settings or TrackerSettings()
-        self._live: _Live | None = None
+        self._time = -np.inf
         self._next_id = 1
+        # One row per track. An id of 0 means tentative.
+        self._mean = np.zeros((0, 6))
+        self._covariance = np.zeros((0, 6, 6))
+        self._ids: NDArray[np.int64] = np.zeros(0, dtype=np.int64)
+        self._hits: NDArray[np.bool_] = np.zeros((0, self._settings.confirm_window), dtype=np.bool_)
+        self._scans: NDArray[np.int64] = np.zeros(0, dtype=np.int64)
+        self._updated = np.zeros(0)
+        self._sensor_ids: list[str] = []
 
-    def process(self, plots: Sequence[Plot]) -> None:
-        """Use the plots from one scan of one sensor."""
-        usable = [plot for plot in plots if plot.sensor_kind is SensorKind.RADAR]
-        if not usable:
+    def process(self, sensor_id: str, measured_at: float, plots: Sequence[Plot]) -> None:
+        """Use one radar scan. An empty scan matters too: every track was missed."""
+        if measured_at <= self._time:
             return
-        self._drop_if_stale(usable[0].measured_at)
-        if self._live is None:
-            self._start(usable[0])
-        elif usable[0].measured_at > self._live.time:
-            self._advance(self._live, usable)
+        self._advance(measured_at)
+        sensor = self._sites[sensor_id]
+        measurements = np.array([p.measurement for p in plots]).reshape(-1, 4)
+        noises = np.array([p.covariance for p in plots]).reshape(-1, 4, 4)
+
+        pairs = self._associate(measurements, noises, sensor)
+        self._hits = np.roll(self._hits, -1, axis=1)
+        self._hits[:, -1] = False
+        self._scans += 1
+        for track, plot in pairs:
+            single = Estimate(self._mean[track], self._covariance[track])
+            innovation = innovate(single, measurements[plot], noises[plot], sensor)
+            updated = update(single, innovation, noises[plot])
+            self._mean[track], self._covariance[track] = updated.mean, updated.covariance
+            self._hits[track, -1] = True
+            self._updated[track] = measured_at
+            self._sensor_ids[track] = sensor_id
+        self._confirm_and_prune()
+
+        used = {plot for _, plot in pairs}
+        spare = [i for i in range(len(plots)) if i not in used]
+        self._start(measurements[spare], noises[spare], sensor, sensor_id)
 
     def tracks_at(self, time: float) -> list[Track]:
-        """Current tracks, predicted forward to ``time``."""
-        self._drop_if_stale(time)
-        if self._live is None:
+        """Confirmed tracks, predicted forward to ``time``."""
+        live = np.flatnonzero(
+            (self._ids > 0) & (time - self._updated <= self._settings.drop_after_s)
+        )
+        if len(live) == 0:
             return []
-        live = self._live
-        estimate = predict(live.estimate, time - live.time, self._settings.acceleration_density)
-        x, y, z, vx, vy, vz = estimate.mean.tolist()
-        confirmed = live.updates >= self._settings.confirm_after
+        estimate = predict(
+            Estimate(self._mean[live], self._covariance[live]),
+            time - self._time,
+            self._settings.acceleration_density,
+        )
         return [
             Track(
-                track_id=live.track_id,
+                track_id=int(self._ids[row]),
                 time=time,
-                status=TrackStatus.CONFIRMED if confirmed else TrackStatus.TENTATIVE,
-                state=(x, y, z, vx, vy, vz),
-                covariance=tuple(tuple(row) for row in estimate.covariance.tolist()),
+                status=TrackStatus.CONFIRMED,
+                state=tuple(mean.tolist()),
+                covariance=tuple(tuple(line) for line in covariance.tolist()),
                 class_probabilities={c: float(c is ObjectClass.UNKNOWN) for c in ObjectClass},
-                sensor_ids=live.sensor_ids,
+                sensor_ids=(self._sensor_ids[row],),
             )
+            for row, mean, covariance in zip(live, estimate.mean, estimate.covariance, strict=True)
         ]
 
-    def _drop_if_stale(self, time: float) -> None:
-        if self._live and time - self._live.time > self._settings.drop_after_s:
-            self._live = None
+    def _advance(self, time: float) -> None:
+        if len(self._ids):
+            estimate = predict(
+                Estimate(self._mean, self._covariance),
+                time - self._time,
+                self._settings.acceleration_density,
+            )
+            self._mean, self._covariance = estimate.mean, estimate.covariance
+        self._time = time
+        # Drop expired tracks before pairing, or a late plot could revive one.
+        self._keep(np.flatnonzero(self._time - self._updated <= self._settings.drop_after_s))
 
-    def _start(self, plot: Plot) -> None:
-        estimate = initiate(
-            np.array(plot.measurement),
-            np.array(plot.covariance),
-            self._sites[plot.sensor_id],
-            self._settings.cross_speed_sigma,
+    def _associate(
+        self, measurements: Array, noises: Array, sensor: Array
+    ) -> list[tuple[int, int]]:
+        """Confirmed tracks choose first, so false alarms cannot steal their plots."""
+        if not len(self._ids) or not len(measurements):
+            return []
+        every_pair: Innovation = innovate(
+            Estimate(self._mean[:, None], self._covariance[:, None]),
+            measurements[None],
+            noises[None],
+            sensor,
         )
-        self._live = _Live(self._next_id, estimate, plot.measured_at, 1, (plot.sensor_id,))
-        self._next_id += 1
+        distance = every_pair.distance_squared
+        # The determinant term stops vague tracks from claiming plots that precise ones explain.
+        cost = distance + np.linalg.slogdet(every_pair.covariance)[1]
+        cost = np.where(distance <= self._settings.gate, cost, _FORBIDDEN)
 
-    def _advance(self, live: _Live, plots: Sequence[Plot]) -> None:
-        time = plots[0].measured_at
-        predicted = predict(live.estimate, time - live.time, self._settings.acceleration_density)
-        candidates = [
-            (
-                innovate(
-                    predicted,
-                    np.array(plot.measurement),
-                    np.array(plot.covariance),
-                    self._sites[plot.sensor_id],
-                ),
-                plot,
-            )
-            for plot in plots
-        ]
-        innovation, plot = min(candidates, key=lambda pair: pair[0].distance_squared)
-        if innovation.distance_squared > self._settings.gate:
+        pairs: list[tuple[int, int]] = []
+        free = np.arange(len(measurements))
+        for group in (np.flatnonzero(self._ids > 0), np.flatnonzero(self._ids == 0)):
+            rows, columns = linear_sum_assignment(cost[np.ix_(group, free)])
+            chosen = [
+                (int(group[r]), int(free[c]))
+                for r, c in zip(rows, columns, strict=True)
+                if cost[group[r], free[c]] < _FORBIDDEN
+            ]
+            pairs += chosen
+            free = np.setdiff1d(free, [plot for _, plot in chosen])
+        return pairs
+
+    def _confirm_and_prune(self) -> None:
+        s = self._settings
+        hits = self._hits.sum(axis=1)
+        for row in np.flatnonzero((self._ids == 0) & (hits >= s.confirm_hits)):
+            self._ids[row] = self._next_id
+            self._next_id += 1
+        confirmed = self._ids > 0
+        misses = np.minimum(self._scans, s.confirm_window) - hits
+        # Two misses cannot confirm in this window; a third means the start was probably false.
+        hopeful = misses <= s.confirm_window - s.confirm_hits + 1
+        self._keep(np.flatnonzero(confirmed | hopeful))
+
+    def _keep(self, rows: NDArray[np.int64]) -> None:
+        self._mean, self._covariance = self._mean[rows], self._covariance[rows]
+        self._ids, self._hits, self._scans = self._ids[rows], self._hits[rows], self._scans[rows]
+        self._updated = self._updated[rows]
+        self._sensor_ids = [self._sensor_ids[row] for row in rows]
+
+    def _start(self, measurements: Array, noises: Array, sensor: Array, sensor_id: str) -> None:
+        n = len(measurements)
+        if n == 0:
             return
-        live.estimate = update(predicted, innovation, np.array(plot.covariance))
-        live.time = time
-        live.updates += 1
-        live.sensor_ids = (plot.sensor_id,)
+        new = [
+            initiate(z, r, sensor, self._settings.cross_speed_sigma)
+            for z, r in zip(measurements, noises, strict=True)
+        ]
+        hits = np.zeros((n, self._settings.confirm_window), dtype=np.bool_)
+        hits[:, -1] = True
+        self._mean = np.concatenate([self._mean, [e.mean for e in new]])
+        self._covariance = np.concatenate([self._covariance, [e.covariance for e in new]])
+        self._ids = np.concatenate([self._ids, np.zeros(n, dtype=np.int64)])
+        self._hits = np.concatenate([self._hits, hits])
+        self._scans = np.concatenate([self._scans, np.ones(n, dtype=np.int64)])
+        self._updated = np.concatenate([self._updated, np.full(n, self._time)])
+        self._sensor_ids += [sensor_id] * n

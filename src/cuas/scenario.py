@@ -1,5 +1,6 @@
 """Scenario files: what is simulated, validated before anything runs."""
 
+import math
 from collections.abc import Hashable
 from enum import StrEnum
 from itertools import pairwise
@@ -10,6 +11,8 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from cuas.contracts import SensorKind, Vector3
+
+SPEED_OF_LIGHT = 299_792_458.0
 
 Positive = Annotated[float, Field(gt=0)]
 NonNegative = Annotated[float, Field(ge=0)]
@@ -61,13 +64,75 @@ class Site(Config):
     zones: Annotated[tuple[Zone, ...], Field(min_length=1)]
 
 
-class RadarAccuracy(Config):
-    """Standard deviation of each radar measurement. Assumed, generic values."""
+class RadarModel(StrEnum):
+    IDEAL = "ideal"  # noise, but no misses, false alarms or clutter; for checking the tracker
+    PHYSICAL = "physical"  # radar equation, fluctuation, false alarms, clutter, Doppler notch
 
-    range_m: Positive = 2.0
-    azimuth_deg: Positive = 0.3
-    elevation_deg: Positive = 0.5
-    radial_velocity_mps: Positive = 0.5
+
+class Radar(Config):
+    """A generic X-band radar with four fixed panels (SRS appendix A.1). All values assumed."""
+
+    model: RadarModel = RadarModel.PHYSICAL
+
+    frequency_hz: Positive = 9.4e9
+    average_power_w: Positive = 10.0
+    antenna_gain_db: float = 28.5
+    bandwidth_hz: Positive = 30e6
+    pulse_rate_hz: Positive = 10e3
+    search_dwell_s: Positive = 10e-3
+    track_dwell_s: Positive = 100e-3
+    noise_figure_db: NonNegative = 5.0
+    losses_db: NonNegative = 8.0
+    false_alarm_probability: Annotated[float, Field(gt=0, lt=1)] = 1e-6
+
+    azimuth_beam_deg: Annotated[float, Field(gt=0, le=90)] = 4.0
+    elevation_beam_deg: Annotated[float, Field(gt=0, le=90)] = 10.0
+    elevation_max_deg: Annotated[float, Field(gt=0, le=90)] = 30.0
+
+    # Returns slower than this are removed with the ground clutter.
+    notch_mps: NonNegative = 2.0
+    # Wind-blown vegetation and similar, whose motion sometimes exceeds the notch.
+    clutter_points: Annotated[int, Field(ge=0)] = 20
+    clutter_range_m: Positive = 2000.0
+    clutter_speed_sigma_mps: NonNegative = 1.0
+
+    # Error floor (calibration, propagation) that remains however strong the echo is.
+    range_floor_m: Positive = 2.0
+    azimuth_floor_deg: Positive = 0.3
+    elevation_floor_deg: Positive = 0.5
+    velocity_floor_mps: Positive = 0.5
+
+    @property
+    def wavelength_m(self) -> float:
+        return SPEED_OF_LIGHT / self.frequency_hz
+
+    @property
+    def range_resolution_m(self) -> float:
+        return SPEED_OF_LIGHT / (2 * self.bandwidth_hz)
+
+    @property
+    def velocity_resolution_mps(self) -> float:
+        return self.wavelength_m / (2 * self.search_dwell_s)
+
+    @property
+    def max_speed_mps(self) -> float:
+        """Radial speeds beyond this appear at a false, aliased value."""
+        return self.wavelength_m * self.pulse_rate_hz / 4
+
+    @property
+    def max_range_m(self) -> float:
+        return SPEED_OF_LIGHT / (2 * self.pulse_rate_hz)
+
+    @property
+    def beams_per_panel(self) -> int:
+        return math.ceil(90 / self.azimuth_beam_deg) * math.ceil(
+            self.elevation_max_deg / self.elevation_beam_deg
+        )
+
+    @property
+    def search_time_s(self) -> float:
+        """Time one panel needs to search its quarter of the sky once."""
+        return self.beams_per_panel * self.search_dwell_s
 
 
 class Sensor(Config):
@@ -78,12 +143,21 @@ class Sensor(Config):
     coverage_m: Positive
     latency_s: NonNegative = 0.0
     latency_jitter_s: NonNegative = 0.0
-    radar_accuracy: RadarAccuracy | None = None
+    radar: Radar | None = None
 
     @model_validator(mode="after")
     def _check(self) -> Self:
-        if (self.kind is SensorKind.RADAR) != (self.radar_accuracy is not None):
-            raise ValueError("radar_accuracy is required for a radar and invalid for other sensors")
+        if (self.kind is SensorKind.RADAR) != (self.radar is not None):
+            raise ValueError("radar settings are required for a radar and invalid otherwise")
+        if self.radar is not None:
+            if self.radar.search_time_s > self.period_s:
+                raise ValueError(
+                    f"one search takes {self.radar.search_time_s:.2f} s, longer than period_s"
+                )
+            if self.coverage_m > self.radar.max_range_m:
+                raise ValueError(
+                    f"coverage_m exceeds the unambiguous range, {self.radar.max_range_m:.0f} m"
+                )
         return self
 
 
@@ -105,6 +179,16 @@ SPEED_LIMITS: dict[Platform, tuple[float, float]] = {
 }
 
 
+# Mean radar cross-section in m^2, from the SRS target set. Assumed except multirotor.
+DEFAULT_RCS: dict[Platform, float] = {
+    Platform.MULTIROTOR: 0.01,
+    Platform.FPV: 0.007,
+    Platform.FIXED_WING: 0.02,
+    Platform.BIRD: 0.005,
+    Platform.AIRCRAFT: 3.0,
+}
+
+
 class Target(Config):
     id: Identifier
     platform: Platform
@@ -113,6 +197,11 @@ class Target(Config):
     start_s: NonNegative = 0.0
     emitting: bool = False
     authorised: bool = False
+    rcs_m2: Positive | None = None  # platform default if omitted
+
+    @property
+    def mean_rcs_m2(self) -> float:
+        return self.rcs_m2 or DEFAULT_RCS[self.platform]
 
     @model_validator(mode="after")
     def _check(self) -> Self:

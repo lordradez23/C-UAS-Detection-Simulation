@@ -342,6 +342,13 @@ $$\mathrm{SNR}=\frac{P_{avg}\,G^2\lambda^2\sigma\,T_{CPI}}{(4\pi)^3R^4\,kT_0\,F\
 
 Four fixed panels cover 360°. Only three micro-Doppler dwells per panel per second are available, so *which* track to examine is a genuine scheduling problem (SRS-TRK-08). Rotor-tip returns can exceed ±80 m/s and will alias; the model retains this effect.
 
+Further modelling choices, all assumed†:
+
+- **Doppler notch:** echoes with radial speed below 2 m/s are removed with the ground clutter.
+- **Residual clutter:** 20 fixed vegetation sites within 2 km, with speeds spread by 1 m/s. About 4.6% of their returns exceed the notch and appear as plots.
+- **Accuracy:** thermal error is resolution divided by $\sqrt{2\,\mathrm{SNR}}$ and a slope factor (1.6 for angle, 1.8 for range and velocity), combined with a fixed floor of 2 m, 0.3° azimuth, 0.5° elevation and 0.5 m/s.
+- **Not modelled:** multipath, the time offset between beams within one scan, and any detection of a hovering drone by its rotors alone.
+
 **A.2 Micro-Doppler (L2).** The body is a fluctuating point scatterer. Each blade is a rotating line of scatterers whose phase follows its range to the radar; summing rotors with independent speeds and phases gives blade flashes. Wings use a jointed flapping model. Blade-flash spacing is checked against $f = N_b f_{rot}$.
 
 **A.3 Passive RF.** $P_r = P_t + G_t + G_r - L_{fs} - L_{obs}$, with 20 dBm† transmitted EIRP, 6 dBi† receive gain, 10 MHz bandwidth, 6 dB† noise figure. Bearing error widens as SNR falls. Two or more receivers permit triangulation.

@@ -49,7 +49,7 @@ def test_platform_that_cannot_hover_leaves_at_the_end() -> None:
     assert truth_at(plane, 60) is None
 
 
-def test_radar_noise_is_unbiased_and_matches_its_stated_accuracy(reference: Scenario) -> None:
+def test_ideal_radar_noise_is_unbiased_and_matches_its_stated_accuracy(reference: Scenario) -> None:
     hover = target(waypoints=((600, 800, 10),), speed_mps=0, start_s=0)
     radar = IdealRadar(reference.model_copy(update={"targets": (hover,)}), reference.sensors[0])
     n = 4000
@@ -62,7 +62,7 @@ def test_radar_noise_is_unbiased_and_matches_its_stated_accuracy(reference: Scen
     assert np.all(np.abs(normalised.std(axis=0) - 1) < 4 / math.sqrt(2 * n))
 
 
-def test_radar_sees_only_within_coverage(reference: Scenario) -> None:
+def test_ideal_radar_sees_only_within_coverage(reference: Scenario) -> None:
     far = target(id="far", waypoints=((0, 6000, 10),), speed_mps=0, start_s=0)
     near = target(id="near", waypoints=((0, 1000, 10),), speed_mps=0, start_s=0)
     radar = IdealRadar(reference.model_copy(update={"targets": (far, near)}), reference.sensors[0])

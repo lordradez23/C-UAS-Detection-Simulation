@@ -1,10 +1,12 @@
-"""Extended Kalman filter for a target moving at nearly constant velocity.
+"""Extended Kalman filter for targets moving at nearly constant velocity.
 
 State is position and velocity in site coordinates. The motion model is linear;
 the radar measurement is not, so each update linearises it about the prediction.
+
+Every function works on one target or a stack of them in the leading axes, so
+the tracker can handle all its tracks in one call.
 """
 
-import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -14,8 +16,12 @@ from cuas.geometry import Array, direction, observe, wrap_angle
 
 @dataclass(frozen=True)
 class Estimate:
-    mean: Array
-    covariance: Array
+    mean: Array  # (..., 6)
+    covariance: Array  # (..., 6, 6)
+
+
+def _transpose(matrix: Array) -> Array:
+    return np.swapaxes(matrix, -1, -2)
 
 
 def transition(dt: float, acceleration_density: float) -> tuple[Array, Array]:
@@ -30,22 +36,25 @@ def transition(dt: float, acceleration_density: float) -> tuple[Array, Array]:
 
 def predict(estimate: Estimate, dt: float, acceleration_density: float) -> Estimate:
     f, q = transition(dt, acceleration_density)
-    return Estimate(f @ estimate.mean, f @ estimate.covariance @ f.T + q)
+    return Estimate(estimate.mean @ f.T, f @ estimate.covariance @ f.T + q)
 
 
 def radar_jacobian(position: Array, velocity: Array) -> Array:
     """Derivative of ``observe`` with respect to position and velocity."""
-    x, y, z = position
-    r = float(np.linalg.norm(position))
-    ground = max(math.hypot(x, y), 1.0)  # azimuth is undefined directly overhead
-    unit = position / r
-    radial_velocity = float(unit @ velocity)
-    jacobian = np.zeros((4, 6))
-    jacobian[0, :3] = unit
-    jacobian[1, :3] = [y / ground**2, -x / ground**2, 0.0]
-    jacobian[2, :3] = [-x * z / (r**2 * ground), -y * z / (r**2 * ground), ground / r**2]
-    jacobian[3, :3] = (velocity - radial_velocity * unit) / r
-    jacobian[3, 3:] = unit
+    x, y, z = np.moveaxis(position, -1, 0)
+    r = np.linalg.norm(position, axis=-1)
+    ground = np.maximum(np.hypot(x, y), 1.0)  # azimuth is undefined directly overhead
+    unit = position / r[..., None]
+    radial_velocity = np.sum(unit * velocity, axis=-1)
+    jacobian = np.zeros((*position.shape[:-1], 4, 6))
+    jacobian[..., 0, :3] = unit
+    jacobian[..., 1, 0] = y / ground**2
+    jacobian[..., 1, 1] = -x / ground**2
+    jacobian[..., 2, 0] = -x * z / (r**2 * ground)
+    jacobian[..., 2, 1] = -y * z / (r**2 * ground)
+    jacobian[..., 2, 2] = ground / r**2
+    jacobian[..., 3, :3] = (velocity - radial_velocity[..., None] * unit) / r[..., None]
+    jacobian[..., 3, 3:] = unit
     return jacobian
 
 
@@ -58,26 +67,28 @@ class Innovation:
     jacobian: Array
 
     @property
-    def distance_squared(self) -> float:
+    def distance_squared(self) -> Array:
         """Squared Mahalanobis distance: how surprising the measurement is."""
-        return float(self.residual @ np.linalg.solve(self.covariance, self.residual))
+        solved = np.linalg.solve(self.covariance, self.residual[..., None])[..., 0]
+        return np.asarray(np.sum(self.residual * solved, axis=-1), dtype=np.float64)
 
 
 def innovate(estimate: Estimate, measurement: Array, noise: Array, sensor: Array) -> Innovation:
-    position, velocity = estimate.mean[:3] - sensor, estimate.mean[3:]
+    position, velocity = estimate.mean[..., :3] - sensor, estimate.mean[..., 3:]
     residual = measurement - observe(position, velocity)
-    residual[1] = wrap_angle(residual[1])
+    residual[..., 1] = wrap_angle(residual[..., 1])
     h = radar_jacobian(position, velocity)
-    return Innovation(residual, h @ estimate.covariance @ h.T + noise, h)
+    return Innovation(residual, h @ estimate.covariance @ _transpose(h) + noise, h)
 
 
 def update(estimate: Estimate, innovation: Innovation, noise: Array) -> Estimate:
     h = innovation.jacobian
-    gain = np.linalg.solve(innovation.covariance, h @ estimate.covariance).T
+    gain = _transpose(np.linalg.solve(innovation.covariance, h @ estimate.covariance))
     keep = np.eye(6) - gain @ h
     # Joseph form: stays symmetric and positive definite despite rounding.
-    covariance = keep @ estimate.covariance @ keep.T + gain @ noise @ gain.T
-    return Estimate(estimate.mean + gain @ innovation.residual, (covariance + covariance.T) / 2)
+    covariance = keep @ estimate.covariance @ _transpose(keep) + gain @ noise @ _transpose(gain)
+    mean = estimate.mean + (gain @ innovation.residual[..., None])[..., 0]
+    return Estimate(mean, (covariance + _transpose(covariance)) / 2)
 
 
 def initiate(measurement: Array, noise: Array, sensor: Array, cross_speed_sigma: float) -> Estimate:

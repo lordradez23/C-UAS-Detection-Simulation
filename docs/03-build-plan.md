@@ -46,10 +46,13 @@ Phases 2 and 3 are independent of each other, as are 7 and 8.
 
 ### Progress
 
+Phase 2 also brought forward the nearest-neighbour tracker that Phase 4 needs as its baseline, because a single-target tracker cannot work among false alarms.
+
 | Phase | State | Evidence |
 |---|---|---|
 | 0 | Complete | Same seed gives an identical recording in separate processes |
 | 1 | Complete | `cuas run` prints a GOSPA score; the ground-truth isolation tests pass; GOSPA agrees with Stone Soup on randomly generated cases |
+| 2 | Complete, except that tracks do not yet request long dwells (needs the sensor manager, Phase 4) | Both radar models match theory and agree to within 0.014; [full results](results/phase-2/README.md) |
 
 **Phase 1 check, scenario S1, 100 seeds (100 to 199), idealised radar:**
 
