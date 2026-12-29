@@ -1,0 +1,94 @@
+scenario,variation,configuration,measure,runs,mean,low,high
+s3-radio-silent,as written,estimated,samples,30,181,181,181
+s3-radio-silent,as written,estimated,mean_gospa_m,30,33.77,32.38,35.11
+s3-radio-silent,as written,estimated,missed_fraction,30,0.3541,0.3241,0.3821
+s3-radio-silent,as written,estimated,false_track_samples,30,0.4,0,1.1
+s3-radio-silent,as written,estimated,false_tracks,30,0,0,0
+s3-radio-silent,as written,estimated,first_confirmed_s,30,59.1,53.27,64.87
+s3-radio-silent,as written,estimated,first_confirmed_range_m,30,3818,3703,3935
+s3-radio-silent,as written,estimated,drone_continuity,30,0.9626,0.9381,0.9829
+s3-radio-silent,as written,estimated,drone_track_ids,30,1.2,1.033,1.4
+s3-radio-silent,as written,estimated,horizontal_rmse_m,30,12.08,11.14,13.09
+s3-radio-silent,as written,estimated,horizontal_rmse_1_to_2_km_m,30,1.294,1.217,1.372
+s3-radio-silent,as written,estimated,drones_called_drones,30,0.9894,0.9814,0.9958
+s3-radio-silent,as written,estimated,alerts,30,1.167,1.033,1.333
+s3-radio-silent,as written,estimated,false_alerts,30,0,0,0
+s3-radio-silent,as written,estimated,intruders,30,1,1,1
+s3-radio-silent,as written,estimated,intruders_alerted,30,1,1,1
+s3-radio-silent,as written,estimated,alert_delay_s,30,11.27,7.333,16.5
+s3-radio-silent,as written,means absent,samples,30,181,181,181
+s3-radio-silent,as written,means absent,mean_gospa_m,30,51.55,50.29,52.76
+s3-radio-silent,as written,means absent,missed_fraction,30,0.6726,0.6466,0.6972
+s3-radio-silent,as written,means absent,false_track_samples,30,0.4,0,1.1
+s3-radio-silent,as written,means absent,false_tracks,30,0,0,0
+s3-radio-silent,as written,means absent,first_confirmed_s,30,60.1,53.83,66.43
+s3-radio-silent,as written,means absent,first_confirmed_range_m,30,3798,3671,3923
+s3-radio-silent,as written,means absent,drone_continuity,30,0.4884,0.4659,0.5106
+s3-radio-silent,as written,means absent,drone_track_ids,30,7.5,6.967,8
+s3-radio-silent,as written,means absent,horizontal_rmse_m,30,12.11,10.75,13.64
+s3-radio-silent,as written,means absent,horizontal_rmse_1_to_2_km_m,30,1.436,1.199,1.754
+s3-radio-silent,as written,means absent,drones_called_drones,30,0.9864,0.9799,0.9922
+s3-radio-silent,as written,means absent,alerts,30,1.833,1.567,2.1
+s3-radio-silent,as written,means absent,false_alerts,30,0,0,0
+s3-radio-silent,as written,means absent,intruders,30,1,1,1
+s3-radio-silent,as written,means absent,intruders_alerted,30,1,1,1
+s3-radio-silent,as written,means absent,alert_delay_s,30,48.77,34.8,62.67
+s3-radio-silent,as written,ignored,samples,30,181,181,181
+s3-radio-silent,as written,ignored,mean_gospa_m,30,33.04,31.59,34.48
+s3-radio-silent,as written,ignored,missed_fraction,30,0.3357,0.3048,0.3665
+s3-radio-silent,as written,ignored,false_track_samples,30,0.3667,0,1.033
+s3-radio-silent,as written,ignored,false_tracks,30,0,0,0
+s3-radio-silent,as written,ignored,first_confirmed_s,30,59,53.1,64.8
+s3-radio-silent,as written,ignored,first_confirmed_range_m,30,3820,3704,3938
+s3-radio-silent,as written,ignored,drone_continuity,30,0.987,0.9721,0.9962
+s3-radio-silent,as written,ignored,drone_track_ids,30,1.067,1,1.167
+s3-radio-silent,as written,ignored,horizontal_rmse_m,30,12.44,11.44,13.49
+s3-radio-silent,as written,ignored,horizontal_rmse_1_to_2_km_m,30,1.294,1.217,1.372
+s3-radio-silent,as written,ignored,drones_called_drones,30,0.9933,0.988,0.9978
+s3-radio-silent,as written,ignored,alerts,30,1.067,1,1.167
+s3-radio-silent,as written,ignored,false_alerts,30,0,0,0
+s3-radio-silent,as written,ignored,intruders,30,1,1,1
+s3-radio-silent,as written,ignored,intruders_alerted,30,1,1,1
+s3-radio-silent,as written,ignored,alert_delay_s,30,10.33,6.867,15.27
+s5-birds-only,as written,estimated,samples,30,301,301,301
+s5-birds-only,as written,estimated,mean_gospa_m,30,370.3,367.6,373
+s5-birds-only,as written,estimated,missed_fraction,30,0.6074,0.5983,0.6168
+s5-birds-only,as written,estimated,false_track_samples,30,18.47,13.2,24.33
+s5-birds-only,as written,estimated,false_tracks,30,0,0,0
+s5-birds-only,as written,estimated,first_confirmed_s,30,4,4,4
+s5-birds-only,as written,estimated,first_confirmed_range_m,30,1030,891.2,1177
+s5-birds-only,as written,estimated,horizontal_rmse_m,30,12.08,11.86,12.33
+s5-birds-only,as written,estimated,horizontal_rmse_1_to_2_km_m,30,12.81,12.54,13.11
+s5-birds-only,as written,estimated,birds_called_drones,30,0.002547,0.002146,0.002991
+s5-birds-only,as written,estimated,alerts,30,0.03333,0,0.1
+s5-birds-only,as written,estimated,false_alerts,30,0.03333,0,0.1
+s5-birds-only,as written,estimated,intruders,30,0,0,0
+s5-birds-only,as written,estimated,intruders_alerted,30,0,0,0
+s5-birds-only,as written,means absent,samples,30,301,301,301
+s5-birds-only,as written,means absent,mean_gospa_m,30,411,409.1,412.9
+s5-birds-only,as written,means absent,missed_fraction,30,0.7632,0.7562,0.7704
+s5-birds-only,as written,means absent,false_track_samples,30,0.2667,0,0.8
+s5-birds-only,as written,means absent,false_tracks,30,0,0,0
+s5-birds-only,as written,means absent,first_confirmed_s,30,4,4,4
+s5-birds-only,as written,means absent,first_confirmed_range_m,30,1103,971,1243
+s5-birds-only,as written,means absent,horizontal_rmse_m,30,9.07,8.875,9.275
+s5-birds-only,as written,means absent,horizontal_rmse_1_to_2_km_m,30,9.592,9.382,9.809
+s5-birds-only,as written,means absent,birds_called_drones,30,0.008339,0.007366,0.009412
+s5-birds-only,as written,means absent,alerts,30,0,0,0
+s5-birds-only,as written,means absent,false_alerts,30,0,0,0
+s5-birds-only,as written,means absent,intruders,30,0,0,0
+s5-birds-only,as written,means absent,intruders_alerted,30,0,0,0
+s5-birds-only,as written,ignored,samples,30,301,301,301
+s5-birds-only,as written,ignored,mean_gospa_m,30,370.3,367.6,373.2
+s5-birds-only,as written,ignored,missed_fraction,30,0.6074,0.5977,0.6175
+s5-birds-only,as written,ignored,false_track_samples,30,19.47,14.4,24.83
+s5-birds-only,as written,ignored,false_tracks,30,0,0,0
+s5-birds-only,as written,ignored,first_confirmed_s,30,4,4,4
+s5-birds-only,as written,ignored,first_confirmed_range_m,30,1030,891.2,1177
+s5-birds-only,as written,ignored,horizontal_rmse_m,30,12.11,11.87,12.37
+s5-birds-only,as written,ignored,horizontal_rmse_1_to_2_km_m,30,12.87,12.62,13.15
+s5-birds-only,as written,ignored,birds_called_drones,30,0.002775,0.002282,0.00333
+s5-birds-only,as written,ignored,alerts,30,0,0,0
+s5-birds-only,as written,ignored,false_alerts,30,0,0,0
+s5-birds-only,as written,ignored,intruders,30,0,0,0
+s5-birds-only,as written,ignored,intruders_alerted,30,0,0,0
