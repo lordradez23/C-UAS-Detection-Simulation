@@ -1,0 +1,13 @@
+# S7: five drones arriving together from different directions (SRS section 7.4).
+extends: common/reference-site.yaml
+name: s7-five-drones
+description: Coordinated approach; two fly side by side and one is radio-silent
+seed: 1
+duration_s: 150
+
+targets:
+  - {id: north-a, platform: multirotor, speed_mps: 18, waypoints: [[-40, 3200, 100], [-40, 500, 100]], emitting: true}
+  - {id: north-b, platform: multirotor, speed_mps: 18, waypoints: [[40, 3200, 100], [40, 500, 100]], emitting: true}
+  - {id: east, platform: fpv, speed_mps: 25, waypoints: [[3500, 400, 60], [500, 0, 60]], emitting: true}
+  - {id: south, platform: multirotor, speed_mps: 15, waypoints: [[500, -2800, 120], [0, -600, 120]], emitting: false}
+  - {id: west, platform: fixed_wing, speed_mps: 22, waypoints: [[-3600, -900, 150], [0, 0, 150]], emitting: true}
