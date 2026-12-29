@@ -182,7 +182,7 @@ def test_a_new_track_gets_time_to_identify_itself() -> None:
     decisions = [
         assess(assessor, track(OUTSIDE, 50.0 + i, drone=0.99)).authorisation for i in range(7)
     ]
-    assert decisions == [None, CHECK, CHECK, CHECK, CHECK, NO, NO]
+    assert decisions == [None, None, None, CHECK, CHECK, NO, NO]
     assessor.forget(set())
     assert assess(assessor, track(OUTSIDE, 60, drone=0.99)).authorisation is None
 
@@ -190,7 +190,7 @@ def test_a_new_track_gets_time_to_identify_itself() -> None:
 def test_a_failed_receiver_is_mentioned() -> None:
     assessor = Assessor([SITE], ZONES, REGISTER)
     assessor.receive(status(health=SensorHealth.FAILED), [])
-    for time in range(50, 54):
+    for time in range(50, 60):
         found = assess(assessor, track(OUTSIDE, time))
     assert (found.authorisation, "receiver" in found.reason) == (NO, True)
 
@@ -199,14 +199,14 @@ def test_a_failed_receiver_is_mentioned() -> None:
 def test_wavering_probability_does_not_flip_the_decision() -> None:
     assessor = Assessor([SITE], ZONES, REGISTER)
     seen = []
-    for time, chance in enumerate((0.5, 0.99, 0.99, 0.5, 0.35, 0.2, 0.7)):
+    for time, chance in enumerate((0.5, 0.99, 0.99, 0.99, 0.99, 0.5, 0.35, 0.2, 0.7)):
         found = assess(assessor, track(OUTSIDE, 50.0 + time, drone=chance))
         seen.append(found.authorisation is not None)
-    assert seen == [False, False, True, True, True, False, False]
+    assert seen == [False] * 4 + [True] * 3 + [False] * 2
 
 
 @pytest.mark.req("SRS-THR-03")
-@pytest.mark.parametrize(("chance", "seconds"), [(0.99, 2), (0.9, 3), (0.7, 8), (0.55, None)])
+@pytest.mark.parametrize(("chance", "seconds"), [(0.99, 4), (0.9, 8), (0.7, 19), (0.55, None)])
 def test_the_less_sure_the_longer_it_must_last(chance: float, seconds: int | None) -> None:
     assessor = Assessor([SITE], ZONES, REGISTER)
     judged = [
@@ -238,7 +238,7 @@ def test_threat_rises_with_every_factor() -> None:
 def test_an_authorised_drone_ranks_far_below_an_intruder() -> None:
     assessor = Assessor([SITE], ZONES, REGISTER)
     intruder = track((300, 2500, 80), number=2)
-    for time in (47.0, 48.0, 49.0):
+    for time in range(40, 50):
         assessor.receive(status(time), [report(time=time)])
         assessor.assess([track(time=time, velocity=(0, 0, 0)), intruder])
     friend, foe = assessor.assess([track(velocity=(0, 0, 0)), intruder])

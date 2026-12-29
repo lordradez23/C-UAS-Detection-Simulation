@@ -30,7 +30,7 @@ class ThreatSettings:
     # A track is treated as a drone once enough confidence has built up without a break:
     # each second adds the log odds of it being one, so 98% counts for 2 s at 88%.
     drone_probability: float = 0.6  # less than this breaks the build-up
-    drone_confidence: float = 6.0
+    drone_confidence: float = 16.0  # four seconds at 99%
     not_drone_probability: float = 0.3  # below this it is no longer treated as one
     patience_s: float = 5.0  # time a new track is given to be heard identifying itself
 
