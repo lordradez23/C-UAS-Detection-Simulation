@@ -1,0 +1,180 @@
+scenario,variation,configuration,minus_variation,minus_configuration,measure,pairs,difference,low,high,p
+s1-single-inbound,RF fails at 60 s,all sensors,as written,all sensors,mean_gospa_m,30,0.5339,0.2897,0.8009,0.0002
+s1-single-inbound,RF fails at 60 s,all sensors,as written,all sensors,missed_fraction,30,0.009208,0.005341,0.01363,0.0002
+s1-single-inbound,RF fails at 60 s,all sensors,as written,all sensors,drone_continuity,30,-0.01399,-0.02116,-0.00784,0.0002
+s1-single-inbound,RF fails at 60 s,all sensors,as written,all sensors,drone_track_ids,30,0.1333,0.03333,0.2667,0.1279
+s1-single-inbound,RF fails at 60 s,all sensors,as written,all sensors,horizontal_rmse_m,30,0.1657,-0.3828,0.6261,0.5592
+s1-single-inbound,RF fails at 60 s,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,-0.000468,-0.0106,0.008492,0.9382
+s1-single-inbound,RF fails at 60 s,all sensors,as written,all sensors,alerts,30,0.1333,0.03333,0.2667,0.1279
+s1-single-inbound,RF fails at 60 s,all sensors,as written,all sensors,alert_delay_s,30,0.06667,0,0.1667,0.5008
+s1-single-inbound,camera fails at 60 s,all sensors,as written,all sensors,mean_gospa_m,30,2.94,2.723,3.154,0.0001
+s1-single-inbound,camera fails at 60 s,all sensors,as written,all sensors,horizontal_rmse_m,30,0.931,0.7716,1.104,0.0001
+s1-single-inbound,camera fails at 60 s,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,4.255,3.838,4.708,0.0001
+s1-single-inbound,radar fails at 60 s,all sensors,as written,all sensors,mean_gospa_m,30,35.71,34.89,36.48,0.0001
+s1-single-inbound,radar fails at 60 s,all sensors,as written,all sensors,missed_fraction,30,0.6041,0.5886,0.6177,0.0001
+s1-single-inbound,radar fails at 60 s,all sensors,as written,all sensors,drone_continuity,14,-0.7974,-0.83,-0.7615,0.0001
+s1-single-inbound,radar fails at 60 s,all sensors,as written,all sensors,horizontal_rmse_m,14,14.16,10.41,18.72,0.0001
+s1-single-inbound,radar fails at 60 s,all sensors,as written,all sensors,alerts,30,-0.5333,-0.7,-0.3667,0.0001
+s1-single-inbound,radar fails at 60 s,all sensors,as written,all sensors,intruders_alerted,30,-0.5333,-0.7,-0.3667,0.0001
+s1-single-inbound,radar loses 30% of reports,all sensors,as written,all sensors,mean_gospa_m,30,6.691,5.266,8.282,0.0001
+s1-single-inbound,radar loses 30% of reports,all sensors,as written,all sensors,missed_fraction,30,0.116,0.08214,0.1521,0.0001
+s1-single-inbound,radar loses 30% of reports,all sensors,as written,all sensors,false_track_samples,30,0.2,0.03333,0.4333,0.1248
+s1-single-inbound,radar loses 30% of reports,all sensors,as written,all sensors,first_confirmed_s,30,20.87,14.63,27.43,0.0001
+s1-single-inbound,radar loses 30% of reports,all sensors,as written,all sensors,first_confirmed_range_m,30,-417.3,-548.7,-292.7,0.0001
+s1-single-inbound,radar loses 30% of reports,all sensors,as written,all sensors,drone_continuity,30,-0.001303,-0.003048,2.924e-05,0.2549
+s1-single-inbound,radar loses 30% of reports,all sensors,as written,all sensors,horizontal_rmse_m,30,1.146,-0.5562,2.707,0.1882
+s1-single-inbound,radar loses 30% of reports,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,1.646,0.7638,2.757,0.0001
+s1-single-inbound,radar loses 30% of reports,all sensors,as written,all sensors,alert_delay_s,30,0.03333,0,0.1,1.0000
+s1-single-inbound,heavy rain,all sensors,as written,all sensors,mean_gospa_m,30,13.99,11.89,16.16,0.0001
+s1-single-inbound,heavy rain,all sensors,as written,all sensors,missed_fraction,30,0.218,0.1685,0.2694,0.0001
+s1-single-inbound,heavy rain,all sensors,as written,all sensors,false_track_samples,30,0.1,0,0.2,0.2534
+s1-single-inbound,heavy rain,all sensors,as written,all sensors,first_confirmed_s,30,39.2,30.17,48.63,0.0001
+s1-single-inbound,heavy rain,all sensors,as written,all sensors,first_confirmed_range_m,30,-784,-972.7,-603.3,0.0001
+s1-single-inbound,heavy rain,all sensors,as written,all sensors,drone_continuity,30,-0.003591,-0.008728,0.0001385,0.0965
+s1-single-inbound,heavy rain,all sensors,as written,all sensors,drone_track_ids,30,0.03333,0,0.1,1.0000
+s1-single-inbound,heavy rain,all sensors,as written,all sensors,horizontal_rmse_m,30,-0.06682,-1.678,1.428,0.9328
+s1-single-inbound,heavy rain,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,4.635,4.183,5.106,0.0001
+s1-single-inbound,heavy rain,all sensors,as written,all sensors,alerts,30,0.03333,0,0.1,1.0000
+s1-single-inbound,fog,all sensors,as written,all sensors,mean_gospa_m,30,2.992,2.773,3.204,0.0001
+s1-single-inbound,fog,all sensors,as written,all sensors,horizontal_rmse_m,30,0.9566,0.7977,1.126,0.0001
+s1-single-inbound,fog,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,4.35,3.929,4.792,0.0001
+s1-single-inbound,strong wind,all sensors,as written,all sensors,mean_gospa_m,30,8.656,4.347,13.74,0.0001
+s1-single-inbound,strong wind,all sensors,as written,all sensors,false_track_samples,30,29.03,14.63,46.2,0.0001
+s1-single-inbound,strong wind,all sensors,as written,all sensors,false_tracks,30,1.367,0.9,1.867,0.0001
+s1-single-inbound,strong wind,all sensors,as written,all sensors,horizontal_rmse_m,30,0.2114,0.003939,0.5849,0.0747
+s1-single-inbound,strong wind,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,0.3975,0.0007738,1.167,0.0537
+s1-single-inbound,strong wind,all sensors,as written,all sensors,drones_called_drones,30,-0.001498,-0.004494,0,1.0000
+s1-single-inbound,strong wind,all sensors,as written,all sensors,alerts,30,0.03333,0,0.1,1.0000
+s1-single-inbound,strong wind,all sensors,as written,all sensors,false_alerts,30,0.03333,0,0.1,1.0000
+s1-single-inbound,strong wind,all sensors,as written,all sensors,alert_delay_s,30,0.1,0,0.3,1.0000
+s2-fast-low,RF fails at 60 s,all sensors,as written,all sensors,mean_gospa_m,30,-0.1434,-0.9512,0.6462,0.7340
+s2-fast-low,RF fails at 60 s,all sensors,as written,all sensors,missed_fraction,30,0.01321,0.004805,0.02282,0.0085
+s2-fast-low,RF fails at 60 s,all sensors,as written,all sensors,false_track_samples,30,-2.233,-3.6,-0.8667,0.0062
+s2-fast-low,RF fails at 60 s,all sensors,as written,all sensors,drone_continuity,30,-0.02209,-0.03821,-0.008022,0.0062
+s2-fast-low,RF fails at 60 s,all sensors,as written,all sensors,drone_track_ids,30,0.2,0.06667,0.3333,0.0314
+s2-fast-low,RF fails at 60 s,all sensors,as written,all sensors,horizontal_rmse_m,30,-0.3811,-1.879,0.9448,0.6321
+s2-fast-low,RF fails at 60 s,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,-0.7056,-4.015,2.254,0.6757
+s2-fast-low,RF fails at 60 s,all sensors,as written,all sensors,drones_called_drones,30,-0.2418,-0.2818,-0.1979,0.0001
+s2-fast-low,RF fails at 60 s,all sensors,as written,all sensors,alerts,30,-0.8333,-0.9667,-0.7,0.0001
+s2-fast-low,RF fails at 60 s,all sensors,as written,all sensors,alert_delay_s,30,0.1667,0,0.5,1.0000
+s2-fast-low,RF fails at 60 s,all sensors,as written,all sensors,warning_s,30,-0.1667,-0.5,0,1.0000
+s2-fast-low,camera fails at 60 s,all sensors,as written,all sensors,mean_gospa_m,30,0.858,0.2339,1.496,0.0197
+s2-fast-low,camera fails at 60 s,all sensors,as written,all sensors,missed_fraction,30,0.009009,0.003003,0.01532,0.0116
+s2-fast-low,camera fails at 60 s,all sensors,as written,all sensors,false_track_samples,30,-2.133,-3.7,-0.5333,0.0200
+s2-fast-low,camera fails at 60 s,all sensors,as written,all sensors,drone_continuity,30,-0.01565,-0.02692,-0.005231,0.0101
+s2-fast-low,camera fails at 60 s,all sensors,as written,all sensors,horizontal_rmse_m,30,-0.7918,-2.473,0.6693,0.3519
+s2-fast-low,camera fails at 60 s,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,-2.619,-6.093,0.5259,0.1396
+s2-fast-low,camera fails at 60 s,all sensors,as written,all sensors,drones_called_drones,30,0.008679,-0.007,0.02445,0.2984
+s2-fast-low,camera fails at 60 s,all sensors,as written,all sensors,alerts,30,-0.1667,-0.3,-0.03333,0.0666
+s2-fast-low,camera fails at 60 s,all sensors,as written,all sensors,false_alerts,30,-0.03333,-0.1,0,1.0000
+s2-fast-low,radar fails at 60 s,all sensors,as written,all sensors,mean_gospa_m,30,13.69,12.65,14.71,0.0001
+s2-fast-low,radar fails at 60 s,all sensors,as written,all sensors,missed_fraction,30,0.2264,0.2096,0.2435,0.0001
+s2-fast-low,radar fails at 60 s,all sensors,as written,all sensors,false_track_samples,30,-5.267,-6.733,-3.833,0.0001
+s2-fast-low,radar fails at 60 s,all sensors,as written,all sensors,drone_continuity,30,-0.3841,-0.4169,-0.353,0.0001
+s2-fast-low,radar fails at 60 s,all sensors,as written,all sensors,drone_track_ids,30,-1,-1,-1,0.0001
+s2-fast-low,radar fails at 60 s,all sensors,as written,all sensors,horizontal_rmse_m,30,1.683,-0.05985,3.471,0.0792
+s2-fast-low,radar fails at 60 s,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,29,-4.392,-6.982,-1.57,0.0064
+s2-fast-low,radar fails at 60 s,all sensors,as written,all sensors,drones_called_drones,30,0.01453,-0.004571,0.03315,0.1534
+s2-fast-low,radar fails at 60 s,all sensors,as written,all sensors,alerts,30,-0.9667,-1,-0.9,0.0001
+s2-fast-low,radar fails at 60 s,all sensors,as written,all sensors,false_alerts,30,-0.03333,-0.1,0,1.0000
+s2-fast-low,radar fails at 60 s,all sensors,as written,all sensors,alert_delay_s,30,-1.1,-3.3,0,1.0000
+s2-fast-low,radar fails at 60 s,all sensors,as written,all sensors,warning_s,30,1.1,0,3.3,1.0000
+s2-fast-low,radar loses 30% of reports,all sensors,as written,all sensors,mean_gospa_m,30,4.914,3.482,6.553,0.0001
+s2-fast-low,radar loses 30% of reports,all sensors,as written,all sensors,missed_fraction,30,0.07417,0.05015,0.1009,0.0001
+s2-fast-low,radar loses 30% of reports,all sensors,as written,all sensors,false_track_samples,30,0.7667,-0.4333,2.267,0.3443
+s2-fast-low,radar loses 30% of reports,all sensors,as written,all sensors,first_confirmed_s,30,5.3,3.233,7.533,0.0001
+s2-fast-low,radar loses 30% of reports,all sensors,as written,all sensors,first_confirmed_range_m,30,-199.2,-282.6,-121.5,0.0001
+s2-fast-low,radar loses 30% of reports,all sensors,as written,all sensors,drone_continuity,30,-0.0642,-0.09349,-0.03809,0.0001
+s2-fast-low,radar loses 30% of reports,all sensors,as written,all sensors,drone_track_ids,30,0.03333,-0.1667,0.2333,1.0000
+s2-fast-low,radar loses 30% of reports,all sensors,as written,all sensors,horizontal_rmse_m,30,1.536,0.7252,2.417,0.0005
+s2-fast-low,radar loses 30% of reports,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,1.167,0.04059,2.382,0.0595
+s2-fast-low,radar loses 30% of reports,all sensors,as written,all sensors,drones_called_drones,30,0.02741,0.006996,0.04743,0.0121
+s2-fast-low,radar loses 30% of reports,all sensors,as written,all sensors,alerts,30,0.03333,-0.2,0.2333,1.0000
+s2-fast-low,radar loses 30% of reports,all sensors,as written,all sensors,false_alerts,30,-0.03333,-0.1,0,1.0000
+s2-fast-low,radar loses 30% of reports,all sensors,as written,all sensors,alert_delay_s,30,-1.767,-4.433,0.1,0.1277
+s2-fast-low,radar loses 30% of reports,all sensors,as written,all sensors,warning_s,30,-3.533,-6.533,-0.3667,0.0330
+s2-fast-low,heavy rain,all sensors,as written,all sensors,mean_gospa_m,30,8.346,7.142,9.524,0.0001
+s2-fast-low,heavy rain,all sensors,as written,all sensors,missed_fraction,30,0.1402,0.1198,0.1607,0.0001
+s2-fast-low,heavy rain,all sensors,as written,all sensors,false_track_samples,30,-2.2,-4.2,-0.1667,0.0548
+s2-fast-low,heavy rain,all sensors,as written,all sensors,first_confirmed_s,30,5.3,3.133,7.6,0.0001
+s2-fast-low,heavy rain,all sensors,as written,all sensors,first_confirmed_range_m,30,-199.5,-285.5,-118.8,0.0001
+s2-fast-low,heavy rain,all sensors,as written,all sensors,drone_continuity,30,-0.1855,-0.2096,-0.1608,0.0001
+s2-fast-low,heavy rain,all sensors,as written,all sensors,drone_track_ids,30,1.567,1.333,1.8,0.0001
+s2-fast-low,heavy rain,all sensors,as written,all sensors,horizontal_rmse_m,30,-2.277,-4.757,0.05754,0.0823
+s2-fast-low,heavy rain,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,-6.477,-10.41,-2.689,0.0032
+s2-fast-low,heavy rain,all sensors,as written,all sensors,drones_called_drones,30,-0.0007956,-0.04862,0.04154,0.9756
+s2-fast-low,heavy rain,all sensors,as written,all sensors,alerts,30,-0.7,-0.9333,-0.4667,0.0001
+s2-fast-low,heavy rain,all sensors,as written,all sensors,false_alerts,30,0.06667,-0.06667,0.2,0.6219
+s2-fast-low,heavy rain,all sensors,as written,all sensors,intruders_alerted,30,-0.1,-0.2,0,0.2578
+s2-fast-low,heavy rain,all sensors,as written,all sensors,alert_delay_s,27,-0.5556,-4.037,2.741,0.7168
+s2-fast-low,heavy rain,all sensors,as written,all sensors,warning_s,27,-4,-8.63,0.4074,0.0930
+s2-fast-low,fog,all sensors,as written,all sensors,mean_gospa_m,30,5.052,3.99,6.142,0.0001
+s2-fast-low,fog,all sensors,as written,all sensors,missed_fraction,30,0.07297,0.06306,0.08258,0.0001
+s2-fast-low,fog,all sensors,as written,all sensors,false_track_samples,30,-2.033,-4.033,0,0.0706
+s2-fast-low,fog,all sensors,as written,all sensors,drone_continuity,30,-0.1245,-0.142,-0.107,0.0001
+s2-fast-low,fog,all sensors,as written,all sensors,drone_track_ids,30,1.4,1.133,1.633,0.0001
+s2-fast-low,fog,all sensors,as written,all sensors,horizontal_rmse_m,30,-0.5518,-2.453,1.189,0.5719
+s2-fast-low,fog,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,-6.413,-10.34,-2.617,0.0034
+s2-fast-low,fog,all sensors,as written,all sensors,drones_called_drones,30,0.00702,-0.01284,0.02693,0.5047
+s2-fast-low,fog,all sensors,as written,all sensors,alerts,30,-0.6333,-0.8,-0.4667,0.0001
+s2-fast-low,fog,all sensors,as written,all sensors,false_alerts,30,-0.03333,-0.1,0,1.0000
+s2-fast-low,fog,all sensors,as written,all sensors,alert_delay_s,30,-1.133,-3.4,0,1.0000
+s2-fast-low,fog,all sensors,as written,all sensors,warning_s,30,1.133,0,3.4,1.0000
+s2-fast-low,strong wind,all sensors,as written,all sensors,mean_gospa_m,30,5.171,2.838,7.705,0.0001
+s2-fast-low,strong wind,all sensors,as written,all sensors,missed_fraction,30,-0.0003003,-0.0009009,0,1.0000
+s2-fast-low,strong wind,all sensors,as written,all sensors,false_track_samples,30,11.23,6.167,16.73,0.0001
+s2-fast-low,strong wind,all sensors,as written,all sensors,false_tracks,30,0.9,0.6,1.233,0.0001
+s2-fast-low,strong wind,all sensors,as written,all sensors,drone_continuity,30,0.0005464,0,0.001639,1.0000
+s2-fast-low,strong wind,all sensors,as written,all sensors,horizontal_rmse_m,30,0.1116,-0.00348,0.3374,0.5100
+s2-fast-low,strong wind,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,0.2081,-6.146e-05,0.6244,0.7813
+s2-fast-low,strong wind,all sensors,as written,all sensors,drones_called_drones,30,0.008393,0.001137,0.01739,0.0379
+s2-fast-low,strong wind,all sensors,as written,all sensors,alert_delay_s,30,-0.4,-0.8,-0.06667,0.0632
+s2-fast-low,strong wind,all sensors,as written,all sensors,warning_s,30,0.4,0.06667,0.8,0.0632
+s4-stop-and-hover,RF fails at 60 s,all sensors,as written,all sensors,mean_gospa_m,30,0.357,-0.0004677,1.058,0.2735
+s4-stop-and-hover,RF fails at 60 s,all sensors,as written,all sensors,missed_fraction,30,0.005341,0,0.01584,0.5045
+s4-stop-and-hover,RF fails at 60 s,all sensors,as written,all sensors,drone_continuity,30,-0.005491,-0.01629,0,0.5045
+s4-stop-and-hover,RF fails at 60 s,all sensors,as written,all sensors,horizontal_rmse_m,30,0.01211,-0.0006745,0.03633,0.3191
+s4-stop-and-hover,RF fails at 60 s,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,0.01863,-0.0007583,0.05563,0.2757
+s4-stop-and-hover,camera fails at 60 s,all sensors,as written,all sensors,mean_gospa_m,30,6.425,5.912,6.881,0.0001
+s4-stop-and-hover,camera fails at 60 s,all sensors,as written,all sensors,horizontal_rmse_m,30,6.581,5.925,7.128,0.0001
+s4-stop-and-hover,camera fails at 60 s,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,8.039,7.267,8.707,0.0001
+s4-stop-and-hover,radar fails at 60 s,all sensors,as written,all sensors,mean_gospa_m,30,37.48,36.91,38.02,0.0001
+s4-stop-and-hover,radar fails at 60 s,all sensors,as written,all sensors,missed_fraction,30,0.5285,0.5245,0.5324,0.0001
+s4-stop-and-hover,radar fails at 60 s,all sensors,as written,all sensors,false_track_samples,30,0.9,0.5,1.367,0.0004
+s4-stop-and-hover,radar fails at 60 s,all sensors,as written,all sensors,drone_continuity,30,-0.5466,-0.5514,-0.5418,0.0001
+s4-stop-and-hover,radar fails at 60 s,all sensors,as written,all sensors,horizontal_rmse_m,30,14.05,12.67,15.32,0.0001
+s4-stop-and-hover,radar fails at 60 s,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,22.37,20.28,24.3,0.0001
+s4-stop-and-hover,radar fails at 60 s,all sensors,as written,all sensors,drones_called_drones,30,-0.001203,-0.002597,-0.0002232,0.1258
+s4-stop-and-hover,radar loses 30% of reports,all sensors,as written,all sensors,mean_gospa_m,30,4.15,2.531,6.182,0.0001
+s4-stop-and-hover,radar loses 30% of reports,all sensors,as written,all sensors,missed_fraction,30,0.04107,0.02394,0.06004,0.0001
+s4-stop-and-hover,radar loses 30% of reports,all sensors,as written,all sensors,false_track_samples,30,0.1,0,0.3,1.0000
+s4-stop-and-hover,radar loses 30% of reports,all sensors,as written,all sensors,first_confirmed_s,30,7.333,4.233,10.77,0.0001
+s4-stop-and-hover,radar loses 30% of reports,all sensors,as written,all sensors,first_confirmed_range_m,30,-110,-161.5,-63.5,0.0001
+s4-stop-and-hover,radar loses 30% of reports,all sensors,as written,all sensors,drone_continuity,30,-0.0005682,-0.001705,0,1.0000
+s4-stop-and-hover,radar loses 30% of reports,all sensors,as written,all sensors,horizontal_rmse_m,30,2.707,1.278,4.681,0.0001
+s4-stop-and-hover,radar loses 30% of reports,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,2.289,0.7032,4.444,0.0015
+s4-stop-and-hover,radar loses 30% of reports,all sensors,as written,all sensors,drones_called_drones,30,-0.002036,-0.007112,0.001363,0.5619
+s4-stop-and-hover,radar loses 30% of reports,all sensors,as written,all sensors,alert_delay_s,30,0.3,-1.367,2.2,0.7983
+s4-stop-and-hover,heavy rain,all sensors,as written,all sensors,mean_gospa_m,30,33.03,32.35,33.69,0.0001
+s4-stop-and-hover,heavy rain,all sensors,as written,all sensors,missed_fraction,30,0.4453,0.4134,0.4657,0.0001
+s4-stop-and-hover,heavy rain,all sensors,as written,all sensors,first_confirmed_s,30,3.233,1.767,5,0.0001
+s4-stop-and-hover,heavy rain,all sensors,as written,all sensors,first_confirmed_range_m,30,-48.5,-75,-26.5,0.0001
+s4-stop-and-hover,heavy rain,all sensors,as written,all sensors,drone_continuity,30,-0.4502,-0.469,-0.4171,0.0001
+s4-stop-and-hover,heavy rain,all sensors,as written,all sensors,horizontal_rmse_m,30,2.53,1.098,4.843,0.0001
+s4-stop-and-hover,heavy rain,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,0.4922,-1.19,3.251,0.9796
+s4-stop-and-hover,heavy rain,all sensors,as written,all sensors,drones_called_drones,30,0.0005861,-0.0003871,0.001757,0.3749
+s4-stop-and-hover,heavy rain,all sensors,as written,all sensors,alert_delay_s,30,0.6,-1,2.267,0.5237
+s4-stop-and-hover,fog,all sensors,as written,all sensors,mean_gospa_m,30,31.5,30.9,32,0.0001
+s4-stop-and-hover,fog,all sensors,as written,all sensors,missed_fraction,30,0.4278,0.3982,0.4435,0.0001
+s4-stop-and-hover,fog,all sensors,as written,all sensors,drone_continuity,30,-0.4425,-0.4595,-0.411,0.0001
+s4-stop-and-hover,fog,all sensors,as written,all sensors,horizontal_rmse_m,30,1.734,0.4167,3.963,0.0010
+s4-stop-and-hover,fog,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,0.2275,-1.43,2.994,0.9989
+s4-stop-and-hover,fog,all sensors,as written,all sensors,drones_called_drones,30,0.0009692,0.0001883,0.002125,0.1258
+s4-stop-and-hover,fog,all sensors,as written,all sensors,alert_delay_s,30,-0.9,-1.967,-0.1333,0.0625
+s4-stop-and-hover,strong wind,all sensors,as written,all sensors,mean_gospa_m,30,9.605,5.721,13.74,0.0001
+s4-stop-and-hover,strong wind,all sensors,as written,all sensors,false_track_samples,30,26.13,15.5,37.53,0.0001
+s4-stop-and-hover,strong wind,all sensors,as written,all sensors,false_tracks,30,1.367,0.9,1.867,0.0001
+s4-stop-and-hover,strong wind,all sensors,as written,all sensors,horizontal_rmse_m,30,0.2658,0.1425,0.4113,0.0001
+s4-stop-and-hover,strong wind,all sensors,as written,all sensors,horizontal_rmse_1_to_2_km_m,30,0.3459,0.1886,0.5286,0.0001
+s4-stop-and-hover,strong wind,all sensors,as written,all sensors,alerts,30,0.03333,0,0.1,1.0000
+s4-stop-and-hover,strong wind,all sensors,as written,all sensors,false_alerts,30,0.03333,0,0.1,1.0000
