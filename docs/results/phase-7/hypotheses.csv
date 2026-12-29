@@ -1,0 +1,4 @@
+hypothesis,measure,pairs,difference,low,high,p_adjusted
+H1,"mean GOSPA, all sensors minus radar only (m)",30,-8.287,-8.834,-7.737,0.0003
+H2,"continuity of silent drones, estimated minus means absent",40,0.287,0.2747,0.299,0.0003
+H3,"false alerts per hour, both minus motion only",120,0.000,0.000,0.000,1.0000
