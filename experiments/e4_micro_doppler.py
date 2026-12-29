@@ -35,7 +35,7 @@ TUNING_SEED, TUNING_RUNS = 74_000, 100
 FIRST_SEED, DRONE_RUNS, BIRD_RUNS = 75_000, 200, 120
 WANTED = 0.90
 IN_TIME_M = 1500.0
-RULES = tuple(round(1.3**k, 2) for k in range(20))  # confidence needed, 1 to 146
+RULES = tuple(round(1.3**k, 2) for k in range(36))  # confidence needed, 1 to 9700
 
 
 @dataclass(frozen=True)
