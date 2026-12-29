@@ -14,4 +14,4 @@ class TruthState(Message):
     object_class: ObjectClass
     state: tuple[float, float, float, float, float, float]
     emitting: bool
-    authorised: bool
+    authorised: bool  # holds an approval that covers this place and time

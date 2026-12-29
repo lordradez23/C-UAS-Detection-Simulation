@@ -9,6 +9,7 @@ from cuas.contracts import (
     Cue,
     DwellRequest,
     Plot,
+    RemoteIdReport,
     SensorHealth,
     SensorKind,
     SensorStatus,
@@ -22,8 +23,11 @@ from cuas.sim.camera import CameraSensor
 from cuas.sim.dwell import make_dwelling_radar
 from cuas.sim.echo import SensorModel
 from cuas.sim.radar import make_radar
+from cuas.sim.remote_id import RemoteIdReceiver
 from cuas.sim.rf import RfSensor
 from cuas.sim.world import World
+
+Detection = Plot | RemoteIdReport
 
 
 @dataclass(frozen=True)
@@ -32,9 +36,12 @@ class SensorReport:
 
     status: SensorStatus
     plots: tuple[Plot, ...] = ()
+    identities: tuple[RemoteIdReport, ...] = ()
 
 
-def _make_sensor(scenario: Scenario, world: World, sensor: Sensor) -> SensorModel:
+def _make_sensor(
+    scenario: Scenario, world: World, sensor: Sensor
+) -> SensorModel | RemoteIdReceiver:
     match sensor.kind:
         case SensorKind.RADAR:
             return make_radar(scenario, world, sensor)
@@ -44,6 +51,8 @@ def _make_sensor(scenario: Scenario, world: World, sensor: Sensor) -> SensorMode
             return AcousticSensor(scenario, world, sensor)
         case SensorKind.EO_IR:
             return CameraSensor(scenario, world, sensor)
+        case SensorKind.REMOTE_ID:
+            return RemoteIdReceiver(scenario, world, sensor)
 
 
 class Simulator:
@@ -134,11 +143,11 @@ class Simulator:
         arrival = now + delay + jitter
         failed = any(f.failed for f in faults)
         # A failed sensor still scans, unheard, so its noise is unchanged after recovery.
-        plots = self._models[sensor.id].scan(now, arrival)
         model = self._models[sensor.id]
+        found: Sequence[Detection] = model.scan(now, arrival)
         pointing = (model.azimuth, model.elevation) if isinstance(model, CameraSensor) else None
         for fault in faults:
-            plots = self._spoil(plots, fault)
+            found = self._spoil(found, fault)
         status = SensorStatus(
             sensor_id=sensor.id,
             sensor_kind=sensor.kind,
@@ -148,19 +157,27 @@ class Simulator:
             coverage_m=sensor.coverage_m,
             pointing=pointing,
         )
-        return SensorReport(status, () if failed else tuple(plots))
+        if failed:
+            return SensorReport(status)
+        return SensorReport(
+            status,
+            tuple(f for f in found if isinstance(f, Plot)),
+            tuple(f for f in found if isinstance(f, RemoteIdReport)),
+        )
 
-    def _spoil(self, plots: list[Plot], fault: Fault) -> list[Plot]:
+    def _spoil(self, found: Sequence[Detection], fault: Fault) -> Sequence[Detection]:
         if fault.drop_fraction:
-            kept = self._losses[fault.sensor].random(len(plots)) >= fault.drop_fraction
-            plots = [plot for plot, keep in zip(plots, kept, strict=True) if keep]
+            kept = self._losses[fault.sensor].random(len(found)) >= fault.drop_fraction
+            found = [one for one, keep in zip(found, kept, strict=True) if keep]
         if fault.azimuth_bias_deg:
-            plots = [_turned(plot, math.radians(fault.azimuth_bias_deg)) for plot in plots]
-        return plots
+            found = [_turned(one, math.radians(fault.azimuth_bias_deg)) for one in found]
+        return found
 
 
-def _turned(plot: Plot, angle: float) -> Plot:
-    axis = 1 if plot.sensor_kind is SensorKind.RADAR else 0
-    values = list(plot.measurement)
+def _turned(found: Detection, angle: float) -> Detection:
+    if isinstance(found, RemoteIdReport):
+        return found.model_copy(update={"bearing": wrap_angle(found.bearing + angle)})
+    axis = 1 if found.sensor_kind is SensorKind.RADAR else 0
+    values = list(found.measurement)
     values[axis] = wrap_angle(values[axis] + angle)
-    return plot.model_copy(update={"measurement": tuple(values)})
+    return found.model_copy(update={"measurement": tuple(values)})

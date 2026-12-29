@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from cuas.geometry import Array
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 Probability = Annotated[float, Field(ge=0.0, le=1.0)]
 Time = Annotated[float, Field(ge=0.0, description="Seconds since scenario start")]
@@ -32,6 +32,7 @@ class SensorKind(StrEnum):
     RF = "rf"
     ACOUSTIC = "acoustic"
     EO_IR = "eo_ir"
+    REMOTE_ID = "remote_id"  # receives broadcast identities; makes no plots
 
 
 class ObjectClass(StrEnum):
@@ -78,6 +79,8 @@ class Plot(Message):
 
     @model_validator(mode="after")
     def _check(self) -> Self:
+        if self.sensor_kind not in MEASUREMENT_AXES:
+            raise ValueError(f"a {self.sensor_kind} sensor makes no plots")
         size = len(MEASUREMENT_AXES[self.sensor_kind])
         if len(self.measurement) != size:
             raise ValueError(f"{self.sensor_kind} measurement must have {size} values")
@@ -232,10 +235,17 @@ class SignatureReport(Message):
 
 
 class RemoteIdReport(Message):
-    """Broadcast identity as claimed by the sender. Unverified by definition."""
+    """Broadcast identity as claimed by the sender. Unverified by definition.
+
+    Only the bearing is measured, by the receiver's own antenna.
+    """
 
     type: Literal["remote_id"] = "remote_id"
-    claimed_id: str
-    time: Time
+    sensor_id: str
+    measured_at: Time
+    arrived_at: Time
+    claimed_id: Annotated[str, Field(min_length=1, max_length=40)]
     claimed_position: Vector3
     claimed_velocity: Vector3
+    bearing: float  # radians, clockwise from north
+    bearing_sigma: Annotated[float, Field(gt=0)]

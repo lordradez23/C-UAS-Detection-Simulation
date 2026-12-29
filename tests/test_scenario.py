@@ -107,7 +107,7 @@ def test_sensor_inside_a_building_is_rejected(reference: Scenario) -> None:
 
 def test_every_sensor_gets_default_settings_for_its_kind(reference: Scenario) -> None:
     for sensor in reference.sensors:
-        given = [sensor.radar, sensor.rf, sensor.acoustic, sensor.camera]
+        given = [sensor.radar, sensor.rf, sensor.acoustic, sensor.camera, sensor.remote_id]
         assert sum(settings is not None for settings in given) == 1
 
 

@@ -37,7 +37,7 @@ from cuas.contracts import (
 from cuas.detect import motion
 from cuas.detect.association import joint_probabilities, nearest_probabilities
 from cuas.detect.ekf import Estimate, Innovation, initiate, update
-from cuas.detect.sensing import Belief, believe
+from cuas.detect.sensing import BELIEFS, Belief, believe
 from cuas.geometry import Array, wrap_angle
 from cuas.terrain import Terrain, is_blocked
 
@@ -122,7 +122,8 @@ class FusionTracker:
         known = {site.sensor_id for site in sites}
         if s.sensors is not None and not set(s.sensors) <= known:
             raise ValueError(f"unknown sensor: {', '.join(sorted(set(s.sensors) - known))}")
-        used = [site for site in sites if s.sensors is None or site.sensor_id in s.sensors]
+        chosen = [site for site in sites if s.sensors is None or site.sensor_id in s.sensors]
+        used = [site for site in chosen if site.sensor_kind in BELIEFS]
         self._sites = {site.sensor_id: site for site in used}
         self._beliefs: dict[str, Belief] = {site.sensor_id: believe(site) for site in used}
         self._column = {site.sensor_id: i for i, site in enumerate(used)}

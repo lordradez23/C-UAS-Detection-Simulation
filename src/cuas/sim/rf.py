@@ -12,21 +12,23 @@ import numpy as np
 from cuas.contracts import Plot
 from cuas.geometry import observe
 from cuas.rng import stream
-from cuas.scenario import SPEED_OF_LIGHT, Rf, Scenario, Sensor
+from cuas.scenario import SPEED_OF_LIGHT, RemoteId, Rf, Scenario, Sensor
 from cuas.sim.echo import Echo, bearing_sigma, normal_cdf, relative, to_plots
 from cuas.sim.world import World
 
 THERMAL_NOISE_DBM_HZ = -173.98  # at 290 K
 
 
-def rf_snr_db(rf: Rf, eirp_dbm: float, distance_m: float, *, hidden: bool = False) -> float:
+def rf_snr_db(
+    rf: Rf | RemoteId, eirp_dbm: float, distance_m: float, *, hidden: bool = False
+) -> float:
     path_loss = 20 * math.log10(4 * math.pi * distance_m * rf.frequency_hz / SPEED_OF_LIGHT)
     noise = THERMAL_NOISE_DBM_HZ + 10 * math.log10(rf.bandwidth_hz) + rf.noise_figure_db
     obstruction = rf.obstruction_db if hidden else 0.0
     return eirp_dbm + rf.antenna_gain_db - path_loss - obstruction - noise
 
 
-def rf_pd(rf: Rf, snr_db: float) -> float:
+def rf_pd(rf: Rf | RemoteId, snr_db: float) -> float:
     return normal_cdf((snr_db - rf.threshold_db) / rf.fading_db)
 
 

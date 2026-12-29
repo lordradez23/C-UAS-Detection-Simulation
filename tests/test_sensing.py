@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from cuas.contracts import SensorKind, SensorSite
-from cuas.detect.sensing import believe
+from cuas.detect.sensing import BELIEFS, believe
 from cuas.geometry import Array
 from cuas.scenario import Acoustic, Camera, Radar, Rf, Weather
 from cuas.sim.acoustic import acoustic_pd, acoustic_snr_db
@@ -37,6 +37,8 @@ def simulated(kind: SensorKind, r: float) -> float:
             return acoustic_pd(Acoustic(), acoustic_snr_db(Acoustic(), Weather(), 75, r))
         case SensorKind.EO_IR:
             return camera_pd(Camera(), Weather(), 0.35, r)
+        case _:
+            raise ValueError(kind)
 
 
 @pytest.mark.req("SRS-TRK-05")
@@ -82,7 +84,7 @@ def test_uncertain_speed_gives_a_partial_chance_of_being_in_the_notch() -> None:
 
 
 @pytest.mark.req("SRS-TRK-04")
-@pytest.mark.parametrize("kind", list(SensorKind))
+@pytest.mark.parametrize("kind", list(BELIEFS))
 def test_jacobian_matches_finite_differences(kind: SensorKind) -> None:
     belief = believe(site(kind))
     x = np.array([120.0, 260.0, 60.0, 12.0, -7.0, 2.0])

@@ -48,7 +48,7 @@ def track(**changes: Any) -> Track:
     return Track(**(fields | changes))
 
 
-@pytest.mark.parametrize("kind", SensorKind)
+@pytest.mark.parametrize("kind", MEASUREMENT_AXES)
 def test_plot_survives_serialisation(kind: SensorKind) -> None:
     original = plot(sensor_kind=kind)
     assert Plot.model_validate_json(original.model_dump_json()) == original

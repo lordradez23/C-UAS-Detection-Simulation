@@ -21,3 +21,4 @@ sensors:
   - {id: rf-1, kind: rf, position: [0, 0, 15], period_s: 0.5, coverage_m: 5000, latency_s: 0.05, latency_jitter_s: 0.05}
   - {id: acoustic-1, kind: acoustic, position: [0, 0, 2], period_s: 0.25, coverage_m: 500, latency_s: 0.02, latency_jitter_s: 0.01}
   - {id: eo-1, kind: eo_ir, position: [0, 0, 15], period_s: 0.1, coverage_m: 3000, latency_s: 0.08, latency_jitter_s: 0.04}
+  - {id: id-1, kind: remote_id, position: [0, 0, 15], period_s: 1.0, coverage_m: 5000, latency_s: 0.10, latency_jitter_s: 0.05}

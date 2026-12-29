@@ -12,6 +12,7 @@ from itertools import pairwise
 
 import numpy as np
 
+from cuas.airspace import ApprovedFlight
 from cuas.contracts import ObjectClass, Vector3
 from cuas.rng import stream
 from cuas.scenario import (
@@ -21,6 +22,7 @@ from cuas.scenario import (
     DEFAULT_SOUND_DB,
     SPEED_LIMITS,
     BirdStyle,
+    Broadcast,
     Flock,
     Platform,
     Scenario,
@@ -53,7 +55,12 @@ class WorldObject:
     size_m: float
     shape: Shape
     flapping: bool = False
-    authorised: bool = False
+    broadcast: Broadcast | None = None
+    approval: ApprovedFlight | None = None
+
+    def authorised(self, position: Vector3, time: float) -> bool:
+        """Holds an approval that covers being here now."""
+        return self.approval is not None and self.approval.covers(position, time)
 
 
 def waypoint_state(target: Target, time: float) -> State | None:
@@ -85,8 +92,9 @@ def waypoint_state(target: Target, time: float) -> State | None:
     return (*target.waypoints[-1], 0.0, 0.0, 0.0)
 
 
-def _from_target(target: Target, seed: int) -> WorldObject:
+def _from_target(target: Target, scenario: Scenario) -> WorldObject:
     p = target.platform
+    approvals = {flight.id: flight for flight in scenario.approved_flights}
 
     def emitting_at(time: float) -> bool:
         return target.emitting ^ (bisect_right(target.emission_switches_s, time) % 2 == 1)
@@ -100,9 +108,10 @@ def _from_target(target: Target, seed: int) -> WorldObject:
         eirp_dbm=DEFAULT_EIRP_DBM[p],
         sound_db=DEFAULT_SOUND_DB[p],
         size_m=DEFAULT_SIZE_M[p],
-        shape=random_shape(p, stream(seed, "shape", target.id)),
+        shape=random_shape(p, stream(scenario.seed, "shape", target.id)),
         flapping=p is Platform.BIRD,
-        authorised=target.authorised,
+        broadcast=target.broadcast,
+        approval=approvals[target.approval] if target.approval else None,
     )
 
 
@@ -152,9 +161,7 @@ class World:
     def __init__(self, scenario: Scenario) -> None:
         self.terrain = scenario.terrain
         self.weather = scenario.weather
-        self.objects = tuple(
-            _from_target(target, scenario.seed) for target in scenario.targets
-        ) + tuple(
+        self.objects = tuple(_from_target(target, scenario) for target in scenario.targets) + tuple(
             _bird(flock, i, scenario.seed) for flock in scenario.flocks for i in range(flock.count)
         )
 
@@ -170,7 +177,7 @@ class World:
                 object_class=OBJECT_CLASS[thing.platform],
                 state=state,
                 emitting=thing.emitting_at(time),
-                authorised=thing.authorised,
+                authorised=thing.authorised(state[:3], time),
             )
             for thing, state in self.present(time)
         ]

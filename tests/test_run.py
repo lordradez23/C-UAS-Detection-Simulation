@@ -155,7 +155,9 @@ def test_run_survives_each_sensor_failing_and_records_it(
         run(scenario, tmp_path / sensor.id)
         events = read_events(tmp_path / sensor.id / "events.jsonl")
         lost = [e["lost"] for e in events if e["type"] == "coverage"]
-        assert lost == [[sensor.id], []]
+        # The receiver of identities plays no part in tracking.
+        tracking = sensor.kind is not SensorKind.REMOTE_ID
+        assert lost == ([[sensor.id], []] if tracking else [])
 
 
 def test_cli_offers_the_radar_only_baseline(tmp_path: Path) -> None:

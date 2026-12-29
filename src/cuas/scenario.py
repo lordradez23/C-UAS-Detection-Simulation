@@ -10,7 +10,7 @@ from typing import Annotated, Any, Self
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
-from cuas.airspace import Identifier, NonNegative, Positive, Zone
+from cuas.airspace import ApprovedFlight, Identifier, NonNegative, Positive, Zone
 from cuas.contracts import SensorKind, Vector3
 from cuas.terrain import Terrain, is_blocked
 
@@ -149,6 +149,27 @@ class Camera(Config):
     false_alarm_probability: Fraction = 0.001  # per frame
 
 
+class RemoteId(Config):
+    """Receiver of broadcast identities, with a direction-finding antenna. Values assumed.
+
+    Identities are sent at low power, so they reach less far than control links do.
+    """
+
+    frequency_hz: Positive = 2.44e9
+    bandwidth_hz: Positive = 1e6
+    noise_figure_db: NonNegative = 6.0
+    antenna_gain_db: float = 3.0
+    eirp_dbm: float = 10.0  # transmitted by the drone
+    beam_deg: Positive = 60.0
+    bearing_floor_deg: Positive = 3.0
+    threshold_db: float = 10.0
+    fading_db: Positive = 4.0
+    obstruction_db: NonNegative = 20.0
+    # Error of the drone's own satellite navigation, constant during a flight.
+    horizontal_error_m: NonNegative = 3.0
+    vertical_error_m: NonNegative = 5.0
+
+
 class Fault(Config):
     """A problem with one sensor for part of the run. Effects can be combined.
 
@@ -181,6 +202,7 @@ _SETTINGS_FIELD = {
     SensorKind.RF: "rf",
     SensorKind.ACOUSTIC: "acoustic",
     SensorKind.EO_IR: "camera",
+    SensorKind.REMOTE_ID: "remote_id",
 }
 
 
@@ -196,6 +218,7 @@ class Sensor(Config):
     rf: Rf | None = None
     acoustic: Acoustic | None = None
     camera: Camera | None = None
+    remote_id: RemoteId | None = None
 
     @model_validator(mode="before")
     @classmethod
@@ -274,6 +297,13 @@ DEFAULT_SIZE_M: dict[Platform, float] = {
 }
 
 
+class Broadcast(Config):
+    """The identity a drone transmits. False if the claim or the offset is."""
+
+    claimed_id: Annotated[str, Field(min_length=1, max_length=40)]
+    offset_m: Vector3 = (0.0, 0.0, 0.0)  # claimed position minus the real one
+
+
 class Target(Config):
     id: Identifier
     platform: Platform
@@ -282,7 +312,8 @@ class Target(Config):
     start_s: NonNegative = 0.0
     emitting: bool = False  # at the start
     emission_switches_s: tuple[NonNegative, ...] = ()  # times at which transmission toggles
-    authorised: bool = False
+    broadcast: Broadcast | None = None  # sends nothing if omitted
+    approval: str | None = None  # the approved flight this drone really holds
     rcs_m2: Positive | None = None  # platform default if omitted
 
     @property
@@ -348,6 +379,7 @@ class Scenario(Config):
     report_period_s: Positive = 1.0  # how often tracks and truth are recorded for scoring
     site: Site
     sensors: Annotated[tuple[Sensor, ...], Field(min_length=1)]
+    approved_flights: tuple[ApprovedFlight, ...] = ()  # the register the system is given
     targets: tuple[Target, ...] = ()
     flocks: tuple[Flock, ...] = ()
     faults: tuple[Fault, ...] = ()
@@ -366,6 +398,7 @@ class Scenario(Config):
         for label, ids in (
             ("zones", [zone.id for zone in self.site.zones]),
             ("sensors", [sensor.id for sensor in self.sensors]),
+            ("approved_flights", [flight.id for flight in self.approved_flights]),
             ("targets and flocks", [t.id for t in self.targets] + [f.id for f in self.flocks]),
         ):
             duplicates = sorted({i for i in ids if ids.count(i) > 1})
@@ -375,6 +408,10 @@ class Scenario(Config):
         for fault in self.faults:
             if fault.sensor not in sensor_ids:
                 raise ValueError(f"faults: no sensor is called '{fault.sensor}'")
+        approvals = {flight.id for flight in self.approved_flights}
+        for target in self.targets:
+            if target.approval is not None and target.approval not in approvals:
+                raise ValueError(f"target '{target.id}': no approved flight '{target.approval}'")
         self._check_clear_of_terrain()
         return self
 
