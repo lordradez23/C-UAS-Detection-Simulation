@@ -4,21 +4,26 @@ Final-year project: *Design and Simulation of an Unauthorized UAV/Drone Detectio
 
 A physics-based, fully simulated multi-sensor system (radar, passive RF, acoustic, EO/IR) that detects, tracks and classifies small drones, decides whether each is authorised, and measures its own performance statistically. Detection only: no jamming, spoofing or interception.
 
-**Status:** Phases 0 to 3 of the [build plan](docs/03-build-plan.md) are complete. Drones and birds fly past four simulated sensors, among hills, buildings and weather. A multi-target tracker follows what the radar reports, and each recording is scored against the truth.
+**Status:** Phases 0 to 4 of the [build plan](docs/03-build-plan.md) are complete. Drones and birds fly past four simulated sensors, among hills, buildings and weather. A tracker combines what all four sensors report, and each recording is scored against the truth.
 
 | Result so far | Value |
 |---|---|
 | 0.01 m² drone at 20 m/s, confirmed by 3.0 km | 99.7% of 385 runs |
-| Same at 40 m/s, confirmed by 2.7 km | 99.2% of 385 runs |
-| False tracks in empty sky | 0.90 per hour (95% interval 0.53 to 1.42) |
+| Same at 40 m/s, confirmed by 2.7 km | 99.5% of 385 runs |
+| False tracks in empty sky | None in 20 hours (95% interval up to 0.18 per hour) |
+| Horizontal error at 1–2 km | 3.2 m at 20 m/s, 3.8 m at 40 m/s |
 
-These use the radar alone, in clear air, without birds or obstructions, and with assumed radar parameters. [Full Phase 2 results](docs/results/phase-2/README.md).
+These use all four sensors in clear air, without birds or obstructions, and with assumed sensor parameters. The [Phase 2 results](docs/results/phase-2/README.md) check the radar model itself.
 
-No single sensor sees a drone in every situation, which is the case for combining them (Phase 4):
+No single sensor sees a drone in every situation, which is the case for combining them:
 
 ![When each sensor detects the drone in four scenarios](docs/results/phase-3/who-sees-the-drone.png)
 
-[Full Phase 3 results](docs/results/phase-3/README.md). So far only the radar feeds the tracker, and nothing yet tells a bird from a drone.
+[Full Phase 3 results](docs/results/phase-3/README.md). Combining them helps most when a drone stops and hovers, where the radar alone loses it:
+
+![Tracking error with different sensors in four scenarios](docs/results/phase-4/fusion-comparison.png)
+
+[Full Phase 4 results](docs/results/phase-4/README.md), including where combining sensors does not help. Nothing yet tells a bird from a drone.
 
 ## Run it
 
@@ -40,6 +45,16 @@ Score a recording again without rerunning it:
 uv run cuas report runs/s1-single-inbound-1
 ```
 
+Compare with the simple radar-only tracker, or change what the tracker concludes when it hears no radio signal (`emission`, `absence` or `ignored`):
+
+```bash
+uv run cuas run scenarios/s4-stop-and-hover.yaml --tracker radar-only
+```
+
+```bash
+uv run cuas run scenarios/s3-radio-silent.yaml --rf-silence absence
+```
+
 ```bash
 uv run pytest --cov
 ```
@@ -56,6 +71,7 @@ The tests also write `build/traceability.md`, which lists the tests covering eac
 | `s4-stop-and-hover` | A drone that stops, so the radar loses it |
 | `s5-birds-only` | 44 birds and no drone |
 | `s6-through-a-flock` | A drone flying through a flock |
+| `s7-five-drones` | Five drones arriving together |
 
 All share the site in `scenarios/common/`. Weather, terrain and sensor faults can be added to any of them.
 
