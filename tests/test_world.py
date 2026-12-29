@@ -6,7 +6,8 @@ import pytest
 
 from cuas.contracts import ObjectClass
 from cuas.scenario import BirdStyle, Flock, Platform, Scenario, Target
-from cuas.sim.world import World, waypoint_state
+from cuas.sim.world import Flight, World
+from cuas.terrain import Terrain
 
 
 def target(**changes: Any) -> Target:
@@ -44,17 +45,17 @@ def flock(**changes: Any) -> Flock:
     ],
 )
 def test_target_follows_waypoints(time: float, state: tuple[float, ...]) -> None:
-    assert waypoint_state(target(), time) == pytest.approx(state)
+    assert Flight(target(), Terrain())(time) == pytest.approx(state)
 
 
 def test_target_is_absent_before_it_starts() -> None:
-    assert waypoint_state(target(), 4.9) is None
+    assert Flight(target(), Terrain())(4.9) is None
 
 
 def test_platform_that_cannot_hover_leaves_at_the_end() -> None:
     plane = target(platform=Platform.FIXED_WING, speed_mps=15)
-    assert waypoint_state(plane, 14.9) is not None
-    assert waypoint_state(plane, 60) is None
+    assert Flight(plane, Terrain())(14.9) is not None
+    assert Flight(plane, Terrain())(60) is None
 
 
 @pytest.mark.req("SRS-SCN-07")

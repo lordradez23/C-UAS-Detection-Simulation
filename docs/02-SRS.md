@@ -356,6 +356,8 @@ Further modelling choices, all assumed†:
 - **Accuracy:** thermal error is resolution divided by $\sqrt{2\,\mathrm{SNR}}$ and a slope factor (1.6 for angle, 1.8 for range and velocity), combined with a fixed floor of 2 m, 0.3° azimuth, 0.5° elevation and 0.5 m/s.
 - **Not modelled:** multipath, the time offset between beams within one scan, and any detection of a hovering drone by its rotors alone.
 
+**Flight.** Drones fly at constant speed along straight lines between waypoints, and may also circle, swing from side to side, or follow the ground at a fixed clearance, climbing 60 m† early. No manoeuvre may need more than 15 m/s²†. Corners at waypoints are instantaneous.
+
 **A.2 Micro-Doppler (L2).** The body is a fluctuating point scatterer. Each blade is a rotating line of scatterers whose phase follows its range to the radar; summing rotors with independent speeds and phases gives blade flashes. Wings use a jointed flapping model. Blade-flash spacing is checked against $f = N_b f_{rot}$.
 
 **A.3 Passive RF.** $P_r = P_t + G_t + G_r - L_{fs} - L_{obs}$, with 20 dBm† transmitted EIRP, 6 dBi† receive gain, 10 MHz bandwidth, 6 dB† noise figure. Bearing error widens as SNR falls. Two or more receivers permit triangulation.

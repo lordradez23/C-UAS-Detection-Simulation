@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from cuas.airspace import ApprovedFlight, Identifier, NonNegative, Positive, Zone
 from cuas.contracts import SensorKind, Vector3
+from cuas.flightpath import Manoeuvre, flown_path
 from cuas.terrain import Terrain, is_blocked
 
 SPEED_OF_LIGHT = 299_792_458.0
@@ -309,6 +310,7 @@ class Target(Config):
     platform: Platform
     speed_mps: NonNegative
     waypoints: Annotated[tuple[Vector3, ...], Field(min_length=1)]
+    manoeuvre: Manoeuvre | None = None  # straight lines between waypoints if omitted
     start_s: NonNegative = 0.0
     emitting: bool = False  # at the start
     emission_switches_s: tuple[NonNegative, ...] = ()  # times at which transmission toggles
@@ -421,7 +423,13 @@ class Scenario(Config):
             if is_blocked(self.terrain, above, (*sensor.position[:2], 1e5)):
                 raise ValueError(f"sensor '{sensor.id}' is inside a hill or building")
         for target in self.targets:
-            for start, end in pairwise(target.waypoints):
+            try:
+                path = flown_path(
+                    target.waypoints, target.manoeuvre, target.speed_mps, self.terrain
+                )
+            except ValueError as error:
+                raise ValueError(f"target '{target.id}': {error}") from error
+            for start, end in pairwise(path):
                 if is_blocked(self.terrain, start, end):
                     raise ValueError(f"target '{target.id}' flies through a hill or building")
 
