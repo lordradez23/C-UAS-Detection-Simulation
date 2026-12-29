@@ -120,7 +120,7 @@ def draw_fusion(folder: Path) -> None:
     for axes, name in zip(panels, configurations, strict=True):
         forest(axes, [r for r in rows if r["configuration"] == name], labels, BLUE, 0)
         finish(axes, labels, "Extra error (m)")
-        axes.set_title(name.capitalize(), loc="left", color=INK, fontsize=11)
+        axes.set_title(name[0].upper() + name[1:], loc="left", color=INK, fontsize=11)
     panels[0].invert_yaxis()
     panels[0].set_ylim(len(labels) - 0.5, -0.5)
     save(figure, folder / "fusion.png")
@@ -165,7 +165,11 @@ def draw_changes(folder: Path, experiment: str, file: str) -> None:
     scenarios = list(dict.fromkeys(row["scenario"] for row in summary))
     labels = [(name[0].upper() + name[1:], name) for name in names]
     figure, panels = plt.subplots(
-        1, len(scenarios), figsize=(3.6 * len(scenarios) + 1, 0.42 * len(names) + 1), sharey=True
+        1,
+        len(scenarios),
+        figsize=(3.6 * len(scenarios) + 1, 0.42 * len(names) + 1),
+        sharey=True,
+        sharex=True,
     )
     for axes, scenario in zip(panels, scenarios, strict=True):
         forest(axes, [r for r in rows if r["scenario"] == scenario], labels, BLUE, 0)
