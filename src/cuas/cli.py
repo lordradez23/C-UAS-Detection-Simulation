@@ -6,6 +6,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from cuas.detect.classifier import Evidence
 from cuas.detect.fusion import FusionSettings, RfSilence
 from cuas.detect.tracker import TrackerSettings
 from cuas.evaluate.report import Report, ReportError, score
@@ -41,6 +42,14 @@ def _parser() -> argparse.ArgumentParser:
         help="what fusion concludes when a drone is not heard (default emission)",
     )
 
+    execute.add_argument(
+        "--evidence",
+        type=Evidence,
+        choices=list(Evidence),
+        default=Evidence.BOTH,
+        help="what the classifier may use: motion, long radar dwells or both (default)",
+    )
+
     report = commands.add_parser("report", help="score a recorded run again")
     report.add_argument("directory", type=Path)
     return parser
@@ -71,7 +80,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         settings: Settings = TrackerSettings()
         if args.tracker == "fusion":
             settings = FusionSettings(rf_silence=args.rf_silence)
-        result = run(scenario, out, settings)
+        result = run(scenario, out, settings, args.evidence)
         report = _score(out)
     except (ScenarioError, ReportError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
