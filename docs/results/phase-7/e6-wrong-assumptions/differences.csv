@@ -1,0 +1,147 @@
+scenario,variation,configuration,minus_variation,minus_configuration,measure,pairs,difference,low,high,p
+s1-single-inbound,radar 3 dB noisier,all sensors,as assumed,all sensors,mean_gospa_m,30,8.912,7.427,10.4,0.0001
+s1-single-inbound,radar 3 dB noisier,all sensors,as assumed,all sensors,missed_fraction,30,0.179,0.1414,0.2192,0.0001
+s1-single-inbound,radar 3 dB noisier,all sensors,as assumed,all sensors,false_track_samples,30,0.2667,-0.2333,1.1,1.0000
+s1-single-inbound,radar 3 dB noisier,all sensors,as assumed,all sensors,first_confirmed_s,30,32.13,25.3,39.47,0.0001
+s1-single-inbound,radar 3 dB noisier,all sensors,as assumed,all sensors,first_confirmed_range_m,30,-642.7,-789.3,-506,0.0001
+s1-single-inbound,radar 3 dB noisier,all sensors,as assumed,all sensors,drone_continuity,30,-0.003448,-0.01513,0.003521,1.0000
+s1-single-inbound,radar 3 dB noisier,all sensors,as assumed,all sensors,horizontal_rmse_m,30,-1.552,-3.178,-0.0372,0.0681
+s1-single-inbound,radar 3 dB noisier,all sensors,as assumed,all sensors,horizontal_rmse_1_to_2_km_m,30,0.02423,-0.009462,0.0566,0.1788
+s1-single-inbound,radar 6 dB noisier,all sensors,as assumed,all sensors,mean_gospa_m,30,16.17,14.81,17.5,0.0001
+s1-single-inbound,radar 6 dB noisier,all sensors,as assumed,all sensors,missed_fraction,30,0.316,0.2847,0.3471,0.0001
+s1-single-inbound,radar 6 dB noisier,all sensors,as assumed,all sensors,false_track_samples,30,0.1,-0.1,0.4,1.0000
+s1-single-inbound,radar 6 dB noisier,all sensors,as assumed,all sensors,first_confirmed_s,30,57.23,51.57,62.87,0.0001
+s1-single-inbound,radar 6 dB noisier,all sensors,as assumed,all sensors,first_confirmed_range_m,30,-1145,-1257,-1031,0.0001
+s1-single-inbound,radar 6 dB noisier,all sensors,as assumed,all sensors,drone_continuity,30,-0.001365,-0.006144,0.00176,1.0000
+s1-single-inbound,radar 6 dB noisier,all sensors,as assumed,all sensors,horizontal_rmse_m,30,-3.462,-5.168,-1.746,0.0006
+s1-single-inbound,radar 6 dB noisier,all sensors,as assumed,all sensors,horizontal_rmse_1_to_2_km_m,30,0.2296,0.08039,0.4322,0.0004
+s1-single-inbound,measurements twice as rough,all sensors,as assumed,all sensors,mean_gospa_m,30,3.714,3.157,4.378,0.0001
+s1-single-inbound,measurements twice as rough,all sensors,as assumed,all sensors,missed_fraction,30,0.006262,0.001657,0.01252,0.0164
+s1-single-inbound,measurements twice as rough,all sensors,as assumed,all sensors,false_track_samples,30,0.8667,0.03333,2.067,0.1252
+s1-single-inbound,measurements twice as rough,all sensors,as assumed,all sensors,first_confirmed_s,30,0.6667,0,1.667,0.2496
+s1-single-inbound,measurements twice as rough,all sensors,as assumed,all sensors,first_confirmed_range_m,30,-13.33,-33.33,0,0.2496
+s1-single-inbound,measurements twice as rough,all sensors,as assumed,all sensors,drone_continuity,30,-0.003993,-0.0101,-8.137e-05,0.1262
+s1-single-inbound,measurements twice as rough,all sensors,as assumed,all sensors,drone_track_ids,30,0.03333,0,0.1,1.0000
+s1-single-inbound,measurements twice as rough,all sensors,as assumed,all sensors,horizontal_rmse_m,30,3.894,3.253,4.493,0.0001
+s1-single-inbound,measurements twice as rough,all sensors,as assumed,all sensors,horizontal_rmse_1_to_2_km_m,30,0.9443,0.8213,1.06,0.0001
+s1-single-inbound,measurements twice as rough,all sensors,as assumed,all sensors,drones_called_drones,30,-0.001944,-0.005833,0,1.0000
+s1-single-inbound,measurements twice as rough,all sensors,as assumed,all sensors,alerts,30,0.03333,0,0.1,1.0000
+s1-single-inbound,measurements twice as rough,all sensors,as assumed,all sensors,alert_delay_s,30,-0.2,-0.6,0,1.0000
+s1-single-inbound,bearing off by 1 degree,all sensors,as assumed,all sensors,mean_gospa_m,30,18.2,17.17,19.31,0.0001
+s1-single-inbound,bearing off by 1 degree,all sensors,as assumed,all sensors,missed_fraction,30,0.005525,0.002394,0.009024,0.0021
+s1-single-inbound,bearing off by 1 degree,all sensors,as assumed,all sensors,false_track_samples,30,1,0.4333,1.633,0.0021
+s1-single-inbound,bearing off by 1 degree,all sensors,as assumed,all sensors,first_confirmed_s,30,0.2333,0,0.6,0.2494
+s1-single-inbound,bearing off by 1 degree,all sensors,as assumed,all sensors,first_confirmed_range_m,30,-4.667,-12,0,0.2494
+s1-single-inbound,bearing off by 1 degree,all sensors,as assumed,all sensors,drone_continuity,30,-0.005619,-0.009953,-0.001924,0.0077
+s1-single-inbound,bearing off by 1 degree,all sensors,as assumed,all sensors,horizontal_rmse_m,30,31.64,29.93,33.06,0.0001
+s1-single-inbound,bearing off by 1 degree,all sensors,as assumed,all sensors,horizontal_rmse_1_to_2_km_m,30,17.32,15.19,19.29,0.0001
+s1-single-inbound,bearing off by 1 degree,all sensors,as assumed,all sensors,false_alerts,30,0.03333,0,0.1,1.0000
+s1-single-inbound,bearing off by 1 degree,all sensors,as assumed,all sensors,alert_delay_s,30,-0.1667,-0.5667,0.1333,0.6267
+s1-single-inbound,drone a third the size,all sensors,as assumed,all sensors,mean_gospa_m,30,13.79,12.5,15.09,0.0001
+s1-single-inbound,drone a third the size,all sensors,as assumed,all sensors,missed_fraction,30,0.2783,0.2462,0.311,0.0001
+s1-single-inbound,drone a third the size,all sensors,as assumed,all sensors,false_track_samples,30,-0.1,-0.2667,0,0.4919
+s1-single-inbound,drone a third the size,all sensors,as assumed,all sensors,first_confirmed_s,30,50.6,44.73,56.53,0.0001
+s1-single-inbound,drone a third the size,all sensors,as assumed,all sensors,first_confirmed_range_m,30,-1012,-1131,-894.7,0.0001
+s1-single-inbound,drone a third the size,all sensors,as assumed,all sensors,drone_continuity,30,0.00176,0,0.004211,0.2459
+s1-single-inbound,drone a third the size,all sensors,as assumed,all sensors,horizontal_rmse_m,30,-3.712,-5.313,-2.143,0.0001
+s1-single-inbound,drone a third the size,all sensors,as assumed,all sensors,horizontal_rmse_1_to_2_km_m,30,0.09855,0.02386,0.1943,0.0127
+s1-single-inbound,drone three times the size,all sensors,as assumed,all sensors,mean_gospa_m,30,-12.79,-14.08,-11.49,0.0001
+s1-single-inbound,drone three times the size,all sensors,as assumed,all sensors,missed_fraction,30,-0.2422,-0.2713,-0.2114,0.0001
+s1-single-inbound,drone three times the size,all sensors,as assumed,all sensors,false_track_samples,30,0.4667,-0.03333,1.1,0.1522
+s1-single-inbound,drone three times the size,all sensors,as assumed,all sensors,first_confirmed_s,30,-44,-49.37,-38.33,0.0001
+s1-single-inbound,drone three times the size,all sensors,as assumed,all sensors,first_confirmed_range_m,30,880,766.7,987.3,0.0001
+s1-single-inbound,drone three times the size,all sensors,as assumed,all sensors,drone_continuity,30,-0.000662,-0.003451,0.00235,0.6558
+s1-single-inbound,drone three times the size,all sensors,as assumed,all sensors,horizontal_rmse_m,30,-0.1149,-1.246,1.014,0.8445
+s1-single-inbound,drone three times the size,all sensors,as assumed,all sensors,horizontal_rmse_1_to_2_km_m,30,-0.02441,-0.04355,-0.006094,0.0141
+s1-single-inbound,drone three times the size,all sensors,as assumed,all sensors,alert_delay_s,30,-0.2333,-0.5667,0,0.2490
+s1-single-inbound,five times the clutter,all sensors,as assumed,all sensors,mean_gospa_m,30,-0.0007517,-0.001751,-1.599e-05,0.0432
+s1-single-inbound,five times the clutter,all sensors,as assumed,all sensors,horizontal_rmse_m,30,-0.002296,-0.005258,-6.257e-05,0.0578
+s1-single-inbound,five times the clutter,all sensors,as assumed,all sensors,horizontal_rmse_1_to_2_km_m,30,-3.28e-09,-1.201e-08,2.305e-09,0.5564
+s1-single-inbound,clutter moving twice as fast,all sensors,as assumed,all sensors,mean_gospa_m,30,65.17,57.78,72.68,0.0001
+s1-single-inbound,clutter moving twice as fast,all sensors,as assumed,all sensors,missed_fraction,30,0.0001842,0,0.0005525,1.0000
+s1-single-inbound,clutter moving twice as fast,all sensors,as assumed,all sensors,false_track_samples,30,322.3,271.5,376.1,0.0001
+s1-single-inbound,clutter moving twice as fast,all sensors,as assumed,all sensors,false_tracks,30,10.67,9.467,11.8,0.0001
+s1-single-inbound,clutter moving twice as fast,all sensors,as assumed,all sensors,drone_continuity,30,-0.0003236,-0.0009709,0,1.0000
+s1-single-inbound,clutter moving twice as fast,all sensors,as assumed,all sensors,horizontal_rmse_m,30,0.9031,0.4341,1.484,0.0001
+s1-single-inbound,clutter moving twice as fast,all sensors,as assumed,all sensors,horizontal_rmse_1_to_2_km_m,30,2.835,1.085,4.936,0.0001
+s1-single-inbound,clutter moving twice as fast,all sensors,as assumed,all sensors,drones_called_drones,30,-0.004722,-0.009737,-0.0006289,0.1204
+s1-single-inbound,clutter moving twice as fast,all sensors,as assumed,all sensors,alerts,30,0.4,0.2,0.6333,0.0017
+s1-single-inbound,clutter moving twice as fast,all sensors,as assumed,all sensors,false_alerts,30,0.4,0.2,0.6333,0.0017
+s1-single-inbound,clutter moving twice as fast,all sensors,as assumed,all sensors,alert_delay_s,30,0.8,0.03333,2.133,0.1236
+s1-single-inbound,RF recognised 6 dB later,all sensors,as assumed,all sensors,mean_gospa_m,30,1.151,0.6138,1.772,0.0002
+s1-single-inbound,RF recognised 6 dB later,all sensors,as assumed,all sensors,missed_fraction,30,0.0267,0.01492,0.04052,0.0001
+s1-single-inbound,RF recognised 6 dB later,all sensors,as assumed,all sensors,false_track_samples,30,-0.06667,-0.1667,0,0.4919
+s1-single-inbound,RF recognised 6 dB later,all sensors,as assumed,all sensors,first_confirmed_s,30,-0.1,-0.3,0,1.0000
+s1-single-inbound,RF recognised 6 dB later,all sensors,as assumed,all sensors,first_confirmed_range_m,30,2,0,6,1.0000
+s1-single-inbound,RF recognised 6 dB later,all sensors,as assumed,all sensors,drone_continuity,30,-0.03892,-0.05765,-0.02268,0.0001
+s1-single-inbound,RF recognised 6 dB later,all sensors,as assumed,all sensors,drone_track_ids,30,0.3,0.1,0.5333,0.0155
+s1-single-inbound,RF recognised 6 dB later,all sensors,as assumed,all sensors,horizontal_rmse_m,30,-0.1056,-0.6002,0.358,0.6806
+s1-single-inbound,RF recognised 6 dB later,all sensors,as assumed,all sensors,horizontal_rmse_1_to_2_km_m,30,0.001116,-0.001386,0.004316,0.6079
+s1-single-inbound,RF recognised 6 dB later,all sensors,as assumed,all sensors,drones_called_drones,30,-0.001386,-0.003903,0,0.4966
+s1-single-inbound,RF recognised 6 dB later,all sensors,as assumed,all sensors,alerts,30,0.2667,0.1,0.4667,0.0155
+s1-single-inbound,RF recognised 6 dB later,all sensors,as assumed,all sensors,alert_delay_s,30,1.433,0.4333,3.067,0.0017
+s4-stop-and-hover,radar 3 dB noisier,all sensors,as assumed,all sensors,mean_gospa_m,30,1.425,0.9595,1.949,0.0001
+s4-stop-and-hover,radar 3 dB noisier,all sensors,as assumed,all sensors,missed_fraction,30,0.01823,0.01068,0.0267,0.0001
+s4-stop-and-hover,radar 3 dB noisier,all sensors,as assumed,all sensors,first_confirmed_s,30,3.3,1.933,4.833,0.0001
+s4-stop-and-hover,radar 3 dB noisier,all sensors,as assumed,all sensors,first_confirmed_range_m,30,-49.5,-72.5,-29,0.0001
+s4-stop-and-hover,radar 3 dB noisier,all sensors,as assumed,all sensors,drone_continuity,30,-0.0003483,-0.001045,0,1.0000
+s4-stop-and-hover,radar 3 dB noisier,all sensors,as assumed,all sensors,horizontal_rmse_m,30,0.1912,-0.01629,0.4017,0.0888
+s4-stop-and-hover,radar 3 dB noisier,all sensors,as assumed,all sensors,horizontal_rmse_1_to_2_km_m,30,-0.00149,-0.01208,0.006111,0.8962
+s4-stop-and-hover,radar 3 dB noisier,all sensors,as assumed,all sensors,drones_called_drones,30,-0.0007822,-0.002156,0,0.4999
+s4-stop-and-hover,radar 3 dB noisier,all sensors,as assumed,all sensors,alert_delay_s,30,0.7,0.1333,1.2,0.0209
+s4-stop-and-hover,radar 6 dB noisier,all sensors,as assumed,all sensors,mean_gospa_m,30,4.155,3.271,5.115,0.0001
+s4-stop-and-hover,radar 6 dB noisier,all sensors,as assumed,all sensors,missed_fraction,30,0.05801,0.04438,0.07256,0.0001
+s4-stop-and-hover,radar 6 dB noisier,all sensors,as assumed,all sensors,first_confirmed_s,30,10.5,8.033,13.13,0.0001
+s4-stop-and-hover,radar 6 dB noisier,all sensors,as assumed,all sensors,first_confirmed_range_m,30,-157.5,-197,-120.5,0.0001
+s4-stop-and-hover,radar 6 dB noisier,all sensors,as assumed,all sensors,drone_continuity,30,-0.001096,-0.003287,0,1.0000
+s4-stop-and-hover,radar 6 dB noisier,all sensors,as assumed,all sensors,horizontal_rmse_m,30,0.6967,0.2102,1.211,0.0090
+s4-stop-and-hover,radar 6 dB noisier,all sensors,as assumed,all sensors,horizontal_rmse_1_to_2_km_m,30,0.001819,-0.1765,0.1304,0.9918
+s4-stop-and-hover,radar 6 dB noisier,all sensors,as assumed,all sensors,drones_called_drones,30,-0.00629,-0.01455,-0.001184,0.0033
+s4-stop-and-hover,radar 6 dB noisier,all sensors,as assumed,all sensors,alert_delay_s,30,2.267,0.7,4.3,0.0039
+s4-stop-and-hover,measurements twice as rough,all sensors,as assumed,all sensors,mean_gospa_m,30,1.467,1.142,1.824,0.0001
+s4-stop-and-hover,measurements twice as rough,all sensors,as assumed,all sensors,missed_fraction,30,0.0003683,0,0.001105,1.0000
+s4-stop-and-hover,measurements twice as rough,all sensors,as assumed,all sensors,first_confirmed_s,30,0.06667,0,0.2,1.0000
+s4-stop-and-hover,measurements twice as rough,all sensors,as assumed,all sensors,first_confirmed_range_m,30,-1,-3,0,1.0000
+s4-stop-and-hover,measurements twice as rough,all sensors,as assumed,all sensors,horizontal_rmse_m,30,1.442,1.068,1.817,0.0001
+s4-stop-and-hover,measurements twice as rough,all sensors,as assumed,all sensors,horizontal_rmse_1_to_2_km_m,30,-0.1507,-0.4556,0.1686,0.3532
+s4-stop-and-hover,measurements twice as rough,all sensors,as assumed,all sensors,alert_delay_s,30,-0.5333,-0.9,-0.2333,0.0042
+s4-stop-and-hover,bearing off by 1 degree,all sensors,as assumed,all sensors,mean_gospa_m,30,7.969,7.288,8.65,0.0001
+s4-stop-and-hover,bearing off by 1 degree,all sensors,as assumed,all sensors,horizontal_rmse_m,30,13.8,12.9,14.9,0.0001
+s4-stop-and-hover,bearing off by 1 degree,all sensors,as assumed,all sensors,horizontal_rmse_1_to_2_km_m,30,2.104,1.119,3.191,0.0003
+s4-stop-and-hover,bearing off by 1 degree,all sensors,as assumed,all sensors,alert_delay_s,30,-0.2667,-0.7,0.1,0.2972
+s4-stop-and-hover,drone a third the size,all sensors,as assumed,all sensors,mean_gospa_m,30,2.915,2.244,3.613,0.0001
+s4-stop-and-hover,drone a third the size,all sensors,as assumed,all sensors,missed_fraction,30,0.04088,0.02983,0.05249,0.0001
+s4-stop-and-hover,drone a third the size,all sensors,as assumed,all sensors,first_confirmed_s,30,7.4,5.4,9.5,0.0001
+s4-stop-and-hover,drone a third the size,all sensors,as assumed,all sensors,first_confirmed_range_m,30,-111,-142.5,-81,0.0001
+s4-stop-and-hover,drone a third the size,all sensors,as assumed,all sensors,drone_continuity,30,-0.001294,-0.003882,0,1.0000
+s4-stop-and-hover,drone a third the size,all sensors,as assumed,all sensors,horizontal_rmse_m,30,0.2082,-0.05742,0.5012,0.1623
+s4-stop-and-hover,drone a third the size,all sensors,as assumed,all sensors,horizontal_rmse_1_to_2_km_m,30,0.008564,-0.002182,0.02406,0.2351
+s4-stop-and-hover,drone a third the size,all sensors,as assumed,all sensors,drones_called_drones,30,-0.002045,-0.006135,0,1.0000
+s4-stop-and-hover,drone a third the size,all sensors,as assumed,all sensors,alert_delay_s,30,0.5333,-0.5,2.2,0.8062
+s4-stop-and-hover,drone three times the size,all sensors,as assumed,all sensors,mean_gospa_m,30,-0.4904,-0.6382,-0.3593,0.0001
+s4-stop-and-hover,drone three times the size,all sensors,as assumed,all sensors,missed_fraction,30,-0.003499,-0.00663,-0.001289,0.0035
+s4-stop-and-hover,drone three times the size,all sensors,as assumed,all sensors,first_confirmed_s,30,-0.6333,-1.2,-0.2333,0.0035
+s4-stop-and-hover,drone three times the size,all sensors,as assumed,all sensors,first_confirmed_range_m,30,9.5,3.5,18,0.0035
+s4-stop-and-hover,drone three times the size,all sensors,as assumed,all sensors,horizontal_rmse_m,30,-0.2234,-0.371,-0.07693,0.0055
+s4-stop-and-hover,drone three times the size,all sensors,as assumed,all sensors,horizontal_rmse_1_to_2_km_m,30,-0.007452,-0.02022,-0.0001995,0.0808
+s4-stop-and-hover,drone three times the size,all sensors,as assumed,all sensors,drones_called_drones,30,-0.002451,-0.00565,-0.0001894,0.1211
+s4-stop-and-hover,drone three times the size,all sensors,as assumed,all sensors,alert_delay_s,30,1.6,0.2333,3.333,0.0424
+s4-stop-and-hover,five times the clutter,all sensors,as assumed,all sensors,mean_gospa_m,30,-5.143e-05,-0.0001464,5.992e-06,0.3452
+s4-stop-and-hover,five times the clutter,all sensors,as assumed,all sensors,horizontal_rmse_m,30,-0.0003201,-0.0009746,2.412e-05,0.5537
+s4-stop-and-hover,five times the clutter,all sensors,as assumed,all sensors,horizontal_rmse_1_to_2_km_m,30,-0.0004483,-0.001334,4.656e-09,0.4373
+s4-stop-and-hover,clutter moving twice as fast,all sensors,as assumed,all sensors,mean_gospa_m,30,81.07,72.31,89.73,0.0001
+s4-stop-and-hover,clutter moving twice as fast,all sensors,as assumed,all sensors,false_track_samples,30,350.1,294.7,407.7,0.0001
+s4-stop-and-hover,clutter moving twice as fast,all sensors,as assumed,all sensors,false_tracks,30,10.3,9.267,11.3,0.0001
+s4-stop-and-hover,clutter moving twice as fast,all sensors,as assumed,all sensors,horizontal_rmse_m,30,4.35,3.048,5.997,0.0001
+s4-stop-and-hover,clutter moving twice as fast,all sensors,as assumed,all sensors,horizontal_rmse_1_to_2_km_m,30,5.341,3.792,7.305,0.0001
+s4-stop-and-hover,clutter moving twice as fast,all sensors,as assumed,all sensors,drones_called_drones,30,-0.001457,-0.004372,0,1.0000
+s4-stop-and-hover,clutter moving twice as fast,all sensors,as assumed,all sensors,alerts,30,0.2333,0.06667,0.4333,0.0310
+s4-stop-and-hover,clutter moving twice as fast,all sensors,as assumed,all sensors,false_alerts,30,0.2333,0.06667,0.4333,0.0310
+s4-stop-and-hover,clutter moving twice as fast,all sensors,as assumed,all sensors,alert_delay_s,30,-0.03333,-0.1667,0.06667,1.0000
+s4-stop-and-hover,RF recognised 6 dB later,all sensors,as assumed,all sensors,mean_gospa_m,30,0.264,-0.0008584,0.7567,0.1699
+s4-stop-and-hover,RF recognised 6 dB later,all sensors,as assumed,all sensors,missed_fraction,30,0.004604,0,0.01252,0.2543
+s4-stop-and-hover,RF recognised 6 dB later,all sensors,as assumed,all sensors,drone_continuity,30,-0.004728,-0.01287,0,0.2543
+s4-stop-and-hover,RF recognised 6 dB later,all sensors,as assumed,all sensors,drone_track_ids,30,0.03333,0,0.1,1.0000
+s4-stop-and-hover,RF recognised 6 dB later,all sensors,as assumed,all sensors,horizontal_rmse_m,30,0.03359,-0.02107,0.1024,0.3610
+s4-stop-and-hover,RF recognised 6 dB later,all sensors,as assumed,all sensors,horizontal_rmse_1_to_2_km_m,30,0.0138,-5.394e-05,0.04144,0.6188
+s4-stop-and-hover,RF recognised 6 dB later,all sensors,as assumed,all sensors,alert_delay_s,30,0.2,-0.2333,0.8667,0.9683
