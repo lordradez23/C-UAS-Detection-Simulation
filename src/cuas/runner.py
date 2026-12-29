@@ -86,7 +86,7 @@ def _simulate(
     of the recorded reports about them.
     """
     simulator = Simulator(scenario)
-    planner = DwellPlanner(sites)
+    planner = DwellPlanner(sites, scenario.site.zones)
     signatures: list[Signature] = []
     sample_every = round(scenario.report_period_s / scenario.step_s)
     cue_every = max(1, round(CUE_PERIOD_S / scenario.step_s))
@@ -121,7 +121,7 @@ def _simulate(
         if classifier.wants_signatures and step % dwell_every == 0:
             simulator.dwell(planner.requests(tracks))
         if step % cue_every == 0:
-            for cue in choose_cues(sites, tracks):
+            for cue in choose_cues(sites, scenario.site.zones, tracks):
                 simulator.cue(cue)
                 log.append(cue)
         if sampling:

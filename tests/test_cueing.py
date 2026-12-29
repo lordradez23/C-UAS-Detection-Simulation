@@ -1,7 +1,10 @@
 import pytest
 
+from cuas.airspace import Circle, Zone, ZoneKind
 from cuas.contracts import ObjectClass, SensorKind, SensorSite, Track, TrackStatus
 from cuas.detect.cueing import choose_cues, priority
+
+ZONES = [Zone(id="z", kind=ZoneKind.CRITICAL, area=Circle(shape="circle", radius_m=500))]
 
 
 def track(track_id: int, y: float, vy: float, known: float = 0.0) -> Track:
@@ -30,14 +33,14 @@ def site(name: str, kind: SensorKind) -> SensorSite:
 
 @pytest.mark.req("SRS-TRK-08")
 def test_urgent_and_unidentified_tracks_come_first() -> None:
-    assert priority(track(1, 1000, -20)) > priority(track(2, 2000, -20))
-    assert priority(track(1, 2000, -40)) > priority(track(2, 1500, 0))
-    assert priority(track(1, 1500, -20)) > priority(track(2, 1000, -20, known=0.95))
+    assert priority(track(1, 1000, -20), ZONES) > priority(track(2, 2000, -20), ZONES)
+    assert priority(track(1, 2000, -40), ZONES) > priority(track(2, 1500, 0), ZONES)
+    assert priority(track(1, 1500, -20), ZONES) > priority(track(2, 1000, -20, known=0.95), ZONES)
 
 
 @pytest.mark.req("SRS-TRK-08")
 def test_only_cameras_are_cued() -> None:
     sites = [site("cam", SensorKind.EO_IR), site("rad", SensorKind.RADAR)]
-    assert choose_cues(sites, []) == []
-    (cue,) = choose_cues(sites, [track(1, 2900, -10), track(2, 1300, -10)])
+    assert choose_cues(sites, ZONES, []) == []
+    (cue,) = choose_cues(sites, ZONES, [track(1, 2900, -10), track(2, 1300, -10)])
     assert (cue.sensor_id, cue.track_id, cue.time) == ("cam", 2, 3.0)

@@ -108,7 +108,8 @@ def test_dwells_are_shared_out(reference: Scenario) -> None:
                 coverage_m=s.coverage_m,
                 period_s=s.period_s,
             )
-        ]
+        ],
+        reference.site.zones,
     )
 
     def favourite(time: float) -> int:
