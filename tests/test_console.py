@@ -11,6 +11,7 @@ from starlette.websockets import WebSocketDisconnect
 
 from cuas.console.picture import Picture, ellipsoid, setting
 from cuas.console.server import create_app
+from cuas.console.session import Session
 from cuas.evaluate.recording import load_recording
 from cuas.eventlog import read_events
 from cuas.runner import run
@@ -190,3 +191,46 @@ def test_other_web_pages_cannot_connect(client: TestClient) -> None:
     ):
         pass
     assert client.get("/api/scenarios", headers={"host": "elsewhere.example"}).status_code == 400
+
+
+class Steps:
+    """A source that can only move in whole steps, each taking some real time."""
+
+    live, finished, duration_s = True, False, 1e9
+    setting: dict[str, Any] = {}  # noqa: RUF012
+
+    def __init__(self, step_s: float, cost_s: float) -> None:
+        self.step_s, self.cost_s, self.time = step_s, cost_s, 0.0
+
+    def advance(self, until: float, give_up: Callable[[], bool]) -> None:
+        while self.time < until and not give_up():
+            clock.sleep(self.cost_s)
+            self.time += self.step_s
+
+    def act(self, command: object) -> None: ...
+
+    def frame(self, *, truth: bool) -> dict[str, Any]:
+        return {"time": self.time}
+
+    def close(self) -> None: ...
+
+
+@pytest.mark.req("SRS-NFR-04")
+def test_a_live_run_keeps_real_time() -> None:
+    session = Session(Steps(step_s=0.07, cost_s=0.0), "steps")
+    begun = session.frame()["time"], clock.monotonic()
+    clock.sleep(1.5)
+    frame, elapsed = session.frame(), clock.monotonic() - begun[1]
+    session.close()
+    assert frame["time"] - begun[0] == pytest.approx(elapsed, abs=0.2)
+
+
+@pytest.mark.req("SRS-NFR-04")
+def test_a_computer_that_is_too_slow_is_not_hidden() -> None:
+    session = Session(Steps(step_s=0.05, cost_s=0.1), "slow")  # half of real time at best
+    begun = clock.monotonic()
+    clock.sleep(2.5)
+    frame, elapsed = session.frame(), clock.monotonic() - begun
+    session.close()
+    assert frame["late_s"] == pytest.approx(elapsed - frame["time"], abs=0.3)
+    assert frame["late_s"] > 1

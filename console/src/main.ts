@@ -67,6 +67,9 @@ function show(next: Frame): void {
   if (document.activeElement !== speed) speed.value = String(next.speed);
   if (document.activeElement !== seek) seek.value = String(next.time);
   find("#truth-banner").hidden = next.truth === null;
+  const slow = find("#late");
+  slow.hidden = next.late_s < 1;
+  slow.textContent = `${next.late_s.toFixed(0)} s behind: this computer is too slow for this speed`;
   if (next.error) tell(`The simulation stopped: ${next.error}`, true);
 }
 

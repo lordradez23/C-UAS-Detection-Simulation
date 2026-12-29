@@ -41,6 +41,7 @@ button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); 
 .transport { display: flex; align-items: center; gap: 0.6rem; }
 #play { min-width: 5.6rem; }
 #clock { font-weight: 700; font-size: 1.2rem; font-variant-numeric: tabular-nums; margin-left: auto; }
+#late { color: var(--magenta); font-weight: 700; }
 #mode { color: var(--quiet); }
 
 main {

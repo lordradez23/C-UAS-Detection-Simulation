@@ -214,7 +214,8 @@ class Session:
         self._stop = threading.Event()
         self._playing = True
         self._speed = 1.0
-        self._late_s = 0.0
+        self._owed_s = 0.0  # simulated time still to run; below zero if slightly ahead
+        self._lost_s = 0.0  # given up because the computer was too slow
         self.error: str | None = None
         self._thread = threading.Thread(target=self._run, daemon=True, name="session")
         self._thread.start()
@@ -237,11 +238,20 @@ class Session:
             raise
 
     def _catch_up(self, now: float, elapsed: float) -> None:
-        # Time owed but not yet simulated is carried over, up to a limit.
-        owed = min(elapsed * self._speed + self._late_s, MAX_CATCH_UP_S * self._speed)
-        target = self._source.time + owed
-        self._source.advance(target, lambda: clock.monotonic() - now > 0.2)
-        self._late_s = 0.0 if self._source.finished else max(target - self._source.time, 0.0)
+        # One step can go past the target, so what is owed can fall below zero. Carrying
+        # it over in both directions keeps the simulation at the speed that was asked for.
+        self._owed_s += elapsed * self._speed
+        limit = MAX_CATCH_UP_S * self._speed
+        if self._owed_s > limit:
+            self._lost_s += self._owed_s - limit
+            self._owed_s = limit
+        if self._owed_s <= 0:
+            return
+        begun = self._source.time
+        self._source.advance(begun + self._owed_s, lambda: clock.monotonic() - now > 0.2)
+        self._owed_s -= self._source.time - begun
+        if self._source.finished:
+            self._owed_s = 0.0
 
     def act(self, command: Command) -> None:
         with self._lock:
@@ -252,6 +262,9 @@ class Session:
                     self._playing = False
                 case Speed():
                     self._speed = command.value
+                case Seek():
+                    self._owed_s = 0.0
+                    self._source.act(command)
                 case _:
                     self._source.act(command)
 
@@ -261,7 +274,7 @@ class Session:
                 "playing": self._playing and not self._source.finished,
                 "finished": self._source.finished,
                 "speed": self._speed,
-                "late_s": round(self._late_s, 3),
+                "late_s": round(max(self._owed_s, 0.0) + self._lost_s, 3),
                 "error": self.error,
             }
 
