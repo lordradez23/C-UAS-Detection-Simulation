@@ -1,0 +1,481 @@
+scenario,tracker,seed,mean_gospa_m,drone_continuity,drone_track_ids,false_track_samples
+s1-single-inbound,"Phase 2 tracker, radar only",2000,36.63805623142435,1.0,1.0,0
+s1-single-inbound,"Phase 2 tracker, radar only",2001,38.65592002748521,0.7662337662337663,2.0,7
+s1-single-inbound,"Phase 2 tracker, radar only",2002,37.56380590216603,0.8194444444444444,2.0,5
+s1-single-inbound,"Phase 2 tracker, radar only",2003,36.84247627718547,0.9754098360655737,1.0,3
+s1-single-inbound,"Phase 2 tracker, radar only",2004,37.087368692288564,1.0,1.0,5
+s1-single-inbound,"Phase 2 tracker, radar only",2005,34.13610232239076,1.0,1.0,0
+s1-single-inbound,"Phase 2 tracker, radar only",2006,40.73911756420326,0.9333333333333333,2.0,1
+s1-single-inbound,"Phase 2 tracker, radar only",2007,38.565133452973384,1.0,1.0,0
+s1-single-inbound,"Phase 2 tracker, radar only",2008,40.3419505088871,0.8636363636363636,3.0,2
+s1-single-inbound,"Phase 2 tracker, radar only",2009,37.39094143468381,1.0,1.0,0
+s1-single-inbound,"Phase 2 tracker, radar only",2010,40.95877055485151,1.0,1.0,0
+s1-single-inbound,"Phase 2 tracker, radar only",2011,37.6535400848922,1.0,1.0,0
+s1-single-inbound,"Phase 2 tracker, radar only",2012,40.83622374718253,0.990990990990991,1.0,1
+s1-single-inbound,"Phase 2 tracker, radar only",2013,41.15573195528801,0.9918032786885246,1.0,1
+s1-single-inbound,"Phase 2 tracker, radar only",2014,38.413788021233195,0.9420289855072463,2.0,1
+s1-single-inbound,"Phase 2 tracker, radar only",2015,44.35589844732259,1.0,1.0,0
+s1-single-inbound,"Phase 2 tracker, radar only",2016,40.926272011037966,0.864,2.0,0
+s1-single-inbound,"Phase 2 tracker, radar only",2017,44.319787394797196,0.7591240875912408,3.0,4
+s1-single-inbound,"Phase 2 tracker, radar only",2018,43.62081002140233,0.8617886178861789,2.0,8
+s1-single-inbound,"Phase 2 tracker, radar only",2019,41.322139975656626,1.0,1.0,0
+s1-single-inbound,"New tracker, radar only",2000,34.27297446667061,1.0,1.0,0
+s1-single-inbound,"New tracker, radar only",2001,37.5489989960608,0.9826086956521739,1.0,1
+s1-single-inbound,"New tracker, radar only",2002,29.663198015108364,0.9731543624161074,1.0,3
+s1-single-inbound,"New tracker, radar only",2003,34.63977621088192,0.9918032786885246,1.0,0
+s1-single-inbound,"New tracker, radar only",2004,34.3005308861009,0.991304347826087,1.0,0
+s1-single-inbound,"New tracker, radar only",2005,31.56054416690108,1.0,1.0,0
+s1-single-inbound,"New tracker, radar only",2006,36.79461362969963,0.9833333333333333,1.0,2
+s1-single-inbound,"New tracker, radar only",2007,36.33657025874815,0.9831932773109243,1.0,0
+s1-single-inbound,"New tracker, radar only",2008,31.544358657496794,0.9844961240310077,1.0,0
+s1-single-inbound,"New tracker, radar only",2009,36.51174026680073,0.9910714285714286,1.0,0
+s1-single-inbound,"New tracker, radar only",2010,39.477840140735736,1.0,1.0,0
+s1-single-inbound,"New tracker, radar only",2011,36.50677984748308,0.9915254237288136,1.0,0
+s1-single-inbound,"New tracker, radar only",2012,37.20498575188562,0.990990990990991,1.0,0
+s1-single-inbound,"New tracker, radar only",2013,38.79919893954315,0.9918032786885246,1.0,0
+s1-single-inbound,"New tracker, radar only",2014,33.34440158007927,0.9927536231884058,1.0,0
+s1-single-inbound,"New tracker, radar only",2015,43.33721055864079,1.0,1.0,0
+s1-single-inbound,"New tracker, radar only",2016,35.593371971543135,0.992,1.0,0
+s1-single-inbound,"New tracker, radar only",2017,37.16603288685019,0.9416058394160584,2.0,0
+s1-single-inbound,"New tracker, radar only",2018,38.28206545009314,1.0,1.0,0
+s1-single-inbound,"New tracker, radar only",2019,40.42582117965414,0.9896907216494846,1.0,0
+s1-single-inbound,Radar and RF,2000,34.491301508956305,1.0,1.0,0
+s1-single-inbound,Radar and RF,2001,36.19754518902656,1.0,1.0,0
+s1-single-inbound,Radar and RF,2002,28.608454089029692,0.9798657718120806,1.0,3
+s1-single-inbound,Radar and RF,2003,34.742740923846306,1.0,1.0,0
+s1-single-inbound,Radar and RF,2004,33.814236079211305,0.991304347826087,1.0,0
+s1-single-inbound,Radar and RF,2005,31.838002131535532,1.0,1.0,0
+s1-single-inbound,Radar and RF,2006,35.64812905456303,1.0,1.0,0
+s1-single-inbound,Radar and RF,2007,35.25533623766113,1.0,1.0,0
+s1-single-inbound,Radar and RF,2008,32.19957480176907,1.0,1.0,0
+s1-single-inbound,Radar and RF,2009,36.15137492134053,1.0,1.0,0
+s1-single-inbound,Radar and RF,2010,39.27848878098767,1.0,1.0,0
+s1-single-inbound,Radar and RF,2011,35.828064336283866,1.0,1.0,0
+s1-single-inbound,Radar and RF,2012,37.04992381888379,1.0,1.0,0
+s1-single-inbound,Radar and RF,2013,38.24670658486224,1.0,1.0,0
+s1-single-inbound,Radar and RF,2014,32.7027146642488,1.0,1.0,0
+s1-single-inbound,Radar and RF,2015,43.20607610172015,1.0,1.0,0
+s1-single-inbound,Radar and RF,2016,35.583010300227734,1.0,1.0,0
+s1-single-inbound,Radar and RF,2017,35.10189409110748,1.0,1.0,0
+s1-single-inbound,Radar and RF,2018,37.35603159209361,1.0,1.0,0
+s1-single-inbound,Radar and RF,2019,40.225819079781424,1.0,1.0,0
+s1-single-inbound,Radar and camera,2000,32.7213180083442,1.0,1.0,0
+s1-single-inbound,Radar and camera,2001,34.20423937519549,0.9826086956521739,1.0,1
+s1-single-inbound,Radar and camera,2002,27.351638797238703,0.9731543624161074,1.0,3
+s1-single-inbound,Radar and camera,2003,32.44797445600639,0.9836065573770492,1.0,0
+s1-single-inbound,Radar and camera,2004,31.57481615167058,0.991304347826087,1.0,0
+s1-single-inbound,Radar and camera,2005,29.535207040998454,1.0,1.0,0
+s1-single-inbound,Radar and camera,2006,35.14268844000096,0.9833333333333333,1.0,2
+s1-single-inbound,Radar and camera,2007,33.520744354867084,0.9831932773109243,1.0,0
+s1-single-inbound,Radar and camera,2008,29.524693544043128,0.9844961240310077,1.0,0
+s1-single-inbound,Radar and camera,2009,34.23548096223662,1.0,1.0,0
+s1-single-inbound,Radar and camera,2010,36.70304528245623,1.0,1.0,0
+s1-single-inbound,Radar and camera,2011,33.95093091612515,1.0,1.0,0
+s1-single-inbound,Radar and camera,2012,34.53984463664035,0.990990990990991,1.0,0
+s1-single-inbound,Radar and camera,2013,36.64704930665071,0.9918032786885246,1.0,0
+s1-single-inbound,Radar and camera,2014,30.080432795922487,0.9927536231884058,1.0,0
+s1-single-inbound,Radar and camera,2015,39.455321547028234,0.9891304347826086,1.0,0
+s1-single-inbound,Radar and camera,2016,32.82473584663217,1.0,1.0,0
+s1-single-inbound,Radar and camera,2017,35.08608321399817,0.9343065693430657,2.0,0
+s1-single-inbound,Radar and camera,2018,36.62091001836198,1.0,1.0,0
+s1-single-inbound,Radar and camera,2019,36.72181323286381,1.0,1.0,0
+s1-single-inbound,All four sensors,2000,32.97727917728738,1.0,1.0,0
+s1-single-inbound,All four sensors,2001,32.74893944791908,1.0,1.0,0
+s1-single-inbound,All four sensors,2002,26.188442398433658,0.9798657718120806,1.0,3
+s1-single-inbound,All four sensors,2003,31.934435719166046,1.0,1.0,0
+s1-single-inbound,All four sensors,2004,31.086122301276994,0.991304347826087,1.0,0
+s1-single-inbound,All four sensors,2005,29.730662971128595,1.0,1.0,0
+s1-single-inbound,All four sensors,2006,34.095621876345454,1.0,1.0,0
+s1-single-inbound,All four sensors,2007,32.451302039822544,1.0,1.0,0
+s1-single-inbound,All four sensors,2008,30.234259268670762,1.0,1.0,0
+s1-single-inbound,All four sensors,2009,34.120402915140396,1.0,1.0,0
+s1-single-inbound,All four sensors,2010,36.44228903326228,1.0,1.0,0
+s1-single-inbound,All four sensors,2011,33.51561259029702,1.0,1.0,0
+s1-single-inbound,All four sensors,2012,34.239445917185535,1.0,1.0,0
+s1-single-inbound,All four sensors,2013,36.16244627472535,1.0,1.0,0
+s1-single-inbound,All four sensors,2014,29.34662699678572,1.0,1.0,0
+s1-single-inbound,All four sensors,2015,38.97046622498981,1.0,1.0,0
+s1-single-inbound,All four sensors,2016,33.05291082591259,1.0,1.0,0
+s1-single-inbound,All four sensors,2017,32.106465449375754,1.0,1.0,0
+s1-single-inbound,All four sensors,2018,35.46927070904707,1.0,1.0,0
+s1-single-inbound,All four sensors,2019,36.766693285080606,1.0,1.0,0
+s2-fast-low,"Phase 2 tracker, radar only",2000,45.4097504604814,0.819672131147541,2.0,0
+s2-fast-low,"Phase 2 tracker, radar only",2001,47.070803139297105,0.8115942028985508,2.0,1
+s2-fast-low,"Phase 2 tracker, radar only",2002,47.32541918976413,0.828125,2.0,0
+s2-fast-low,"Phase 2 tracker, radar only",2003,44.512462196494965,0.8285714285714286,2.0,1
+s2-fast-low,"Phase 2 tracker, radar only",2004,44.723816932839746,0.828125,2.0,0
+s2-fast-low,"Phase 2 tracker, radar only",2005,43.76929582973204,0.8260869565217391,2.0,1
+s2-fast-low,"Phase 2 tracker, radar only",2006,44.49946440891506,0.828125,2.0,0
+s2-fast-low,"Phase 2 tracker, radar only",2007,45.18894044924731,0.8260869565217391,2.0,1
+s2-fast-low,"Phase 2 tracker, radar only",2008,45.53933679325483,0.828125,2.0,0
+s2-fast-low,"Phase 2 tracker, radar only",2009,46.74245561848052,0.8428571428571429,2.0,0
+s2-fast-low,"Phase 2 tracker, radar only",2010,42.61669817084374,0.828125,2.0,0
+s2-fast-low,"Phase 2 tracker, radar only",2011,44.53439255209337,0.7971014492753623,3.0,3
+s2-fast-low,"Phase 2 tracker, radar only",2012,44.505510695557646,0.8260869565217391,3.0,2
+s2-fast-low,"Phase 2 tracker, radar only",2013,44.62781694665014,0.8260869565217391,3.0,2
+s2-fast-low,"Phase 2 tracker, radar only",2014,42.9182371394857,0.8307692307692308,2.0,0
+s2-fast-low,"Phase 2 tracker, radar only",2015,45.06678995070791,0.8225806451612904,2.0,0
+s2-fast-low,"Phase 2 tracker, radar only",2016,42.38910234661515,0.8405797101449275,2.0,0
+s2-fast-low,"Phase 2 tracker, radar only",2017,45.68494948215454,0.8405797101449275,2.0,0
+s2-fast-low,"Phase 2 tracker, radar only",2018,44.04133830353186,0.8253968253968254,2.0,0
+s2-fast-low,"Phase 2 tracker, radar only",2019,43.724126127708224,0.828125,2.0,0
+s2-fast-low,"New tracker, radar only",2000,49.54017230281521,0.8333333333333334,3.0,8
+s2-fast-low,"New tracker, radar only",2001,45.0315525453284,0.8235294117647058,2.0,3
+s2-fast-low,"New tracker, radar only",2002,45.99989382985195,0.828125,2.0,4
+s2-fast-low,"New tracker, radar only",2003,44.41377564976118,0.8571428571428571,2.0,3
+s2-fast-low,"New tracker, radar only",2004,43.22557694096183,0.8507462686567164,2.0,3
+s2-fast-low,"New tracker, radar only",2005,42.383279218470626,0.855072463768116,2.0,3
+s2-fast-low,"New tracker, radar only",2006,45.58324864593923,0.8387096774193549,2.0,3
+s2-fast-low,"New tracker, radar only",2007,47.57106065675708,0.8461538461538461,3.0,7
+s2-fast-low,"New tracker, radar only",2008,44.122668323395416,0.8548387096774194,2.0,2
+s2-fast-low,"New tracker, radar only",2009,47.91623181804814,0.855072463768116,3.0,3
+s2-fast-low,"New tracker, radar only",2010,43.09429167968936,0.8571428571428571,2.0,3
+s2-fast-low,"New tracker, radar only",2011,43.743577343768976,0.8484848484848485,2.0,2
+s2-fast-low,"New tracker, radar only",2012,48.00959159573926,0.855072463768116,3.0,7
+s2-fast-low,"New tracker, radar only",2013,49.40463495348435,0.7971014492753623,4.0,8
+s2-fast-low,"New tracker, radar only",2014,46.564238560106176,0.8529411764705882,3.0,8
+s2-fast-low,"New tracker, radar only",2015,44.62255948409057,0.8387096774193549,2.0,3
+s2-fast-low,"New tracker, radar only",2016,45.465967743190326,0.927536231884058,3.0,10
+s2-fast-low,"New tracker, radar only",2017,45.340291919034506,0.8529411764705882,2.0,3
+s2-fast-low,"New tracker, radar only",2018,44.328018890095244,0.8412698412698413,2.0,3
+s2-fast-low,"New tracker, radar only",2019,47.59786789041898,0.859375,3.0,4
+s2-fast-low,Radar and RF,2000,49.86800857538387,0.8333333333333334,3.0,10
+s2-fast-low,Radar and RF,2001,46.65754173975121,0.8382352941176471,2.0,9
+s2-fast-low,Radar and RF,2002,45.60132413524658,0.828125,2.0,3
+s2-fast-low,Radar and RF,2003,43.595075293309634,0.8571428571428571,2.0,2
+s2-fast-low,Radar and RF,2004,42.21745804685331,0.8507462686567164,2.0,1
+s2-fast-low,Radar and RF,2005,41.60104006765048,0.855072463768116,2.0,3
+s2-fast-low,Radar and RF,2006,50.90899591363355,0.84375,4.0,12
+s2-fast-low,Radar and RF,2007,47.00905296792457,0.8461538461538461,3.0,8
+s2-fast-low,Radar and RF,2008,44.52544304708551,0.7580645161290323,2.0,0
+s2-fast-low,Radar and RF,2009,46.18189735377625,0.855072463768116,3.0,3
+s2-fast-low,Radar and RF,2010,53.81423903311743,0.8571428571428571,2.0,23
+s2-fast-low,Radar and RF,2011,43.44148353901361,0.8636363636363636,2.0,2
+s2-fast-low,Radar and RF,2012,47.16564327948172,0.855072463768116,3.0,7
+s2-fast-low,Radar and RF,2013,49.49313044545505,0.7681159420289855,4.0,8
+s2-fast-low,Radar and RF,2014,45.935075331476945,0.8529411764705882,3.0,8
+s2-fast-low,Radar and RF,2015,44.107087452680105,0.8387096774193549,2.0,1
+s2-fast-low,Radar and RF,2016,45.515893284699864,0.927536231884058,3.0,11
+s2-fast-low,Radar and RF,2017,45.62161504954376,0.8529411764705882,2.0,5
+s2-fast-low,Radar and RF,2018,44.679609896488245,0.8412698412698413,2.0,5
+s2-fast-low,Radar and RF,2019,46.8882271411395,0.765625,3.0,2
+s2-fast-low,Radar and camera,2000,45.38135576088216,0.85,2.0,3
+s2-fast-low,Radar and camera,2001,46.09650617186888,0.75,3.0,3
+s2-fast-low,Radar and camera,2002,42.49073312567905,0.84375,2.0,3
+s2-fast-low,Radar and camera,2003,42.491633781623975,0.8571428571428571,2.0,4
+s2-fast-low,Radar and camera,2004,43.904503636623666,0.7313432835820896,2.0,0
+s2-fast-low,Radar and camera,2005,39.97872340038348,0.855072463768116,2.0,3
+s2-fast-low,Radar and camera,2006,44.4117580648637,0.8387096774193549,2.0,4
+s2-fast-low,Radar and camera,2007,43.205634036460474,0.8307692307692308,2.0,4
+s2-fast-low,Radar and camera,2008,42.9451034118712,0.8387096774193549,2.0,3
+s2-fast-low,Radar and camera,2009,47.44170904729478,0.782608695652174,3.0,8
+s2-fast-low,Radar and camera,2010,42.47281271296089,0.8412698412698413,2.0,3
+s2-fast-low,Radar and camera,2011,41.94853613293697,0.8333333333333334,2.0,3
+s2-fast-low,Radar and camera,2012,45.7814421651342,0.855072463768116,3.0,7
+s2-fast-low,Radar and camera,2013,44.09987202277705,0.8405797101449275,3.0,7
+s2-fast-low,Radar and camera,2014,46.28570877408113,0.8529411764705882,3.0,10
+s2-fast-low,Radar and camera,2015,42.25446373740555,0.8387096774193549,2.0,3
+s2-fast-low,Radar and camera,2016,40.73638551576333,0.855072463768116,2.0,4
+s2-fast-low,Radar and camera,2017,46.73108891303196,0.7794117647058824,3.0,4
+s2-fast-low,Radar and camera,2018,42.801683287087286,0.8412698412698413,2.0,3
+s2-fast-low,Radar and camera,2019,45.51914536571575,0.84375,3.0,5
+s2-fast-low,All four sensors,2000,45.13254405602111,0.8333333333333334,2.0,3
+s2-fast-low,All four sensors,2001,41.781118907489926,0.8235294117647058,2.0,2
+s2-fast-low,All four sensors,2002,42.218387666930525,0.84375,2.0,2
+s2-fast-low,All four sensors,2003,41.33180074099271,0.8571428571428571,2.0,1
+s2-fast-low,All four sensors,2004,41.03529678559555,0.8507462686567164,2.0,0
+s2-fast-low,All four sensors,2005,39.74777022917952,0.855072463768116,2.0,4
+s2-fast-low,All four sensors,2006,50.56382558384253,0.84375,4.0,16
+s2-fast-low,All four sensors,2007,41.818261422415524,0.8461538461538461,2.0,3
+s2-fast-low,All four sensors,2008,42.3179764446856,0.8387096774193549,2.0,2
+s2-fast-low,All four sensors,2009,46.943518438487615,0.782608695652174,3.0,10
+s2-fast-low,All four sensors,2010,41.6640787008846,0.8571428571428571,2.0,2
+s2-fast-low,All four sensors,2011,41.712703228094846,0.8484848484848485,2.0,3
+s2-fast-low,All four sensors,2012,49.30899194350041,0.855072463768116,3.0,16
+s2-fast-low,All four sensors,2013,44.84534017026546,0.8405797101449275,3.0,10
+s2-fast-low,All four sensors,2014,44.811023981812696,0.8529411764705882,3.0,8
+s2-fast-low,All four sensors,2015,41.26494448069606,0.8387096774193549,2.0,0
+s2-fast-low,All four sensors,2016,43.40438786024505,0.855072463768116,2.0,11
+s2-fast-low,All four sensors,2017,43.2206669824991,0.8529411764705882,2.0,1
+s2-fast-low,All four sensors,2018,42.57179934197489,0.8412698412698413,2.0,3
+s2-fast-low,All four sensors,2019,47.975440376147205,0.859375,3.0,11
+s3-radio-silent,"Phase 2 tracker, radar only",2000,36.509657217679965,1.0,1.0,0
+s3-radio-silent,"Phase 2 tracker, radar only",2001,38.64652801090981,0.7662337662337663,2.0,7
+s3-radio-silent,"Phase 2 tracker, radar only",2002,37.57410179529142,0.8194444444444444,2.0,5
+s3-radio-silent,"Phase 2 tracker, radar only",2003,36.8548906077675,0.9754098360655737,1.0,3
+s3-radio-silent,"Phase 2 tracker, radar only",2004,37.09033317308598,1.0,1.0,5
+s3-radio-silent,"Phase 2 tracker, radar only",2005,34.13952774187949,1.0,1.0,0
+s3-radio-silent,"Phase 2 tracker, radar only",2006,40.741179363819356,0.9333333333333333,2.0,1
+s3-radio-silent,"Phase 2 tracker, radar only",2007,38.573709323857166,1.0,1.0,0
+s3-radio-silent,"Phase 2 tracker, radar only",2008,40.34417404020679,0.8636363636363636,3.0,2
+s3-radio-silent,"Phase 2 tracker, radar only",2009,37.39248971314518,1.0,1.0,0
+s3-radio-silent,"Phase 2 tracker, radar only",2010,40.95922494168907,1.0,1.0,0
+s3-radio-silent,"Phase 2 tracker, radar only",2011,37.65217530937158,1.0,1.0,0
+s3-radio-silent,"Phase 2 tracker, radar only",2012,40.847183737657716,0.990990990990991,1.0,1
+s3-radio-silent,"Phase 2 tracker, radar only",2013,41.1663364749942,0.9918032786885246,1.0,1
+s3-radio-silent,"Phase 2 tracker, radar only",2014,38.43087276983032,0.9420289855072463,2.0,1
+s3-radio-silent,"Phase 2 tracker, radar only",2015,44.360405137538024,1.0,1.0,0
+s3-radio-silent,"Phase 2 tracker, radar only",2016,40.92029779781258,0.864,2.0,0
+s3-radio-silent,"Phase 2 tracker, radar only",2017,44.30762200757287,0.7591240875912408,3.0,4
+s3-radio-silent,"Phase 2 tracker, radar only",2018,43.61375609094793,0.8617886178861789,2.0,8
+s3-radio-silent,"Phase 2 tracker, radar only",2019,41.32324630286064,1.0,1.0,0
+s3-radio-silent,"New tracker, radar only",2000,34.14734331706885,1.0,1.0,0
+s3-radio-silent,"New tracker, radar only",2001,31.18103393646961,0.9675324675324676,1.0,2
+s3-radio-silent,"New tracker, radar only",2002,29.666111448866143,0.9731543624161074,1.0,3
+s3-radio-silent,"New tracker, radar only",2003,34.64324827004011,0.9918032786885246,1.0,0
+s3-radio-silent,"New tracker, radar only",2004,34.303376281510886,0.991304347826087,1.0,0
+s3-radio-silent,"New tracker, radar only",2005,31.562501557519873,1.0,1.0,0
+s3-radio-silent,"New tracker, radar only",2006,36.799414935602364,0.9833333333333333,1.0,2
+s3-radio-silent,"New tracker, radar only",2007,36.34117847910573,0.9831932773109243,1.0,0
+s3-radio-silent,"New tracker, radar only",2008,31.54591078324349,0.9844961240310077,1.0,0
+s3-radio-silent,"New tracker, radar only",2009,36.513847215498366,0.9910714285714286,1.0,0
+s3-radio-silent,"New tracker, radar only",2010,39.48059776065457,1.0,1.0,0
+s3-radio-silent,"New tracker, radar only",2011,36.50770907248945,0.9915254237288136,1.0,0
+s3-radio-silent,"New tracker, radar only",2012,37.21027990657627,0.990990990990991,1.0,0
+s3-radio-silent,"New tracker, radar only",2013,38.91380881876643,0.9918032786885246,1.0,0
+s3-radio-silent,"New tracker, radar only",2014,33.34881325928782,0.9927536231884058,1.0,0
+s3-radio-silent,"New tracker, radar only",2015,43.34401963470543,1.0,1.0,0
+s3-radio-silent,"New tracker, radar only",2016,35.59823317829517,0.992,1.0,0
+s3-radio-silent,"New tracker, radar only",2017,37.16820971112022,0.9416058394160584,2.0,0
+s3-radio-silent,"New tracker, radar only",2018,38.28742288438092,1.0,1.0,0
+s3-radio-silent,"New tracker, radar only",2019,40.42632693741837,0.9896907216494846,1.0,0
+s3-radio-silent,Radar and RF,2000,34.63262430197938,0.983739837398374,1.0,0
+s3-radio-silent,Radar and RF,2001,31.17590981107661,0.974025974025974,1.0,2
+s3-radio-silent,Radar and RF,2002,34.62836678511005,0.8120805369127517,2.0,3
+s3-radio-silent,Radar and RF,2003,34.90908121361249,0.9754098360655737,1.0,0
+s3-radio-silent,Radar and RF,2004,34.350051622829966,0.991304347826087,1.0,0
+s3-radio-silent,Radar and RF,2005,31.971592337491412,0.9925373134328358,1.0,0
+s3-radio-silent,Radar and RF,2006,36.91603227691982,0.975,1.0,2
+s3-radio-silent,Radar and RF,2007,36.403942190059844,0.9831932773109243,1.0,0
+s3-radio-silent,Radar and RF,2008,31.942568959687502,1.0,1.0,0
+s3-radio-silent,Radar and RF,2009,36.57651725294751,0.9910714285714286,1.0,0
+s3-radio-silent,Radar and RF,2010,39.52412209953634,1.0,1.0,0
+s3-radio-silent,Radar and RF,2011,36.542103359446706,0.9915254237288136,1.0,0
+s3-radio-silent,Radar and RF,2012,37.26435450533879,0.990990990990991,1.0,0
+s3-radio-silent,Radar and RF,2013,39.247886539363684,0.9754098360655737,1.0,0
+s3-radio-silent,Radar and RF,2014,33.29367936788575,0.9855072463768116,1.0,0
+s3-radio-silent,Radar and RF,2015,43.377124001689886,1.0,1.0,0
+s3-radio-silent,Radar and RF,2016,35.77860827160099,0.984,1.0,0
+s3-radio-silent,Radar and RF,2017,37.78232181156648,0.9197080291970803,2.0,0
+s3-radio-silent,Radar and RF,2018,38.4539453929892,0.991869918699187,1.0,0
+s3-radio-silent,Radar and RF,2019,40.466421903032845,0.9896907216494846,1.0,0
+s3-radio-silent,Radar and camera,2000,32.68992921399118,1.0,1.0,0
+s3-radio-silent,Radar and camera,2001,27.86974865935389,0.961038961038961,1.0,3
+s3-radio-silent,Radar and camera,2002,27.353948751148028,0.9731543624161074,1.0,3
+s3-radio-silent,Radar and camera,2003,32.45104383834216,0.9836065573770492,1.0,0
+s3-radio-silent,Radar and camera,2004,31.57733618176677,0.991304347826087,1.0,0
+s3-radio-silent,Radar and camera,2005,29.537543088823867,1.0,1.0,0
+s3-radio-silent,Radar and camera,2006,35.145848049846556,0.9833333333333333,1.0,2
+s3-radio-silent,Radar and camera,2007,33.523954274378774,0.9831932773109243,1.0,0
+s3-radio-silent,Radar and camera,2008,29.525100349342893,0.9844961240310077,1.0,0
+s3-radio-silent,Radar and camera,2009,34.23599700303904,1.0,1.0,0
+s3-radio-silent,Radar and camera,2010,36.705077156414816,1.0,1.0,0
+s3-radio-silent,Radar and camera,2011,33.95157107760673,1.0,1.0,0
+s3-radio-silent,Radar and camera,2012,34.54375733920505,0.990990990990991,1.0,0
+s3-radio-silent,Radar and camera,2013,36.75191238554555,0.9918032786885246,1.0,0
+s3-radio-silent,Radar and camera,2014,30.08534721964685,0.9927536231884058,1.0,0
+s3-radio-silent,Radar and camera,2015,39.460439568813094,0.9891304347826086,1.0,0
+s3-radio-silent,Radar and camera,2016,32.82798831712403,1.0,1.0,0
+s3-radio-silent,Radar and camera,2017,35.088788815208495,0.9343065693430657,2.0,0
+s3-radio-silent,Radar and camera,2018,36.62605402940908,1.0,1.0,0
+s3-radio-silent,Radar and camera,2019,36.721581055739435,1.0,1.0,0
+s3-radio-silent,All four sensors,2000,33.10091793381195,0.983739837398374,1.0,0
+s3-radio-silent,All four sensors,2001,27.814941585718902,0.974025974025974,1.0,2
+s3-radio-silent,All four sensors,2002,32.454097770990955,0.8120805369127517,2.0,3
+s3-radio-silent,All four sensors,2003,32.68296848356395,0.9672131147540983,1.0,0
+s3-radio-silent,All four sensors,2004,31.577559824559636,0.991304347826087,1.0,0
+s3-radio-silent,All four sensors,2005,29.883031082756727,0.9925373134328358,1.0,0
+s3-radio-silent,All four sensors,2006,35.2240704026838,0.975,1.0,2
+s3-radio-silent,All four sensors,2007,33.489795387643234,0.9831932773109243,1.0,0
+s3-radio-silent,All four sensors,2008,29.925147906993068,1.0,1.0,0
+s3-radio-silent,All four sensors,2009,34.2370455371431,1.0,1.0,0
+s3-radio-silent,All four sensors,2010,36.705448474665005,1.0,1.0,0
+s3-radio-silent,All four sensors,2011,33.95700248734884,1.0,1.0,0
+s3-radio-silent,All four sensors,2012,34.54419088951204,0.990990990990991,1.0,0
+s3-radio-silent,All four sensors,2013,37.046279482388826,0.9754098360655737,1.0,0
+s3-radio-silent,All four sensors,2014,29.967036488975268,0.9855072463768116,1.0,0
+s3-radio-silent,All four sensors,2015,39.46077600417114,0.9891304347826086,1.0,0
+s3-radio-silent,All four sensors,2016,32.97460456355035,0.992,1.0,0
+s3-radio-silent,All four sensors,2017,35.656580764935086,0.9124087591240876,2.0,0
+s3-radio-silent,All four sensors,2018,36.733674284620044,0.991869918699187,1.0,0
+s3-radio-silent,All four sensors,2019,36.721702429187744,1.0,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2000,40.39415896697399,0.5606936416184971,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2001,40.11267323415824,0.5632183908045977,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2002,37.83272685849442,0.5706214689265536,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2003,38.89028964328459,0.5681818181818182,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2004,39.25386253510354,0.5706214689265536,1.0,5
+s4-stop-and-hover,"Phase 2 tracker, radar only",2005,38.11970146119892,0.5706214689265536,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2006,38.80226037359628,0.5706214689265536,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2007,39.15559894381452,0.5681818181818182,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2008,39.9442357478692,0.5706214689265536,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2009,39.59749483832169,0.5706214689265536,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2010,38.57399551497147,0.5706214689265536,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2011,39.8288028738394,0.5632183908045977,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2012,39.28941050653072,0.5681818181818182,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2013,40.14516615907161,0.5706214689265536,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2014,39.231431794451225,0.5632183908045977,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2015,38.237291134699475,0.5706214689265536,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2016,39.692890694145866,0.5706214689265536,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2017,40.036615018109494,0.5706214689265536,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2018,38.42890306043063,0.5706214689265536,1.0,0
+s4-stop-and-hover,"Phase 2 tracker, radar only",2019,38.93132293756259,0.5706214689265536,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2000,39.90053175727344,0.5433526011560693,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2001,39.59937365578553,0.5459770114942529,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2002,37.657575275994006,0.5536723163841808,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2003,38.43486164187083,0.5511363636363636,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2004,38.05884888948921,0.5480225988700564,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2005,37.869719657413945,0.5480225988700564,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2006,38.164414675079335,0.5536723163841808,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2007,38.455397207407806,0.5511363636363636,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2008,38.92066937418865,0.5536723163841808,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2009,39.068470132004066,0.5536723163841808,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2010,37.86549813096337,0.5536723163841808,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2011,39.616802319579634,0.5459770114942529,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2012,38.88151199278883,0.5511363636363636,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2013,39.109668260254644,0.5480225988700564,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2014,38.71994441083305,0.5459770114942529,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2015,37.451972770823566,0.5536723163841808,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2016,39.11110663870869,0.5536723163841808,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2017,39.804408773707266,0.5480225988700564,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2018,37.926971627041716,0.5536723163841808,1.0,0
+s4-stop-and-hover,"New tracker, radar only",2019,38.461368633349835,0.5536723163841808,1.0,0
+s4-stop-and-hover,Radar and RF,2000,16.55281113212382,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2001,16.572661664684794,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2002,14.847989373482323,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2003,14.953639175036122,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2004,14.034258161085768,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2005,14.715271199617327,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2006,14.296399908544865,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2007,16.39285797836658,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2008,16.254426750647117,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2009,16.313084027461993,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2010,13.840421134210766,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2011,16.6524234547984,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2012,15.049593329744177,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2013,19.525124549126154,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2014,16.348558731599468,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2015,14.23871360996643,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2016,17.269990838639632,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2017,16.605128694259975,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2018,15.910620958655992,1.0,1.0,0
+s4-stop-and-hover,Radar and RF,2019,15.132058576838851,1.0,1.0,0
+s4-stop-and-hover,Radar and camera,2000,8.96859444490697,1.0,1.0,0
+s4-stop-and-hover,Radar and camera,2001,9.782312080271948,1.0,1.0,0
+s4-stop-and-hover,Radar and camera,2002,6.629709523511,0.9943502824858758,1.0,0
+s4-stop-and-hover,Radar and camera,2003,7.828428270210232,0.9943181818181818,1.0,0
+s4-stop-and-hover,Radar and camera,2004,21.000537363677356,0.7796610169491526,1.0,0
+s4-stop-and-hover,Radar and camera,2005,7.567847001682609,0.9943502824858758,1.0,0
+s4-stop-and-hover,Radar and camera,2006,6.82246961243066,1.0,1.0,0
+s4-stop-and-hover,Radar and camera,2007,6.342749437135198,1.0,1.0,0
+s4-stop-and-hover,Radar and camera,2008,9.003080946398375,1.0,1.0,0
+s4-stop-and-hover,Radar and camera,2009,6.611285941465149,1.0,1.0,0
+s4-stop-and-hover,Radar and camera,2010,7.489639011764327,1.0,1.0,0
+s4-stop-and-hover,Radar and camera,2011,8.442155717853765,1.0,1.0,0
+s4-stop-and-hover,Radar and camera,2012,4.369720574371908,1.0,1.0,0
+s4-stop-and-hover,Radar and camera,2013,7.088392695543264,0.9887005649717514,1.0,0
+s4-stop-and-hover,Radar and camera,2014,8.006273737200074,1.0,1.0,0
+s4-stop-and-hover,Radar and camera,2015,7.176911225126562,0.9943502824858758,1.0,0
+s4-stop-and-hover,Radar and camera,2016,8.167976757702304,1.0,1.0,0
+s4-stop-and-hover,Radar and camera,2017,8.6154429469006,0.9943502824858758,1.0,0
+s4-stop-and-hover,Radar and camera,2018,7.28317050197797,0.9943502824858758,1.0,0
+s4-stop-and-hover,Radar and camera,2019,7.331974724334837,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2000,8.93590321748001,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2001,9.791271144660588,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2002,6.41029518543082,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2003,7.466046719556766,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2004,7.090996058395645,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2005,7.2030215566525655,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2006,6.86960192096781,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2007,6.363889709729535,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2008,8.977699739158131,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2009,6.619974975669069,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2010,7.450762069044987,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2011,8.340050483599025,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2012,4.35467856247749,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2013,6.247425316804131,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2014,7.986173931790235,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2015,6.736717656370863,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2016,8.163873404329335,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2017,8.204692798678636,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2018,6.9565300287487215,1.0,1.0,0
+s4-stop-and-hover,All four sensors,2019,7.390416387767855,1.0,1.0,0
+s3-radio-silent,Silence means absent,2000,50.46821641417369,0.4878048780487805,7.0,0
+s3-radio-silent,Silence means absent,2001,50.19518623934562,0.5454545454545454,8.0,2
+s3-radio-silent,Silence means absent,2002,46.55270228064491,0.5503355704697986,7.0,2
+s3-radio-silent,Silence means absent,2003,52.29876006573371,0.4344262295081967,7.0,0
+s3-radio-silent,Silence means absent,2004,52.49175644872048,0.5368421052631579,6.0,0
+s3-radio-silent,Silence means absent,2005,49.99364880278379,0.4701492537313433,7.0,0
+s3-radio-silent,Silence means absent,2006,53.251942054097796,0.45,9.0,0
+s3-radio-silent,Silence means absent,2007,51.67779359955219,0.47058823529411764,10.0,0
+s3-radio-silent,Silence means absent,2008,47.00201410164159,0.5736434108527132,5.0,0
+s3-radio-silent,Silence means absent,2009,54.82790751023529,0.4017857142857143,10.0,0
+s3-radio-silent,Silence means absent,2010,46.878654222214024,0.6792452830188679,6.0,0
+s3-radio-silent,Silence means absent,2011,55.96417382649864,0.3728813559322034,8.0,0
+s3-radio-silent,Silence means absent,2012,52.30206787033479,0.4774774774774775,7.0,0
+s3-radio-silent,Silence means absent,2013,47.51522103077138,0.5409836065573771,5.0,0
+s3-radio-silent,Silence means absent,2014,48.92101510187953,0.5362318840579711,6.0,0
+s3-radio-silent,Silence means absent,2015,54.99544506556242,0.5227272727272727,7.0,0
+s3-radio-silent,Silence means absent,2016,53.01672897023389,0.48,9.0,0
+s3-radio-silent,Silence means absent,2017,51.72663607186662,0.4744525547445255,7.0,0
+s3-radio-silent,Silence means absent,2018,48.95298768070655,0.5691056910569106,6.0,0
+s3-radio-silent,Silence means absent,2019,52.5569183709444,0.5208333333333334,6.0,0
+s3-radio-silent,Silence ignored,2000,32.80082454617075,1.0,1.0,0
+s3-radio-silent,Silence ignored,2001,27.598650643819578,0.9805194805194806,1.0,2
+s3-radio-silent,Silence ignored,2002,26.675552573429066,0.9731543624161074,1.0,3
+s3-radio-silent,Silence ignored,2003,32.39925787353571,0.9836065573770492,1.0,0
+s3-radio-silent,Silence ignored,2004,31.57755983896415,0.991304347826087,1.0,0
+s3-radio-silent,Silence ignored,2005,29.698794727348403,1.0,1.0,0
+s3-radio-silent,Silence ignored,2006,35.207498145039615,0.9833333333333333,1.0,2
+s3-radio-silent,Silence ignored,2007,33.54367911230112,0.9831932773109243,1.0,0
+s3-radio-silent,Silence ignored,2008,29.85046194567048,1.0,1.0,0
+s3-radio-silent,Silence ignored,2009,34.23878259127994,1.0,1.0,0
+s3-radio-silent,Silence ignored,2010,36.70544850760156,1.0,1.0,0
+s3-radio-silent,Silence ignored,2011,33.95992195765343,1.0,1.0,0
+s3-radio-silent,Silence ignored,2012,34.544191115688626,0.990990990990991,1.0,0
+s3-radio-silent,Silence ignored,2013,36.77023712015822,0.9918032786885246,1.0,0
+s3-radio-silent,Silence ignored,2014,29.768232219239362,0.9927536231884058,1.0,0
+s3-radio-silent,Silence ignored,2015,39.44902665287708,0.9891304347826086,1.0,0
+s3-radio-silent,Silence ignored,2016,32.845086331574095,1.0,1.0,0
+s3-radio-silent,Silence ignored,2017,35.265694775880625,0.9343065693430657,2.0,0
+s3-radio-silent,Silence ignored,2018,36.5752508469778,1.0,1.0,0
+s3-radio-silent,Silence ignored,2019,36.71879302893884,1.0,1.0,0
+s5-birds-only,Silence means absent,2000,402.3631069361942,,,0
+s5-birds-only,Silence means absent,2001,414.71598533231395,,,0
+s5-birds-only,Silence means absent,2002,407.65632560250253,,,0
+s5-birds-only,Silence means absent,2003,415.0082481631756,,,0
+s5-birds-only,Silence means absent,2004,401.5421607526569,,,0
+s5-birds-only,Silence means absent,2005,412.38999233207545,,,0
+s5-birds-only,Silence means absent,2006,407.0807354969271,,,0
+s5-birds-only,Silence means absent,2007,414.3832806645613,,,0
+s5-birds-only,Silence ignored,2000,368.50661095378115,,,17
+s5-birds-only,Silence ignored,2001,378.07515448231993,,,48
+s5-birds-only,Silence ignored,2002,367.7422823322583,,,14
+s5-birds-only,Silence ignored,2003,383.9674177475579,,,49
+s5-birds-only,Silence ignored,2004,356.3675759261129,,,24
+s5-birds-only,Silence ignored,2005,371.50194346013836,,,17
+s5-birds-only,Silence ignored,2006,367.42085152974187,,,18
+s5-birds-only,Silence ignored,2007,372.78907994145413,,,11
+s5-birds-only,All four sensors,2000,367.5008951931581,,,0
+s5-birds-only,All four sensors,2001,377.9483150821517,,,28
+s5-birds-only,All four sensors,2002,368.0987483274147,,,18
+s5-birds-only,All four sensors,2003,385.26481186714585,,,46
+s5-birds-only,All four sensors,2004,355.88159841715765,,,26
+s5-birds-only,All four sensors,2005,372.8578413933643,,,31
+s5-birds-only,All four sensors,2006,367.63570670125654,,,14
+s5-birds-only,All four sensors,2007,375.8817055059427,,,26
+s6-through-a-flock,Nearest neighbour,2000,252.86158593446953,1.0,1.0,0
+s6-through-a-flock,Nearest neighbour,2001,247.21415864174168,0.9930555555555556,1.0,14
+s6-through-a-flock,Nearest neighbour,2002,252.43113496174198,1.0,1.0,5
+s6-through-a-flock,Nearest neighbour,2003,263.2892468773764,0.986013986013986,2.0,4
+s6-through-a-flock,Nearest neighbour,2004,239.38748915699662,1.0,1.0,6
+s6-through-a-flock,Nearest neighbour,2005,248.44456239255254,1.0,1.0,10
+s6-through-a-flock,Nearest neighbour,2006,239.0633911889213,0.9931506849315068,1.0,15
+s6-through-a-flock,Nearest neighbour,2007,245.43820613847026,1.0,1.0,3
+s6-through-a-flock,All four sensors,2000,258.80993167448696,0.9781021897810219,2.0,94
+s6-through-a-flock,All four sensors,2001,248.70752337588854,1.0,2.0,52
+s6-through-a-flock,All four sensors,2002,256.3330951115775,0.9846153846153847,2.0,88
+s6-through-a-flock,All four sensors,2003,262.1761815979085,0.986013986013986,2.0,4
+s6-through-a-flock,All four sensors,2004,242.0556172686992,1.0,1.0,21
+s6-through-a-flock,All four sensors,2005,247.33461330712439,1.0,1.0,6
+s6-through-a-flock,All four sensors,2006,238.42599429627631,1.0,1.0,13
+s6-through-a-flock,All four sensors,2007,241.31315003501518,1.0,1.0,2

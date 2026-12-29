@@ -1,0 +1,85 @@
+scenario,tracker,minus,measure,runs,difference,low,high
+s1-single-inbound,All four sensors,"Phase 2 tracker, radar only",mean_gospa_m,20,-6.494,-7.688,-5.300
+s1-single-inbound,All four sensors,"Phase 2 tracker, radar only",drone_continuity,20,0.060,0.021,0.099
+s1-single-inbound,All four sensors,"Phase 2 tracker, radar only",drone_track_ids,20,-0.500,-0.822,-0.178
+s1-single-inbound,All four sensors,"Phase 2 tracker, radar only",false_track_samples,20,-1.750,-2.895,-0.605
+s1-single-inbound,All four sensors,"New tracker, radar only",mean_gospa_m,20,-3.084,-3.561,-2.606
+s1-single-inbound,All four sensors,"New tracker, radar only",drone_continuity,20,0.010,0.004,0.016
+s1-single-inbound,All four sensors,"New tracker, radar only",drone_track_ids,20,-0.050,-0.155,0.055
+s1-single-inbound,All four sensors,"New tracker, radar only",false_track_samples,20,-0.150,-0.379,0.079
+s1-single-inbound,All four sensors,Radar and RF,mean_gospa_m,20,-2.594,-2.920,-2.269
+s1-single-inbound,All four sensors,Radar and RF,drone_continuity,20,0.000,0.000,0.000
+s1-single-inbound,All four sensors,Radar and RF,drone_track_ids,20,0.000,0.000,0.000
+s1-single-inbound,All four sensors,Radar and RF,false_track_samples,20,0.000,0.000,0.000
+s1-single-inbound,All four sensors,Radar and camera,mean_gospa_m,20,-0.562,-0.936,-0.189
+s1-single-inbound,All four sensors,Radar and camera,drone_continuity,20,0.010,0.003,0.017
+s1-single-inbound,All four sensors,Radar and camera,drone_track_ids,20,-0.050,-0.155,0.055
+s1-single-inbound,All four sensors,Radar and camera,false_track_samples,20,-0.150,-0.379,0.079
+s2-fast-low,All four sensors,"Phase 2 tracker, radar only",mean_gospa_m,20,-1.061,-2.607,0.485
+s2-fast-low,All four sensors,"Phase 2 tracker, radar only",drone_continuity,20,0.017,0.008,0.027
+s2-fast-low,All four sensors,"Phase 2 tracker, radar only",drone_track_ids,20,0.200,-0.088,0.488
+s2-fast-low,All four sensors,"Phase 2 tracker, radar only",false_track_samples,20,4.850,2.457,7.243
+s2-fast-low,All four sensors,"New tracker, radar only",mean_gospa_m,20,-2.014,-3.096,-0.933
+s2-fast-low,All four sensors,"New tracker, radar only",drone_continuity,20,-0.005,-0.017,0.007
+s2-fast-low,All four sensors,"New tracker, radar only",drone_track_ids,20,-0.100,-0.400,0.200
+s2-fast-low,All four sensors,"New tracker, radar only",false_track_samples,20,0.900,-1.279,3.079
+s2-fast-low,All four sensors,Radar and RF,mean_gospa_m,20,-2.558,-3.963,-1.153
+s2-fast-low,All four sensors,Radar and RF,drone_continuity,20,0.004,-0.015,0.023
+s2-fast-low,All four sensors,Radar and RF,drone_track_ids,20,-0.200,-0.392,-0.008
+s2-fast-low,All four sensors,Radar and RF,false_track_samples,20,-0.750,-3.813,2.313
+s2-fast-low,All four sensors,Radar and camera,mean_gospa_m,20,-0.165,-1.295,0.964
+s2-fast-low,All four sensors,Radar and camera,drone_continuity,20,0.016,0.000,0.032
+s2-fast-low,All four sensors,Radar and camera,drone_track_ids,20,0.000,-0.263,0.263
+s2-fast-low,All four sensors,Radar and camera,false_track_samples,20,1.200,-0.754,3.154
+s3-radio-silent,All four sensors,"Phase 2 tracker, radar only",mean_gospa_m,20,-5.865,-6.931,-4.798
+s3-radio-silent,All four sensors,"Phase 2 tracker, radar only",drone_continuity,20,0.037,0.004,0.071
+s3-radio-silent,All four sensors,"Phase 2 tracker, radar only",drone_track_ids,20,-0.400,-0.680,-0.120
+s3-radio-silent,All four sensors,"Phase 2 tracker, radar only",false_track_samples,20,-1.550,-2.639,-0.461
+s3-radio-silent,All four sensors,"New tracker, radar only",mean_gospa_m,20,-2.142,-2.800,-1.483
+s3-radio-silent,All four sensors,"New tracker, radar only",drone_continuity,20,-0.012,-0.029,0.005
+s3-radio-silent,All four sensors,"New tracker, radar only",drone_track_ids,20,0.050,-0.055,0.155
+s3-radio-silent,All four sensors,"New tracker, radar only",false_track_samples,20,0.000,0.000,0.000
+s3-radio-silent,All four sensors,Radar and RF,mean_gospa_m,20,-2.554,-2.866,-2.242
+s3-radio-silent,All four sensors,Radar and RF,drone_continuity,20,0.000,-0.002,0.003
+s3-radio-silent,All four sensors,Radar and RF,drone_track_ids,20,0.000,0.000,0.000
+s3-radio-silent,All four sensors,Radar and RF,false_track_samples,20,0.000,0.000,0.000
+s3-radio-silent,All four sensors,Radar and camera,mean_gospa_m,20,0.374,-0.154,0.902
+s3-radio-silent,All four sensors,Radar and camera,drone_continuity,20,-0.012,-0.029,0.005
+s3-radio-silent,All four sensors,Radar and camera,drone_track_ids,20,0.050,-0.055,0.155
+s3-radio-silent,All four sensors,Radar and camera,false_track_samples,20,-0.050,-0.155,0.055
+s4-stop-and-hover,All four sensors,"Phase 2 tracker, radar only",mean_gospa_m,20,-31.847,-32.350,-31.344
+s4-stop-and-hover,All four sensors,"Phase 2 tracker, radar only",drone_continuity,20,0.431,0.430,0.433
+s4-stop-and-hover,All four sensors,"Phase 2 tracker, radar only",drone_track_ids,20,0.000,0.000,0.000
+s4-stop-and-hover,All four sensors,"Phase 2 tracker, radar only",false_track_samples,20,-0.250,-0.773,0.273
+s4-stop-and-hover,All four sensors,"New tracker, radar only",mean_gospa_m,20,-31.276,-31.773,-30.779
+s4-stop-and-hover,All four sensors,"New tracker, radar only",drone_continuity,20,0.450,0.448,0.451
+s4-stop-and-hover,All four sensors,"New tracker, radar only",drone_track_ids,20,0.000,0.000,0.000
+s4-stop-and-hover,All four sensors,"New tracker, radar only",false_track_samples,20,0.000,0.000,0.000
+s4-stop-and-hover,All four sensors,Radar and RF,mean_gospa_m,20,-8.397,-9.146,-7.648
+s4-stop-and-hover,All four sensors,Radar and RF,drone_continuity,20,0.000,0.000,0.000
+s4-stop-and-hover,All four sensors,Radar and RF,drone_track_ids,20,0.000,0.000,0.000
+s4-stop-and-hover,All four sensors,Radar and RF,false_track_samples,20,0.000,0.000,0.000
+s4-stop-and-hover,All four sensors,Radar and camera,mean_gospa_m,20,-0.848,-2.291,0.594
+s4-stop-and-hover,All four sensors,Radar and camera,drone_continuity,20,0.013,-0.010,0.036
+s4-stop-and-hover,All four sensors,Radar and camera,drone_track_ids,20,0.000,0.000,0.000
+s4-stop-and-hover,All four sensors,Radar and camera,false_track_samples,20,0.000,0.000,0.000
+s3-radio-silent,All four sensors,Silence means absent,mean_gospa_m,20,-17.372,-19.025,-15.718
+s3-radio-silent,All four sensors,Silence means absent,drone_continuity,20,0.471,0.432,0.510
+s3-radio-silent,All four sensors,Silence means absent,drone_track_ids,20,-6.050,-6.754,-5.346
+s3-radio-silent,All four sensors,Silence means absent,false_track_samples,20,0.150,-0.079,0.379
+s3-radio-silent,All four sensors,Silence ignored,mean_gospa_m,20,0.398,-0.198,0.994
+s3-radio-silent,All four sensors,Silence ignored,drone_continuity,20,-0.014,-0.030,0.003
+s3-radio-silent,All four sensors,Silence ignored,drone_track_ids,20,0.050,-0.055,0.155
+s3-radio-silent,All four sensors,Silence ignored,false_track_samples,20,0.000,0.000,0.000
+s5-birds-only,All four sensors,Silence means absent,mean_gospa_m,8,-38.009,-41.818,-34.199
+s5-birds-only,All four sensors,Silence means absent,drone_continuity,8,nan,nan,nan
+s5-birds-only,All four sensors,Silence means absent,drone_track_ids,8,nan,nan,nan
+s5-birds-only,All four sensors,Silence means absent,false_track_samples,8,23.625,12.374,34.876
+s5-birds-only,All four sensors,Silence ignored,mean_gospa_m,8,0.587,-0.496,1.671
+s5-birds-only,All four sensors,Silence ignored,drone_continuity,8,nan,nan,nan
+s5-birds-only,All four sensors,Silence ignored,drone_track_ids,8,nan,nan,nan
+s5-birds-only,All four sensors,Silence ignored,false_track_samples,8,-1.125,-11.817,9.567
+s6-through-a-flock,All four sensors,Nearest neighbour,mean_gospa_m,8,0.878,-1.834,3.591
+s6-through-a-flock,All four sensors,Nearest neighbour,drone_continuity,8,-0.003,-0.012,0.006
+s6-through-a-flock,All four sensors,Nearest neighbour,drone_track_ids,8,0.375,-0.058,0.808
+s6-through-a-flock,All four sensors,Nearest neighbour,false_track_samples,8,27.875,-5.564,61.314

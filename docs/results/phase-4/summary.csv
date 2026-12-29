@@ -1,0 +1,28 @@
+scenario,tracker,runs,mean_gospa_m,mean_gospa_m_low,mean_gospa_m_high,drone_continuity,drone_continuity_low,drone_continuity_high,drone_track_ids,drone_track_ids_low,drone_track_ids_high,false_track_samples,false_track_samples_low,false_track_samples_high
+s1-single-inbound,"Phase 2 tracker, radar only",20,39.576,38.296,40.856,0.938,0.899,0.978,1.500,1.178,1.822,1.900,0.705,3.095
+s1-single-inbound,"New tracker, radar only",20,36.166,34.650,37.681,0.989,0.982,0.995,1.050,0.945,1.155,0.300,-0.075,0.675
+s1-single-inbound,Radar and RF,20,35.676,34.180,37.172,0.999,0.996,1.001,1.000,1.000,1.000,0.150,-0.164,0.464
+s1-single-inbound,Radar and camera,20,33.644,32.245,35.043,0.989,0.982,0.996,1.050,0.945,1.155,0.300,-0.075,0.675
+s1-single-inbound,All four sensors,20,33.082,31.699,34.465,0.999,0.996,1.001,1.000,1.000,1.000,0.150,-0.164,0.464
+s2-fast-low,"Phase 2 tracker, radar only",20,44.745,44.114,45.375,0.827,0.822,0.831,2.150,1.979,2.321,0.550,0.135,0.965
+s2-fast-low,"New tracker, radar only",20,45.698,44.724,46.672,0.849,0.837,0.860,2.450,2.167,2.733,4.500,3.349,5.651
+s2-fast-low,Radar and RF,20,46.241,44.846,47.636,0.839,0.822,0.857,2.550,2.229,2.871,6.150,3.631,8.669
+s2-fast-low,Radar and camera,20,43.849,42.887,44.810,0.828,0.811,0.845,2.350,2.121,2.579,4.200,3.152,5.248
+s2-fast-low,All four sensors,20,43.683,42.295,45.072,0.844,0.836,0.852,2.350,2.075,2.625,5.400,2.988,7.812
+s3-radio-silent,"Phase 2 tracker, radar only",20,39.572,38.290,40.855,0.938,0.899,0.978,1.500,1.178,1.822,1.900,0.705,3.095
+s3-radio-silent,"New tracker, radar only",20,35.849,34.252,37.446,0.988,0.981,0.994,1.050,0.945,1.155,0.350,-0.060,0.760
+s3-radio-silent,Radar and RF,20,36.262,34.824,37.700,0.975,0.956,0.995,1.100,0.956,1.244,0.350,-0.060,0.760
+s3-radio-silent,Radar and camera,20,33.334,31.809,34.858,0.988,0.980,0.996,1.050,0.945,1.155,0.400,-0.066,0.866
+s3-radio-silent,All four sensors,20,33.708,32.331,35.084,0.976,0.956,0.996,1.100,0.956,1.244,0.350,-0.060,0.760
+s4-stop-and-hover,"Phase 2 tracker, radar only",20,39.225,38.877,39.573,0.569,0.567,0.570,1.000,1.000,1.000,0.250,-0.273,0.773
+s4-stop-and-hover,"New tracker, radar only",20,38.654,38.309,38.999,0.550,0.549,0.552,1.000,1.000,1.000,0.000,0.000,0.000
+s4-stop-and-hover,Radar and RF,20,15.775,15.139,16.412,1.000,1.000,1.000,1.000,1.000,1.000,0.000,0.000,0.000
+s4-stop-and-hover,Radar and camera,20,8.226,6.716,9.736,0.987,0.964,1.010,1.000,1.000,1.000,0.000,0.000,0.000
+s4-stop-and-hover,All four sensors,20,7.378,6.817,7.939,1.000,1.000,1.000,1.000,1.000,1.000,0.000,0.000,0.000
+s3-radio-silent,Silence means absent,20,51.079,49.770,52.389,0.505,0.473,0.537,7.150,6.466,7.834,0.200,-0.088,0.488
+s3-radio-silent,Silence ignored,20,33.310,31.745,34.874,0.990,0.982,0.997,1.050,0.945,1.155,0.350,-0.060,0.760
+s5-birds-only,Silence means absent,8,409.392,404.779,414.006,nan,nan,nan,nan,nan,nan,0.000,0.000,0.000
+s5-birds-only,Silence ignored,8,370.796,363.982,377.611,nan,nan,nan,nan,nan,nan,24.750,12.113,37.387
+s5-birds-only,All four sensors,8,371.384,364.052,378.716,nan,nan,nan,nan,nan,nan,23.625,12.374,34.876
+s6-through-a-flock,Nearest neighbour,8,248.516,241.916,255.117,0.997,0.992,1.001,1.125,0.829,1.421,7.125,2.647,11.603
+s6-through-a-flock,All four sensors,8,249.395,242.022,256.767,0.994,0.986,1.001,1.500,1.053,1.947,35.000,3.165,66.835
