@@ -433,6 +433,6 @@ $$\log P(c) = \log \pi_c + a \log\frac{p_m(c)}{1/3} + \frac{b}{1 + r(n-1)} \sum_
 8. D. White, M. Jahangir, C. J. Baker, M. Antoniou, "Urban Bird-Drone Classification with Synthetic Micro-Doppler Spectrograms," *IEEE Transactions on Radar Systems*, 2023. [doi:10.1109/TRS.2023.3326317](https://doi.org/10.1109/TRS.2023.3326317).
 9. M. F. Al-Sa'd et al., "RF-based drone detection and identification using deep learning approaches," *Future Generation Computer Systems* 100, pp. 86–97, 2019. Companion dataset: [DroneRF](https://data.mendeley.com/datasets/f4c2b4n755/1). Candidate for RF signature validation.
 10. J. L. Williams, R. A. Lau, "Approximate evaluation of marginal association probabilities with belief propagation," *IEEE Transactions on Aerospace and Electronic Systems* 50(4), pp. 2942–2959, 2014. [arXiv:1209.6299](https://arxiv.org/abs/1209.6299).
+11. D. Musicki, R. Evans, "Joint integrated probabilistic data association: JIPDA," *IEEE Transactions on Aerospace and Electronic Systems* 40(3), pp. 1093–1099, 2004. [IEEE Xplore 1337482](https://ieeexplore.ieee.org/document/1337482/).
 
 These were located through search summaries. Read each source in full before citing it in the thesis.
-11. D. Musicki, R. Evans, "Joint integrated probabilistic data association: JIPDA," *IEEE Transactions on Aerospace and Electronic Systems* 40(3), pp. 1093–1099, 2004. [IEEE Xplore 1337482](https://ieeexplore.ieee.org/document/1337482/).
