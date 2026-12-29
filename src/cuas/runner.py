@@ -21,6 +21,8 @@ from cuas.contracts import (
     SignatureReport,
     Track,
 )
+from cuas.detect.alerts import AlertManager, AlertSettings
+from cuas.detect.authorisation import Assessor, ThreatSettings
 from cuas.detect.classifier import Classifier, Evidence
 from cuas.detect.cueing import DwellPlanner, choose_cues
 from cuas.detect.fusion import FusionSettings, FusionTracker
@@ -34,6 +36,7 @@ MANIFEST_FILE = "manifest.json"
 SIGNATURES_FILE = "signatures.npy"
 CUE_PERIOD_S = 0.5
 DWELL_PERIOD_S = 1.0
+DECISION_PERIOD_S = 1.0
 
 Settings = FusionSettings | TrackerSettings  # the type chooses the tracker
 
@@ -87,17 +90,23 @@ def _simulate(
     """
     simulator = Simulator(scenario)
     planner = DwellPlanner(sites, scenario.site.zones)
+    assessor = Assessor(sites, scenario.site.zones, scenario.approved_flights)
+    alerts = AlertManager()
     signatures: list[Signature] = []
     sample_every = round(scenario.report_period_s / scenario.step_s)
     cue_every = max(1, round(CUE_PERIOD_S / scenario.step_s))
     dwell_every = max(1, round(DWELL_PERIOD_S / scenario.step_s))
+    decide_every = max(1, round(DECISION_PERIOD_S / scenario.step_s))
     lost: tuple[str, ...] = ()
     for step in range(simulator.steps + 1):
         for report in simulator.advance():
             log.append(report.status)
             for plot in report.plots:
                 log.append(plot)
+            for identity in report.identities:
+                log.append(identity)
             tracker.receive(report.status, report.plots)
+            assessor.receive(report.status, report.identities)
         now = simulator.time
         tracker.advance(now)
         for signature in simulator.signatures():
@@ -116,7 +125,7 @@ def _simulate(
             )
         sampling = step % sample_every == 0
         tracks: list[Track] = []
-        if sampling or step % cue_every == 0 or step % dwell_every == 0:
+        if sampling or any(step % every == 0 for every in (cue_every, dwell_every, decide_every)):
             tracks = classifier.classify(tracker.tracks_at(now))
         if classifier.wants_signatures and step % dwell_every == 0:
             simulator.dwell(planner.requests(tracks))
@@ -124,6 +133,13 @@ def _simulate(
             for cue in choose_cues(sites, scenario.site.zones, tracks):
                 simulator.cue(cue)
                 log.append(cue)
+        if step % decide_every == 0:
+            assessments = assessor.assess(tracks)
+            for assessment in assessments:
+                log.append(assessment)
+            for alert in alerts.update(assessments, now):
+                log.append(alert)
+            assessor.forget(alerts.known)
         if sampling:
             log.append({"type": "sample", "time": now})
             for truth in simulator.world.truth(now):
@@ -172,6 +188,8 @@ def run(
         "scenario": scenario.model_dump(mode="json"),
         "tracker": {"type": type(settings).__name__, **asdict(settings)},
         "classifier": {"evidence": evidence},
+        "threat": asdict(ThreatSettings()),
+        "alerts": asdict(AlertSettings()),
     }
     with EventLog(directory / EVENTS_FILE) as log:
         log.append(header)

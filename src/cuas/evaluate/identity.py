@@ -1,14 +1,12 @@
 """Pairs recorded tracks with what they were really following."""
 
-from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
-from cuas.contracts import ObjectClass, Track, TrackStatus
-from cuas.eventlog import read_events
-from cuas.sim.truth import TruthState
+from cuas.contracts import ObjectClass, Track
+from cuas.evaluate.recording import load_recording
 
 PAIRING_M = 50.0
 
@@ -20,25 +18,17 @@ class IdentifiedTrack:
     track: Track
     target_id: str
     object_class: ObjectClass
-    confirmed_s: float | None  # since this track number was first confirmed
+    confirmed_s: float  # since this track number was first confirmed
 
 
 def identify(events_file: Path) -> list[IdentifiedTrack]:
-    """Every recorded track sample that is within 50 m of a real object, in time order."""
-    truths: dict[float, list[TruthState]] = defaultdict(list)
-    tracks: list[Track] = []
-    for event in read_events(events_file):
-        if event["type"] == "truth":
-            state = TruthState.model_validate(event)
-            truths[state.time].append(state)
-        elif event["type"] == "track":
-            tracks.append(Track.model_validate(event))
+    """Every sample of a confirmed track that is within 50 m of a real object, in time order."""
+    recording = load_recording(events_file)
+    truths = recording.truths
     first: dict[int, float] = {}
     found = []
-    for track in tracks:
-        if track.status is TrackStatus.CONFIRMED:
-            first.setdefault(track.track_id, track.time)
-        started = first.get(track.track_id)
+    for track in (t for time in recording.times for t in recording.tracks[time]):
+        started = first.setdefault(track.track_id, track.time)
         present = truths.get(track.time)
         if not present:
             continue
@@ -53,7 +43,7 @@ def identify(events_file: Path) -> list[IdentifiedTrack]:
                     track,
                     real.target_id,
                     real.object_class,
-                    None if started is None else track.time - started,
+                    track.time - started,
                 )
             )
     return found

@@ -7,19 +7,16 @@ from pathlib import Path
 
 import numpy as np
 
-from cuas.contracts import SCHEMA_VERSION, ObjectClass, Track, TrackStatus
+from cuas.contracts import ObjectClass, Track
+from cuas.evaluate.alerting import judge_alerts
 from cuas.evaluate.gospa import gospa
-from cuas.eventlog import read_events
+from cuas.evaluate.recording import load_recording
 from cuas.geometry import Array
 from cuas.sim.truth import TruthState
 
 GOSPA_CUTOFF_M = 100.0
 GOSPA_ORDER = 2.0
 ACCURACY_BAND_M = (1000.0, 2000.0)  # SRS-PRF-04
-
-
-class ReportError(Exception):
-    """The recording cannot be scored."""
 
 
 @dataclass(frozen=True)
@@ -42,6 +39,12 @@ class Report:
     horizontal_rmse_1_to_2_km_m: float | None
     drones_called_drones: float | None  # share of confirmed-track samples
     birds_called_drones: float | None
+    alerts: int
+    false_alerts: int  # about anything but an unauthorised drone
+    intruders: int  # drones that were unauthorised at some time
+    intruders_alerted: int
+    alert_delay_s: float | None  # median, from confirmed track to alert
+    warning_s: float | None  # shortest time from an alert to entering the critical zone
 
     def as_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -69,6 +72,10 @@ class Report:
                 f"  at 1 to 2 km      {show(self.horizontal_rmse_1_to_2_km_m, 'm')}",
                 f"drones called drone {show(right, '% of samples')}",
                 f"birds called drone  {show(wrong, '% of samples')}",
+                f"alerts              {self.alerts} raised, {self.false_alerts} false",
+                f"unauthorised drones {self.intruders_alerted} of {self.intruders} alerted",
+                f"  alert delay       {show(self.alert_delay_s, 's after confirmed')}",
+                f"  shortest warning  {show(self.warning_s, 's before the critical zone')}",
             ]
         )
 
@@ -86,28 +93,10 @@ def _share(answers: list[bool]) -> float | None:
 
 
 def score(events_file: Path) -> Report:
-    events = read_events(events_file)
-    header = next(events, None)
-    if header is None or header.get("type") != "header":
-        raise ReportError(f"{events_file}: no header")
-    if header["schema_version"] != SCHEMA_VERSION:
-        raise ReportError(
-            f"{events_file}: recorded in format {header['schema_version']}, "
-            f"this version reads {SCHEMA_VERSION}"
-        )
-
-    truths: dict[float, list[TruthState]] = defaultdict(list)
-    tracks: dict[float, list[Track]] = defaultdict(list)
-    times: list[float] = []
-    for event in events:
-        if event["type"] == "sample":
-            times.append(event["time"])
-        elif event["type"] == "truth":
-            truths[event["time"]].append(TruthState.model_validate(event))
-        elif event["type"] == "track":
-            track = Track.model_validate(event)
-            if track.status is TrackStatus.CONFIRMED:
-                tracks[track.time].append(track)
+    recording = load_recording(events_file)
+    header, times = recording.header, recording.times
+    truths, tracks = recording.truths, recording.tracks
+    alerts, intruders = judge_alerts(recording)
 
     distances: list[float] = []
     missed = false = 0
@@ -156,6 +145,8 @@ def score(events_file: Path) -> Report:
             if first is None:
                 first = (time, ground_range)
 
+    delays = [i.delay_s for i in intruders if i.delay_s is not None]
+    warnings = [i.warning_s for i in intruders if i.warning_s is not None]
     kept = [tracked for samples in held.values() for tracked in samples]
     target_samples = sum(len(truths[time]) for time in times)
     return Report(
@@ -175,4 +166,10 @@ def score(events_file: Path) -> Report:
         horizontal_rmse_1_to_2_km_m=_rmse(band_errors),
         drones_called_drones=_share(called_drone[ObjectClass.DRONE]),
         birds_called_drones=_share(called_drone[ObjectClass.BIRD]),
+        alerts=len(alerts),
+        false_alerts=sum(not alert.correct for alert in alerts),
+        intruders=len(intruders),
+        intruders_alerted=sum(i.alerted_s is not None for i in intruders),
+        alert_delay_s=float(np.median(delays)) if delays else None,
+        warning_s=min(warnings, default=None),
     )

@@ -11,12 +11,23 @@ from stonesoup.metricgenerator.ospametric import GOSPAMetric
 from stonesoup.types.state import State
 
 from cuas.cli import main
-from cuas.contracts import SCHEMA_VERSION, ObjectClass, Track, TrackStatus
+from cuas.contracts import (
+    SCHEMA_VERSION,
+    Alert,
+    AlertLevel,
+    AlertState,
+    ObjectClass,
+    Track,
+    TrackStatus,
+)
+from cuas.evaluate.alerting import judge_alerts
 from cuas.evaluate.gospa import gospa
 from cuas.evaluate.identity import identify
-from cuas.evaluate.report import ReportError, score
+from cuas.evaluate.recording import ReportError, load_recording
+from cuas.evaluate.report import score
 from cuas.eventlog import EventLog
-from cuas.scenario import Scenario
+from cuas.runner import run
+from cuas.scenario import Scenario, load_scenario
 from cuas.sim.truth import TruthState
 
 coordinate = st.floats(-150, 150)
@@ -142,10 +153,9 @@ def test_tracks_are_paired_with_the_real_object(tmp_path: Path, reference: Scena
         1.0: 6.0,
         2.0: 80.0,
         3.0: 5.0,
-    }  # first tentative
+    }  # the first is tentative
     found = identify(record(tmp_path / "e", reference, offsets))
     assert [(s.track.time, s.target_id, s.confirmed_s) for s in found] == [
-        (0, "t", None),
         (1, "t", 0),
         (3, "t", 2),
     ]
@@ -179,3 +189,55 @@ def test_run_is_scored_and_can_be_scored_again(
     assert main(["report", str(tmp_path)]) == 0
     assert (tmp_path / "report.json").read_text() == saved
     assert json.loads(saved)["mean_gospa_m"] < 100
+
+
+@pytest.mark.req("SRS-PRF-06")
+def test_alerts_are_judged_against_the_truth(tmp_path: Path, reference: Scenario) -> None:
+    """The drone is confirmed at 1 s, alerted on at 2 s and inside the critical zone at 3 s."""
+    path = record(tmp_path / "e", reference, dict.fromkeys((0.0, 1.0, 2.0, 3.0), 6.0))
+
+    def alert(number: int, track_id: int, time: float) -> Alert:
+        return Alert(
+            alert_id=number,
+            track_id=track_id,
+            level=AlertLevel.LOW,
+            score=0.4,
+            reasons=("unidentified",),
+            state=AlertState.OPEN,
+            raised_at=time,
+            updated_at=time,
+        )
+
+    lines = path.read_text().splitlines(keepends=True)
+    extra = [alert(1, 1, 1.5).model_dump_json() + "\n", alert(2, 99, 2.5).model_dump_json() + "\n"]
+    path.write_text("".join(lines + extra))
+    recording = load_recording(path)
+    raised, (intruder,) = judge_alerts(recording)
+    assert [(a.raised_at, a.target_id, a.correct) for a in raised] == [
+        (1.5, "t", True),
+        (2.5, None, False),
+    ]
+    assert (intruder.confirmed_s, intruder.alerted_s, intruder.entered_s) == (1, 2, 3)
+    assert (intruder.delay_s, intruder.warning_s, intruder.alerted_range_m) == (1, 1, 1000)
+    report = score(path)
+    assert (report.alerts, report.false_alerts, report.intruders_alerted) == (2, 1, 1)
+
+
+@pytest.mark.req("SRS-THR-01", "SRS-THR-02", "SRS-THR-03", "SRS-SCN-09")
+def test_scenario_s8_tells_the_survey_from_the_impostor(tmp_path: Path) -> None:
+    scenarios = Path(__file__).parent.parent / "scenarios"
+    run(load_scenario(scenarios / "s8-authorised-and-false.yaml"), tmp_path)
+    recording = load_recording(tmp_path / "events.jsonl")
+    raised, _ = judge_alerts(recording)
+    assert all(alert.correct for alert in raised)
+    reasons = {alert.reasons[0].split(":")[0] for alert in recording.alerts}
+    assert reasons == {"identity mismatch", "outside approval of SURVEY-1"}
+    # The survey raises nothing until it really leaves its area.
+    strayed = min(
+        t
+        for t in recording.times
+        for x in recording.truths[t]
+        if x.target_id == "survey" and not x.authorised
+    )
+    (alert,) = [a for a in raised if a.target_id == "survey"]
+    assert strayed <= alert.raised_at <= strayed + 10

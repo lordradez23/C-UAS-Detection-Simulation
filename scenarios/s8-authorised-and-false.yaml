@@ -1,0 +1,31 @@
+# S8: an approved survey flight that strays, and a drone using a false identity (SRS section 7.4).
+extends: common/reference-site.yaml
+name: s8-authorised-and-false
+description: An approved survey leaves its area; another drone borrows an approved identity
+seed: 1
+duration_s: 180
+
+approved_flights:
+  - id: SURVEY-1
+    area: {shape: polygon, vertices: [[700, 700], [1700, 700], [1700, 1500], [700, 1500]]}
+    ceiling_m: 120
+  - id: SURVEY-2
+    area: {shape: circle, centre: [-1500, 1500], radius_m: 400}
+    ceiling_m: 120
+
+targets:
+  # Flies survey lines for 90 s, then heads for the site.
+  - id: survey
+    platform: multirotor
+    speed_mps: 15
+    waypoints: [[1600, 1400, 80], [900, 1400, 80], [900, 1200, 80], [1350, 1200, 80], [100, 100, 80]]
+    emitting: true
+    broadcast: {claimed_id: SURVEY-1}
+    approval: SURVEY-1
+  # Claims to be the other approved flight, and to be where that flight is allowed.
+  - id: impostor
+    platform: multirotor
+    speed_mps: 15
+    waypoints: [[-600, -2200, 100], [0, 0, 100]]
+    emitting: true
+    broadcast: {claimed_id: SURVEY-2, offset_m: [-900, 3700, -20]}
