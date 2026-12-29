@@ -1,8 +1,8 @@
 """Follows several targets among false alarms using radar plots.
 
 Each scan, plots are paired with tracks by the cheapest overall assignment
-("global nearest neighbour"). It commits to one pairing and never revisits it,
-which makes it the baseline that JPDA is compared with in Phase 4 (SRS-TRK-02).
+("global nearest neighbour"). This is the simple radar-only system of Phases 1 and 2,
+kept as the baseline that sensor fusion has to beat (see ``fusion.py``).
 """
 
 from collections.abc import Sequence
@@ -12,7 +12,16 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.optimize import linear_sum_assignment
 
-from cuas.contracts import ObjectClass, Plot, SensorSite, Track, TrackStatus
+from cuas.contracts import (
+    ObjectClass,
+    Plot,
+    SensorHealth,
+    SensorKind,
+    SensorSite,
+    SensorStatus,
+    Track,
+    TrackStatus,
+)
 from cuas.detect.ekf import Estimate, Innovation, initiate, innovate, predict, update
 from cuas.geometry import Array
 
@@ -32,8 +41,7 @@ class TrackerSettings:
 class NearestNeighbourTracker:
     """Every unexplained plot starts a tentative track; 4 hits in 5 scans confirm it.
 
-    Plots measured before the current estimate are discarded; ordering them
-    properly is part of Phase 4 (SRS-TRK-04).
+    Plots measured before the current estimate are discarded.
     """
 
     def __init__(
@@ -51,6 +59,14 @@ class NearestNeighbourTracker:
         self._scans: NDArray[np.int64] = np.zeros(0, dtype=np.int64)
         self._updated = np.zeros(0)
         self._sensor_ids: list[str] = []
+
+    def receive(self, status: SensorStatus, plots: Sequence[Plot]) -> None:
+        """Accept a report. Only radar is used."""
+        if status.sensor_kind is SensorKind.RADAR and status.health is not SensorHealth.FAILED:
+            self.process(status.sensor_id, status.measured_at, plots)
+
+    def advance(self, now: float) -> None:
+        """Nothing to do: reports are used as soon as they arrive."""
 
     def process(self, sensor_id: str, measured_at: float, plots: Sequence[Plot]) -> None:
         """Use one radar scan. An empty scan matters too: every track was missed."""
