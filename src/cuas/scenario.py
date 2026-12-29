@@ -446,7 +446,7 @@ def _read_yaml(text: str, source: str) -> Any:
         raise ScenarioError(f"{source}: not valid YAML: {error}") from error
 
 
-def _read_file(path: Path) -> Any:
+def read_yaml(path: Path) -> Any:
     try:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as error:
@@ -454,7 +454,8 @@ def _read_file(path: Path) -> Any:
     return _read_yaml(text, str(path))
 
 
-def _validate(data: Any, source: str) -> Scenario:
+def validate(data: Any, source: str) -> Scenario:
+    """``source`` says where the data came from, for error messages."""
     try:
         return Scenario.model_validate(data)
     except ValidationError as error:
@@ -466,16 +467,16 @@ def _validate(data: Any, source: str) -> Scenario:
 
 
 def parse_scenario(text: str, source: str = "scenario") -> Scenario:
-    return _validate(_read_yaml(text, source), source)
+    return validate(_read_yaml(text, source), source)
 
 
 def load_scenario(path: Path) -> Scenario:
     """Read a scenario. ``extends: FILE`` starts from another file and replaces whole sections."""
-    data = _read_file(path)
+    data = read_yaml(path)
     if isinstance(data, dict) and "extends" in data:
         base_path = path.parent / str(data["extends"])
-        base = _read_file(base_path)
+        base = read_yaml(base_path)
         if not isinstance(base, dict) or "extends" in base:
             raise ScenarioError(f"{base_path}: a base file must be a mapping without 'extends'")
         data = base | {key: value for key, value in data.items() if key != "extends"}
-    return _validate(data, str(path))
+    return validate(data, str(path))

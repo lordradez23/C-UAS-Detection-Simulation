@@ -1,4 +1,4 @@
-"""Command line: ``cuas validate``, ``cuas run`` and ``cuas report``."""
+"""Command line: ``cuas validate``, ``run``, ``report`` and ``experiment``."""
 
 import argparse
 import json
@@ -6,6 +6,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from cuas.batch import run_experiment
 from cuas.detect.classifier import Evidence
 from cuas.detect.fusion import FusionSettings, RfSilence
 from cuas.detect.tracker import TrackerSettings
@@ -54,6 +55,12 @@ def _parser() -> argparse.ArgumentParser:
 
     report = commands.add_parser("report", help="score a recorded run again")
     report.add_argument("directory", type=Path)
+
+    batch = commands.add_parser("experiment", help="compare configurations over many runs")
+    batch.add_argument("experiment", type=Path)
+    batch.add_argument("--out", type=Path, help="output folder (default runs/NAME)")
+    batch.add_argument("--runs", type=int, help="seeds per case, instead of the number in the file")
+    batch.add_argument("--scenarios", type=Path, default=Path("scenarios"))
     return parser
 
 
@@ -69,6 +76,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.command == "report":
             print(_score(args.directory))
+            return 0
+        if args.command == "experiment":
+            if args.runs is not None and args.runs < 1:
+                raise ScenarioError("--runs must be at least 1")
+            out = args.out or Path("runs") / args.experiment.stem
+            rows = run_experiment(args.experiment, args.scenarios, out, args.runs)
+            print(f"{len(rows)} runs saved to {out}")
             return 0
         scenario = load_scenario(args.scenario)
         if args.command == "validate":
