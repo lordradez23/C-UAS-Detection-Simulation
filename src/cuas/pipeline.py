@@ -11,6 +11,7 @@ from dataclasses import asdict
 from typing import Any, Protocol
 
 from pydantic import BaseModel
+from threadpoolctl import threadpool_limits
 
 from cuas.contracts import (
     SCHEMA_VERSION,
@@ -62,6 +63,9 @@ class Pipeline:
         settings: Settings | None = None,
         evidence: Evidence = Evidence.ALL,
     ) -> None:
+        # The matrix library rounds differently with another number of threads, which would
+        # make a recording depend on the computer. For matrices this small one is also faster.
+        threadpool_limits(limits=1)
         self.scenario = scenario
         self.signatures: list[Signature] = []  # in the order of the records about them
         self.tracks: list[Track] = []  # as last sampled

@@ -200,6 +200,7 @@ dependencies = [
     { name = "pydantic" },
     { name = "pyyaml" },
     { name = "scipy" },
+    { name = "threadpoolctl" },
     { name = "uvicorn" },
     { name = "websockets" },
 ]
@@ -230,6 +231,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.8" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "scipy", specifier = ">=1.18.1" },
+    { name = "threadpoolctl", specifier = ">=3.5" },
     { name = "uvicorn", specifier = ">=0.58.0" },
     { name = "websockets", specifier = ">=17.4" },
 ]

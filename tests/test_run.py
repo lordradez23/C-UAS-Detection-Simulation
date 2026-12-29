@@ -31,11 +31,11 @@ def sensor_reports(scenario: Scenario) -> Iterator[SensorReport]:
 @pytest.mark.req("SRS-NFR-01")
 def test_same_seed_gives_identical_log_in_separate_processes(tmp_path: Path) -> None:
     logs = []
-    for hash_seed in ("1", "2"):
+    for hash_seed, threads in (("1", "1"), ("2", "4")):
         out = tmp_path / hash_seed
         subprocess.run(
             [sys.executable, "-c", LAUNCH, "run", S1, "--out", str(out)],
-            env=os.environ | {"PYTHONHASHSEED": hash_seed},
+            env=os.environ | {"PYTHONHASHSEED": hash_seed, "OMP_NUM_THREADS": threads},
             check=True,
         )
         logs.append((out / "events.jsonl").read_bytes())
