@@ -5,20 +5,18 @@ from collections.abc import Hashable
 from enum import StrEnum
 from itertools import pairwise
 from pathlib import Path
-from typing import Annotated, Any, Literal, Self
+from typing import Annotated, Any, Self
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from cuas.airspace import Identifier, NonNegative, Positive, Zone
 from cuas.contracts import SensorKind, Vector3
 from cuas.terrain import Terrain, is_blocked
 
 SPEED_OF_LIGHT = 299_792_458.0
 
-Positive = Annotated[float, Field(gt=0)]
-NonNegative = Annotated[float, Field(ge=0)]
 Fraction = Annotated[float, Field(ge=0, le=1)]
-Identifier = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9_-]*$")]
 
 
 class ScenarioError(Exception):
@@ -27,37 +25,6 @@ class ScenarioError(Exception):
 
 class Config(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
-
-
-class Circle(Config):
-    shape: Literal["circle"]
-    centre: tuple[float, float] = (0.0, 0.0)
-    radius_m: Positive
-
-
-class Polygon(Config):
-    shape: Literal["polygon"]
-    vertices: Annotated[tuple[tuple[float, float], ...], Field(min_length=3)]
-
-
-class ZoneKind(StrEnum):
-    CRITICAL = "critical"
-    WARNING = "warning"
-    SURVEILLANCE = "surveillance"
-
-
-class Zone(Config):
-    id: Identifier
-    kind: ZoneKind
-    area: Annotated[Circle | Polygon, Field(discriminator="shape")]
-    floor_m: NonNegative = 0.0
-    ceiling_m: Positive = 500.0
-
-    @model_validator(mode="after")
-    def _check(self) -> Self:
-        if self.ceiling_m <= self.floor_m:
-            raise ValueError("ceiling_m must be above floor_m")
-        return self
 
 
 class Site(Config):
