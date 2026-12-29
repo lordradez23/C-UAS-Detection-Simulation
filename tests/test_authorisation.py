@@ -179,17 +179,19 @@ def assess(assessor: Assessor, *tracks: Track) -> Assessment:
 @pytest.mark.req("SRS-THR-03")
 def test_a_new_track_gets_time_to_identify_itself() -> None:
     assessor = Assessor([SITE], ZONES, REGISTER)
-    assert assess(assessor, track(OUTSIDE, 50)).authorisation is CHECK
-    assert assess(assessor, track(OUTSIDE, 54)).authorisation is CHECK
-    assert assess(assessor, track(OUTSIDE, 55)).authorisation is NO
+    decisions = [
+        assess(assessor, track(OUTSIDE, 50.0 + i, drone=0.99)).authorisation for i in range(7)
+    ]
+    assert decisions == [None, CHECK, CHECK, CHECK, CHECK, NO, NO]
     assessor.forget(set())
-    assert assess(assessor, track(OUTSIDE, 56)).authorisation is CHECK
+    assert assess(assessor, track(OUTSIDE, 60, drone=0.99)).authorisation is None
 
 
 def test_a_failed_receiver_is_mentioned() -> None:
     assessor = Assessor([SITE], ZONES, REGISTER)
     assessor.receive(status(health=SensorHealth.FAILED), [])
-    found = assess(assessor, track(OUTSIDE))
+    for time in range(50, 54):
+        found = assess(assessor, track(OUTSIDE, time))
     assert (found.authorisation, "receiver" in found.reason) == (NO, True)
 
 
@@ -197,17 +199,29 @@ def test_a_failed_receiver_is_mentioned() -> None:
 def test_wavering_probability_does_not_flip_the_decision() -> None:
     assessor = Assessor([SITE], ZONES, REGISTER)
     seen = []
-    for time, chance in enumerate((0.5, 0.65, 0.5, 0.35, 0.2, 0.5)):
+    for time, chance in enumerate((0.5, 0.99, 0.99, 0.5, 0.35, 0.2, 0.7)):
         found = assess(assessor, track(OUTSIDE, 50.0 + time, drone=chance))
         seen.append(found.authorisation is not None)
-    assert seen == [False, True, True, True, False, False]
+    assert seen == [False, False, True, True, True, False, False]
+
+
+@pytest.mark.req("SRS-THR-03")
+@pytest.mark.parametrize(("chance", "seconds"), [(0.99, 2), (0.9, 3), (0.7, 8), (0.55, None)])
+def test_the_less_sure_the_longer_it_must_last(chance: float, seconds: int | None) -> None:
+    assessor = Assessor([SITE], ZONES, REGISTER)
+    judged = [
+        assess(assessor, track(OUTSIDE, 50.0 + i, drone=chance)).authorisation is not None
+        for i in range(30)
+    ]
+    assert (judged.index(True) + 1 if any(judged) else None) == seconds
 
 
 @pytest.mark.req("SRS-THR-04")
 def test_threat_rises_with_every_factor() -> None:
     def threat(position: Vector3, velocity: Vector3, drone: float = 0.9) -> Assessment:
         assessor = Assessor([SITE], ZONES, REGISTER)
-        assessor.assess([track(position, 40, drone=drone, velocity=velocity)])
+        for time in range(40, 50):
+            assessor.assess([track(position, time, drone=drone, velocity=velocity)])
         return assess(assessor, track(position, 50, drone=drone, velocity=velocity))
 
     base = threat(OUTSIDE, (0, -10, 0))
@@ -226,7 +240,7 @@ def test_an_authorised_drone_ranks_far_below_an_intruder() -> None:
     intruder = track((300, 2500, 80), number=2)
     for time in (47.0, 48.0, 49.0):
         assessor.receive(status(time), [report(time=time)])
-        assessor.assess([track(time=time, velocity=(0, 0, 0))])
+        assessor.assess([track(time=time, velocity=(0, 0, 0)), intruder])
     friend, foe = assessor.assess([track(velocity=(0, 0, 0)), intruder])
     assert friend.authorisation is YES
     assert friend.claimed_id == "SURVEY-1"

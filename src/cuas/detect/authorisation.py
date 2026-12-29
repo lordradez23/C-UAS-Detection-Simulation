@@ -27,8 +27,11 @@ from cuas.detect.identity import Claim, Finding, IdentityChecker
 
 @dataclass(frozen=True)
 class ThreatSettings:
-    drone_probability: float = 0.6  # above which a track is treated as a drone ...
-    not_drone_probability: float = 0.3  # ... until it falls below this
+    # A track is treated as a drone once enough confidence has built up without a break:
+    # each second adds the log odds of it being one, so 98% counts for 2 s at 88%.
+    drone_probability: float = 0.6  # less than this breaks the build-up
+    drone_confidence: float = 6.0
+    not_drone_probability: float = 0.3  # below this it is no longer treated as one
     patience_s: float = 5.0  # time a new track is given to be heard identifying itself
 
     # Shares of the score, adding up to 1.
@@ -78,6 +81,11 @@ def decide(
     return Authorisation.UNAUTHORISED, "unidentified: no identity heard"  # row 7
 
 
+def log_odds(chance: float) -> float:
+    chance = min(chance, 0.99)
+    return math.log(chance / (1 - chance))
+
+
 class Assessor:
     """Judges every confirmed track. Call ``assess`` at regular intervals."""
 
@@ -93,6 +101,8 @@ class Assessor:
         self._checker = IdentityChecker(sites)
         self._reports: list[RemoteIdReport] = []
         self._drones: set[int] = set()
+        self._confidence: dict[int, float] = {}
+        self._last_seen: dict[int, float] = {}
         self._first_seen: dict[int, float] = {}
         receivers = [s.sensor_id for s in sites if s.sensor_kind is SensorKind.REMOTE_ID]
         self._listening = dict.fromkeys(receivers, True)
@@ -114,16 +124,30 @@ class Assessor:
         """Discard what is remembered about every track not in ``kept``."""
         self._checker.forget(kept)
         self._drones &= kept
+        self._confidence = {i: c for i, c in self._confidence.items() if i in kept}
+        self._last_seen = {i: t for i, t in self._last_seen.items() if i in kept}
         self._first_seen = {i: t for i, t in self._first_seen.items() if i in kept}
+
+    def _watch(self, track: Track, chance: float) -> None:
+        """Build up, or lose, confidence that this is a drone."""
+        s, number = self._settings, track.track_id
+        # A track hidden for a while earns nothing for the time it was away.
+        elapsed = min(track.time - self._last_seen.get(number, track.time - 1.0), 1.0)
+        self._last_seen[number] = track.time
+        if chance >= s.drone_probability:
+            built = self._confidence.get(number, 0.0) + log_odds(chance) * elapsed
+            self._confidence[number] = built
+            if built >= s.drone_confidence:
+                self._drones.add(number)
+        else:
+            self._confidence[number] = 0.0
+            if chance < s.not_drone_probability:
+                self._drones.discard(number)
 
     def _judge(self, track: Track) -> Assessment:
         s = self._settings
         chance = track.class_probabilities[ObjectClass.DRONE]
-        if chance >= s.drone_probability:
-            self._drones.add(track.track_id)
-        elif chance < s.not_drone_probability:
-            self._drones.discard(track.track_id)
-
+        self._watch(track, chance)
         position = track.state[:3]
         finding = self._checker.finding(track.track_id, track.time)
         authorisation, reason = decide(
