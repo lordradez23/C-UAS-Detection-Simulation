@@ -151,7 +151,7 @@ class AlertManager:
 
 def _reasons(found: Assessment) -> tuple[str, ...]:
     """Why, most important first."""
-    where = f"inside zone {found.zone_id}" if found.zone_id else "outside every zone"
+    where = f"inside the {found.zone_id} zone" if found.zone_id else "outside every zone"
     reasons = [found.reason, where, f"{found.drone_probability:.0%} likely to be a drone"]
     if found.time_to_boundary_s:
         reasons.append(f"{found.time_to_boundary_s:.0f} s from the boundary")
