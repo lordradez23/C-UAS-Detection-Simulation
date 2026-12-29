@@ -40,6 +40,8 @@ class Report:
     drone_track_ids: float | None  # track numbers used per tracked drone; 1 is ideal
     horizontal_rmse_m: float | None
     horizontal_rmse_1_to_2_km_m: float | None
+    drones_called_drones: float | None  # share of confirmed-track samples
+    birds_called_drones: float | None
 
     def as_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -50,6 +52,10 @@ class Report:
 
         missed = None if self.missed_fraction is None else 100 * self.missed_fraction
         held = None if self.drone_continuity is None else 100 * self.drone_continuity
+        right, wrong = (
+            None if share is None else 100 * share
+            for share in (self.drones_called_drones, self.birds_called_drones)
+        )
         return "\n".join(
             [
                 f"mean GOSPA          {show(self.mean_gospa_m, 'm')} "
@@ -61,6 +67,8 @@ class Report:
                 f"drone kept in track {show(held, '% after first confirmed')}",
                 f"horizontal RMSE     {show(self.horizontal_rmse_m, 'm')}",
                 f"  at 1 to 2 km      {show(self.horizontal_rmse_1_to_2_km_m, 'm')}",
+                f"drones called drone {show(right, '% of samples')}",
+                f"birds called drone  {show(wrong, '% of samples')}",
             ]
         )
 
@@ -71,6 +79,10 @@ def _positions(states: list[TruthState] | list[Track]) -> Array:
 
 def _rmse(errors: list[float]) -> float | None:
     return math.sqrt(sum(e * e for e in errors) / len(errors)) if errors else None
+
+
+def _share(answers: list[bool]) -> float | None:
+    return sum(answers) / len(answers) if answers else None
 
 
 def score(events_file: Path) -> Report:
@@ -106,6 +118,7 @@ def score(events_file: Path) -> Report:
     genuine: set[int] = set()
     held: dict[str, list[bool]] = defaultdict(list)  # per drone, from its first tracked sample
     numbers: dict[str, set[int]] = defaultdict(set)
+    called_drone: dict[ObjectClass, list[bool]] = defaultdict(list)
     for time in times:
         actual, estimated = _positions(truths[time]), _positions(tracks[time])
         result = gospa(actual, estimated, GOSPA_CUTOFF_M, GOSPA_ORDER)
@@ -126,10 +139,15 @@ def score(events_file: Path) -> Report:
             continue
         # RMSE and range follow the nearest target; with several targets GOSPA is the fair score.
         for track, position in zip(tracks[time], estimated, strict=True):
-            nearest = actual[np.argmin(np.linalg.norm(actual - position, axis=1))]
+            index = int(np.argmin(np.linalg.norm(actual - position, axis=1)))
+            nearest = actual[index]
             if np.linalg.norm(nearest - position) >= GOSPA_CUTOFF_M:
                 continue
             genuine.add(track.track_id)
+            chances = track.class_probabilities
+            called_drone[truths[time][index].object_class].append(
+                max(chances, key=lambda c: chances[c]) is ObjectClass.DRONE
+            )
             error = math.dist(position[:2], nearest[:2])
             ground_range = math.hypot(nearest[0], nearest[1])
             errors.append(error)
@@ -151,8 +169,10 @@ def score(events_file: Path) -> Report:
         false_tracks=len(seen - genuine),
         first_confirmed_s=first[0] if first else None,
         first_confirmed_range_m=first[1] if first else None,
-        drone_continuity=sum(kept) / len(kept) if kept else None,
+        drone_continuity=_share(kept),
         drone_track_ids=float(np.mean([len(n) for n in numbers.values()])) if numbers else None,
         horizontal_rmse_m=_rmse(errors),
         horizontal_rmse_1_to_2_km_m=_rmse(band_errors),
+        drones_called_drones=_share(called_drone[ObjectClass.DRONE]),
+        birds_called_drones=_share(called_drone[ObjectClass.BIRD]),
     )

@@ -126,6 +126,16 @@ def test_report_says_how_steadily_a_drone_was_followed(tmp_path: Path, reference
     assert report.drone_track_ids == 2
 
 
+@pytest.mark.req("SRS-CLS-01")
+def test_report_says_how_often_birds_pass_for_drones(tmp_path: Path, reference: Scenario) -> None:
+    offsets: dict[float, float | None] = {1.0: 6.0, 2.0: 8.0}
+    drone, bird = ObjectClass.DRONE, ObjectClass.BIRD
+    path = record(tmp_path / "a", reference, offsets, called=drone, really=bird)
+    assert (score(path).birds_called_drones, score(path).drones_called_drones) == (1, None)
+    path = record(tmp_path / "b", reference, offsets, called=bird)
+    assert (score(path).birds_called_drones, score(path).drones_called_drones) == (None, 0)
+
+
 def test_tracks_are_paired_with_the_real_object(tmp_path: Path, reference: Scenario) -> None:
     offsets: dict[float, float | None] = {
         0.0: 1.0,
