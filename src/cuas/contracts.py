@@ -10,7 +10,7 @@ from typing import Annotated, Literal, Self
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 Probability = Annotated[float, Field(ge=0.0, le=1.0)]
 Time = Annotated[float, Field(ge=0.0, description="Seconds since scenario start")]
@@ -146,6 +146,8 @@ class SensorSite(Message):
     sensor_id: str
     sensor_kind: SensorKind
     position: Vector3
+    coverage_m: Annotated[float, Field(gt=0)]
+    period_s: Annotated[float, Field(gt=0)]
 
 
 class SensorHealth(StrEnum):

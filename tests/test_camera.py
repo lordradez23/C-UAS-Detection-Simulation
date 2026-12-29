@@ -128,8 +128,10 @@ def track(track_id: int, x: float) -> Track:
 
 def test_every_camera_is_cued_to_the_nearest_track() -> None:
     sites = [
-        SensorSite(sensor_id="cam", sensor_kind=SensorKind.EO_IR, position=(0, 0, 0)),
-        SensorSite(sensor_id="rad", sensor_kind=SensorKind.RADAR, position=(0, 0, 0)),
+        SensorSite(
+            sensor_id=name, sensor_kind=kind, position=(0, 0, 0), coverage_m=3000, period_s=1
+        )
+        for name, kind in (("cam", SensorKind.EO_IR), ("rad", SensorKind.RADAR))
     ]
     assert choose_cues(sites, []) == []
     (cue,) = choose_cues(sites, [track(1, 900), track(2, 300)])

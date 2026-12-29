@@ -11,7 +11,9 @@ from cuas.geometry import Array, observe
 
 SENSOR = np.array([0.0, 0.0, 10.0])
 SIGMA = np.array([2.0, math.radians(0.3), math.radians(0.5), 0.5])
-SITE = SensorSite(sensor_id="r", sensor_kind=SensorKind.RADAR, position=(0, 0, 10))
+SITE = SensorSite(
+    sensor_id="r", sensor_kind=SensorKind.RADAR, position=(0, 0, 10), coverage_m=5000, period_s=1
+)
 
 
 def plot(time: float, state: tuple[float, ...], delay: float = 0.0) -> Plot:

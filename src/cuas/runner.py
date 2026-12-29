@@ -81,7 +81,13 @@ def run(scenario: Scenario, directory: Path, settings: TrackerSettings | None = 
 
     settings = settings or TrackerSettings()
     sites = [
-        SensorSite(sensor_id=s.id, sensor_kind=s.kind, position=s.position)
+        SensorSite(
+            sensor_id=s.id,
+            sensor_kind=s.kind,
+            position=s.position,
+            coverage_m=s.coverage_m,
+            period_s=s.period_s,
+        )
         for s in scenario.sensors
     ]
     header = {
