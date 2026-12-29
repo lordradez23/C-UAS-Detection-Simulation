@@ -2,14 +2,24 @@
 
 import heapq
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 
-from cuas.contracts import Cue, Plot, SensorHealth, SensorKind, SensorStatus
+from cuas.contracts import (
+    Cue,
+    DwellRequest,
+    Plot,
+    SensorHealth,
+    SensorKind,
+    SensorStatus,
+    Signature,
+)
 from cuas.geometry import wrap_angle
 from cuas.rng import stream
 from cuas.scenario import Fault, Scenario, Sensor
 from cuas.sim.acoustic import AcousticSensor
 from cuas.sim.camera import CameraSensor
+from cuas.sim.dwell import make_dwelling_radar
 from cuas.sim.echo import SensorModel
 from cuas.sim.radar import make_radar
 from cuas.sim.rf import RfSensor
@@ -45,6 +55,12 @@ class Simulator:
         self._scenario = scenario
         self._sensors = scenario.sensors
         self._models = {s.id: _make_sensor(scenario, self.world, s) for s in scenario.sensors}
+        self._dwelling = {
+            s.id: radar
+            for s in scenario.sensors
+            if (radar := make_dwelling_radar(scenario, self.world, s)) is not None
+        }
+        self._signatures: list[Signature] = []
         self._faults = list(scenario.faults)
         self._latency = {
             s.id: stream(scenario.seed, "sensor", s.id, "latency") for s in scenario.sensors
@@ -65,6 +81,27 @@ class Simulator:
         model = self._models[cue.sensor_id]
         if isinstance(model, CameraSensor):
             model.cue(cue)
+
+    def dwell(self, requests: Sequence[DwellRequest]) -> None:
+        """Ask radars for long dwells now. Collect the results later with ``signatures``.
+
+        Each radar grants only what fits in the time its search leaves over. A failed
+        radar, or one that has just dwelt, grants nothing.
+        """
+        for sensor in self._sensors:
+            radar = self._dwelling.get(sensor.id)
+            wanted = [q for q in requests if q.sensor_id == sensor.id]
+            faults = [f for f in self._faults if f.sensor == sensor.id and f.active(self.time)]
+            if radar is None or not wanted or any(f.failed for f in faults):
+                continue
+            delay = sensor.latency_s + sum(f.extra_latency_s for f in faults)
+            self._signatures += radar.dwell(wanted, self.time, self.time + delay)
+
+    def signatures(self) -> list[Signature]:
+        """Results of long dwells that have arrived since the last call."""
+        arrived = [s for s in self._signatures if s.arrived_at <= self.time]
+        self._signatures = [s for s in self._signatures if s.arrived_at > self.time]
+        return arrived
 
     def inject(self, fault: Fault) -> None:
         """Add a fault while running, for example from the operator console."""

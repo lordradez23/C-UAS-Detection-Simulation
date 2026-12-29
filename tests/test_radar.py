@@ -8,13 +8,7 @@ from scipy.stats import binom, poisson
 from cuas.rng import stream
 from cuas.scenario import Platform, Radar, Scenario, Target
 from cuas.sim import signal
-from cuas.sim.radar import (
-    DwellRequest,
-    PhysicalRadar,
-    allocate_dwells,
-    make_radar,
-    measurement_sigma,
-)
+from cuas.sim.radar import PhysicalRadar, make_radar, measurement_sigma
 from cuas.sim.radar_equation import detection_threshold, mean_snr, swerling1_pd
 from cuas.sim.shapes import SHAPES, Rotor
 from cuas.sim.signal import doppler_bin, doppler_power, spectrogram, synthesise
@@ -162,17 +156,6 @@ def test_close_targets_merge_and_separated_ones_do_not(reference: Scenario) -> N
 
     assert most(beside(10)) == 1  # 1 degree apart
     assert most(beside(100)) == 2  # 11 degrees apart
-
-
-@pytest.mark.req("SRS-SEN-03")
-def test_long_dwells_fit_in_the_time_left_after_searching() -> None:
-    north_east = [DwellRequest(i, 0.1 * i, priority=float(i)) for i in range(1, 7)]
-    south = DwellRequest(9, math.pi, priority=0.0)
-    granted = allocate_dwells(RADAR, 1.0, [*north_east, south])
-    assert [g.track_id for g in granted] == [6, 5, 4, 9]
-    busiest = RADAR.search_time_s + 3 * RADAR.track_dwell_s
-    assert busiest <= 1.0 < busiest + RADAR.track_dwell_s
-    assert allocate_dwells(RADAR, 0.7, north_east) == []
 
 
 def test_scenario_selects_the_radar_model(reference: Scenario) -> None:

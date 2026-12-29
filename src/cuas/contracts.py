@@ -4,13 +4,16 @@ Ground truth is deliberately absent: it lives in ``cuas.sim.truth``, which the
 detection domain is forbidden to import.
 """
 
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import Annotated, Literal, Self
 
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-SCHEMA_VERSION = 5
+from cuas.geometry import Array
+
+SCHEMA_VERSION = 6
 
 Probability = Annotated[float, Field(ge=0.0, le=1.0)]
 Time = Annotated[float, Field(ge=0.0, description="Seconds since scenario start")]
@@ -188,6 +191,44 @@ class Cue(Message):
     track_id: int
     time: Time
     state: tuple[float, float, float, float, float, float]
+
+
+class DwellRequest(Message):
+    """Asks a radar to stare at a track long enough to see rotors or wingbeats."""
+
+    type: Literal["dwell_request"] = "dwell_request"
+    sensor_id: str
+    track_id: int
+    time: Time
+    state: tuple[float, float, float, float, float, float]
+    priority: Annotated[float, Field(ge=0)]
+
+
+@dataclass(frozen=True)
+class Signature:
+    """How the echo's velocity content changed during one long dwell.
+
+    Not a message, because of its size: recordings hold a ``SignatureReport`` instead.
+    """
+
+    sensor_id: str
+    track_id: int
+    measured_at: float
+    arrived_at: float
+    velocity: Array  # relative to the tracked velocity, m/s, ascending
+    power_db: Array  # (velocity, time), relative to noise
+
+
+class SignatureReport(Message):
+    """Record of one long dwell and what the classifier made of it."""
+
+    type: Literal["signature"] = "signature"
+    sensor_id: str
+    track_id: int
+    measured_at: Time
+    arrived_at: Time
+    sha256: str  # of the signature itself
+    class_probabilities: dict[ObjectClass, Probability]  # from this dwell alone
 
 
 class RemoteIdReport(Message):

@@ -9,8 +9,6 @@ rescue it from the Doppler notch.
 """
 
 import math
-from collections.abc import Sequence
-from dataclasses import dataclass
 
 import numpy as np
 
@@ -221,31 +219,3 @@ class PhysicalRadar:
 def make_radar(scenario: Scenario, world: World, sensor: Sensor) -> SensorModel:
     ideal = _settings(sensor).model is RadarModel.IDEAL
     return IdealRadar(scenario, world, sensor) if ideal else PhysicalRadar(scenario, world, sensor)
-
-
-@dataclass(frozen=True)
-class DwellRequest:
-    """A request to stare at one track for long enough to see rotors or wingbeats."""
-
-    track_id: int
-    azimuth: float
-    priority: float
-
-
-def allocate_dwells(
-    radar: Radar, period_s: float, requests: Sequence[DwellRequest]
-) -> list[DwellRequest]:
-    """Grant long dwells in the time each panel has left after searching (SRS-SEN-03).
-
-    Highest priority first within each panel; ties go to the older track.
-    """
-    spare = period_s - radar.search_time_s
-    capacity = max(0, math.floor(spare / radar.track_dwell_s + 1e-9))
-    used = [0, 0, 0, 0]
-    granted = []
-    for request in sorted(requests, key=lambda q: (-q.priority, q.track_id)):
-        panel = int((request.azimuth % (2 * math.pi)) // (math.pi / 2)) % 4
-        if used[panel] < capacity:
-            used[panel] += 1
-            granted.append(request)
-    return granted
