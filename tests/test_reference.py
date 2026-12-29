@@ -2,27 +2,41 @@
 
 import csv
 import re
-import time
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 from cuas.batch import run_experiment
-from cuas.runner import run
-from cuas.scenario import Scenario
 
 ROOT = Path(__file__).parent.parent
 PAGE = ROOT / "src/cuas/console/static"
+TIMED = """
+import sys, tempfile, time
+from pathlib import Path
+from cuas.runner import run
+from cuas.scenario import load_scenario
+
+scenario = load_scenario(Path(sys.argv[1]))
+with tempfile.TemporaryDirectory() as folder:
+    run(scenario.model_copy(update={"duration_s": 5.0}), Path(folder) / "warm-up")
+    begun = time.process_time()
+    run(scenario, Path(folder) / "timed")
+    print(scenario.duration_s / (time.process_time() - begun))
+"""
 
 
 @pytest.mark.req("SRS-NFR-03")
-def test_batch_runs_are_ten_times_faster_than_real_time(
-    reference: Scenario, tmp_path: Path
-) -> None:
-    run(reference.model_copy(update={"duration_s": 5.0}), tmp_path / "warm-up")
-    begun = time.process_time()
-    run(reference, tmp_path / "timed")
-    assert reference.duration_s / (time.process_time() - begun) >= 10
+def test_batch_runs_are_ten_times_faster_than_real_time() -> None:
+    # In a process of its own, because measuring coverage here would halve the speed.
+    timed = subprocess.run(
+        [sys.executable, "-c", TIMED, str(ROOT / "scenarios/s1-single-inbound.yaml")],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert float(timed.stdout) >= 10
 
 
 @pytest.mark.req("SRS-NFR-09")
