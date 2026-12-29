@@ -4,7 +4,7 @@ Final-year project: *Design and Simulation of an Unauthorized UAV/Drone Detectio
 
 A physics-based, fully simulated multi-sensor system (radar, passive RF, acoustic, EO/IR) that detects, tracks and classifies small drones, decides whether each is authorised, and measures its own performance statistically. Detection only: no jamming, spoofing or interception.
 
-**Status:** Phases 0 to 4 of the [build plan](docs/03-build-plan.md) are complete, and Phase 5 except for its test on real data. Drones and birds fly past four simulated sensors, among hills, buildings and weather. A tracker combines what all four sensors report, a classifier tells drones from birds and aircraft, and each recording is scored against the truth.
+**Status:** Phases 0 to 5 of the [build plan](docs/03-build-plan.md) are complete. Drones and birds fly past four simulated sensors, among hills, buildings and weather. A tracker combines what all four sensors report, a classifier tells drones from birds and aircraft, and each recording is scored against the truth.
 
 | Result so far | Value |
 |---|---|
@@ -13,6 +13,7 @@ A physics-based, fully simulated multi-sensor system (radar, passive RF, acousti
 | False tracks in empty sky | None in 20 hours (95% interval up to 0.18 per hour) |
 | Horizontal error at 1–2 km | 3.2 m at 20 m/s, 3.8 m at 40 m/s |
 | Drone or bird, balanced accuracy after 10 s | 84.7% over all ranges, **short of the 90% target**; 91.5% or more up to 2 km |
+| Trained on simulated echoes, tested on real ones from another radar | 77% to 90%, depending on the noise level assumed |
 
 The first four use all four sensors in clear air, without birds or obstructions, and with assumed sensor parameters. The [Phase 2 results](docs/results/phase-2/README.md) check the radar model itself.
 
