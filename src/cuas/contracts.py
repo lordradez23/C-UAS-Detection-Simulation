@@ -120,6 +120,28 @@ class Track(Message):
         return self
 
 
+class Authorisation(StrEnum):
+    AUTHORISED = "authorised"
+    UNAUTHORISED = "unauthorised"
+    UNDETERMINED = "undetermined"
+
+
+class Assessment(Message):
+    """What the system makes of one confirmed track, and why (SRS section 4.6)."""
+
+    type: Literal["assessment"] = "assessment"
+    track_id: int
+    time: Time
+    drone_probability: Probability
+    authorisation: Authorisation | None  # None if not judged to be a drone
+    reason: str
+    claimed_id: str | None
+    zone_id: str | None  # the most severe zone it is in
+    time_to_boundary_s: Annotated[float, Field(ge=0)] | None  # None if not approaching
+    score: Probability  # threat, for ranking only
+    contributions: dict[str, Probability]  # these add up to the score
+
+
 class AlertLevel(StrEnum):
     LOW = "low"
     MEDIUM = "medium"

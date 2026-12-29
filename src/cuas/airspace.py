@@ -19,6 +19,7 @@ Positive = Annotated[float, Field(gt=0)]
 NonNegative = Annotated[float, Field(ge=0)]
 Identifier = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9_-]*$")]
 Point = tuple[float, float]
+DRIFT_MPS = 0.1  # closing in more slowly than this does not count as approaching
 
 
 class _Config(BaseModel):
@@ -157,7 +158,7 @@ class Approach:
         """Time to reach the edge at the present closing speed. None if not approaching."""
         if self.distance_m == 0:
             return 0.0
-        return self.distance_m / self.closing_mps if self.closing_mps > 0 else None
+        return self.distance_m / self.closing_mps if self.closing_mps > DRIFT_MPS else None
 
 
 def approach(zones: Sequence[Zone], state: Sequence[float]) -> Approach:
