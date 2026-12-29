@@ -3,17 +3,37 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from cuas.contracts import ObjectClass
+from cuas.contracts import ObjectClass, Signature
 from cuas.detect import models
 from cuas.detect.features import (
     MOTION_FEATURES,
+    SIGNATURE_FEATURES,
+    signature_features,
 )
-from cuas.detect.models import Forest, _convolve, load_forest, tempered
-from cuas.scenario import Radar
+from cuas.detect.models import Forest, _convolve, load_forest, load_network, tempered
+from cuas.scenario import Platform, Radar
+from cuas.sim.shapes import random_shape
+from cuas.sim.signal import signature_power, synthesise
 
 RADAR = Radar()
 DRONE, BIRD, UNKNOWN = ObjectClass.DRONE, ObjectClass.BIRD, ObjectClass.UNKNOWN
 VELOCITY = np.linspace(-78, 80, 128)
+
+
+def dwell(platform: Platform, seed: int, distance: float = 400.0) -> Signature:
+    rng = np.random.default_rng(seed)
+    iq = synthesise(
+        RADAR,
+        platform,
+        0.01,
+        np.array([0.0, distance, 60]),
+        np.array([4.0, -12.0, 0]),
+        RADAR.track_dwell_s,
+        rng,
+        shape=random_shape(platform, rng),
+    )
+    velocity, power = signature_power(RADAR, iq, -12.0)
+    return Signature("radar-1", 1, 0.0, 0.1, velocity, power)
 
 
 def test_forest_follows_its_branches() -> None:
@@ -65,3 +85,20 @@ def test_model_refuses_other_features(monkeypatch: pytest.MonkeyPatch, tmp_path:
     monkeypatch.setattr(models, "FOLDER", tmp_path)
     with pytest.raises(ValueError, match="trained on different features"):
         load_forest("old", MOTION_FEATURES)
+
+
+@pytest.mark.parametrize("model", ["features", "network"])
+def test_stored_models_tell_near_drones_from_birds(model: str) -> None:
+    forest, network = (
+        load_forest("signature-features", SIGNATURE_FEATURES),
+        load_network("signature-network"),
+    )
+    right = 0
+    for seed in range(1000, 1040):
+        for platform, expected in ((Platform.MULTIROTOR, 0), (Platform.BIRD, 1)):
+            seen = dwell(platform, seed)
+            features = signature_features(seen.velocity, seen.power_db)
+            opinion = forest(features[None])[0] if model == "features" else network(seen.power_db)
+            assert opinion.sum() == pytest.approx(1)
+            right += int(opinion.argmax() == expected)
+    assert right >= 72  # of 80

@@ -1,0 +1,17 @@
+{
+  "motion": {
+    "motion": 1.62,
+    "signature": 0.0,
+    "repeat": 0.0
+  },
+  "signature": {
+    "motion": 0.0,
+    "signature": 1.202,
+    "repeat": 0.621
+  },
+  "both": {
+    "motion": 1.351,
+    "signature": 0.793,
+    "repeat": 0.419
+  }
+}

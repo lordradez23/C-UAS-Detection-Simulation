@@ -1,9 +1,11 @@
 import numpy as np
 import pytest
 
-from cuas.contracts import ObjectClass, Track, TrackStatus
+from cuas.contracts import ObjectClass, Signature, Track, TrackStatus
 from cuas.detect.classifier import Classifier, Evidence, Pooling, log_evidence, pool
-from cuas.scenario import Radar
+from cuas.scenario import Platform, Radar
+from cuas.sim.shapes import random_shape
+from cuas.sim.signal import signature_power, synthesise
 
 RADAR = Radar()
 DRONE, BIRD, UNKNOWN = ObjectClass.DRONE, ObjectClass.BIRD, ObjectClass.UNKNOWN
@@ -21,6 +23,22 @@ def track(time: float, state: tuple[float, ...], track_id: int = 1) -> Track:
         class_probabilities={c: float(c is UNKNOWN) for c in ObjectClass},
         sensor_ids=("radar-1",),
     )
+
+
+def dwell(platform: Platform, seed: int, distance: float = 400.0) -> Signature:
+    rng = np.random.default_rng(seed)
+    iq = synthesise(
+        RADAR,
+        platform,
+        0.01,
+        np.array([0.0, distance, 60]),
+        np.array([4.0, -12.0, 0]),
+        RADAR.track_dwell_s,
+        rng,
+        shape=random_shape(platform, rng),
+    )
+    velocity, power = signature_power(RADAR, iq, -12.0)
+    return Signature("radar-1", 1, 0.0, 0.1, velocity, power)
 
 
 @pytest.mark.req("SRS-CLS-01")
@@ -44,8 +62,29 @@ def test_repeated_opinions_count_less_than_fresh_ones() -> None:
     assert single[0] < between[0] < fresh[0]
 
 
+@pytest.mark.req("SRS-CLS-02")
+def test_certainty_grows_with_repeated_dwells() -> None:
+    classifier = Classifier(Evidence.SIGNATURE)
+    now = track(0.0, (0, 400, 60, 4, -12, 0))
+    assert classifier.classify([now])[0].class_probabilities[UNKNOWN] == 1
+    chances = []
+    for seed in range(5):
+        classifier.observe(dwell(Platform.MULTIROTOR, seed))
+        (judged,) = classifier.classify([now])
+        chances.append(judged.class_probabilities[DRONE])
+    assert chances[-1] > chances[0]
+    assert chances[-1] > 0.9
+
+
 def test_no_evidence_leaves_tracks_alone() -> None:
     classifier = Classifier(Evidence.NONE)
     tracks = [track(0.0, (0, 400, 60, 4, -12, 0))]
     assert classifier.classify(tracks) == tracks
     assert not classifier.wants_signatures
+
+
+def test_old_tracks_are_forgotten() -> None:
+    classifier = Classifier(Evidence.MOTION)
+    classifier.classify([track(0.0, (0, 400, 60, 4, -12, 0), track_id=1)])
+    classifier.classify([track(40.0, (0, 400, 60, 4, -12, 0), track_id=2)])
+    assert set(classifier._memory) == {2}
