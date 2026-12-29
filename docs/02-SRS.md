@@ -132,7 +132,9 @@ Each random process (every target, sensor and noise source) draws from its own s
 
 | Message | Key fields |
 |---|---|
-| `Plot` | sensor id, type, measurement time, arrival time, measurement vector, covariance, SNR, optional signature reference |
+| `Plot` | sensor id, type, measurement time, arrival time, measurement vector, covariance, SNR |
+| `DwellRequest` | sensor id, track id, time, state, priority |
+| `SignatureReport` | sensor id, track id, measurement time, arrival time, hash of the spectrogram, class probabilities from this dwell alone |
 | `Track` | id, time, state, covariance, existence, emission probability, class probabilities, contributing sensors, status |
 | `Alert` | id, track id, level, score, reasons, state, timestamps |
 | `SensorStatus` | sensor id, health, coverage, last report |
@@ -386,6 +388,21 @@ Implementation choices, all assumed†: emission starts at 0.5 for a new track; 
 - **Starting and stopping.** Only radar can start a track. Confirmation needs detections in 4 of 5 scans and existence of at least 0.9†. A track is shown while existence is at least 0.5† and position uncertainty is within 100 m†, and forgotten below 0.05†, or after 15 s† without any detection.
 - **Order.** Reports wait 0.2 s† so that late ones can be used in the order measured. Later ones are counted and ignored.
 - **Known weakness.** JPDA pulls the estimates of closely spaced targets towards each other, which matters most inside flocks.
+
+**A.8 Classification.** Values marked † are assumed.
+
+- **Long dwells.** Once a second each radar panel gives its three spare 100 ms dwells to the tracks with the highest priority. Priority is how uncertain the class is, times urgency (time to the boundary), times the time since the last dwell, up to 10 s†. Everything in the beam within 10 m† of the aimed range contributes, so birds in a flock contaminate each other's signatures.
+- **Signature.** The dwell becomes a 128 × 28 spectrogram: power in dB above noise against velocity and time, centred on the track's own velocity. Echoes inside the Doppler notch are removed, so a hovering drone shows only its rotors.
+- **Signature model.** A network of three convolution layers (12, 24 and 32 channels) followed by the mean and peak of each channel. The baseline is a random forest on eleven hand-made features, such as spread, line spacing and flashing.
+- **Motion model.** A random forest on ten features of the last 20 s of track: speed, climb, turning, straightness and uncertainty. Range, bearing, height and radar cross-section are **left out on purpose**, because in a simulation they would mostly reveal how the traffic was laid out.
+- **Combination.** With classes $c$, motion opinion $p_m$, and dwell opinions $p_k$, each relative to an even guess:
+
+$$\log P(c) = \log \pi_c + a \log\frac{p_m(c)}{1/3} + \frac{b}{1 + r(n-1)} \sum_{k=1}^{n} \log\frac{p_k(c)}{1/3} + \text{const}$$
+
+  Older dwells fade by 0.98† per new dwell. $r$ says how much repeated dwells repeat each other: with $r = 0$ they count as independent and with $r = 1$ only their average counts. $a$, $b$ and $r$ are fitted on validation runs, separately for each choice of evidence.
+- **Prior.** 0.3† for each class and 0.1† for *unknown*, for which the evidence says nothing either way. A track with no evidence yet is entirely unknown.
+- **Training traffic.** Drones and birds use the same path shapes, heights and starting places, and their speeds and sizes overlap. Every individual has its own rotors or wings. Training, validation and test use separate seeds, so no object appears in two sets (SRS-CLS-04).
+- **Running.** Models are stored as plain arrays and run with NumPy. Training alone needs PyTorch and scikit-learn.
 
 ## Appendix B. References
 
