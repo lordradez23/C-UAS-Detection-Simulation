@@ -1,7 +1,7 @@
 # System Requirements Specification
 
 **Project:** Design and Simulation of an Unauthorized UAV/Drone Detection System for Restricted Airspace Environments
-**Version:** 0.1, draft for supervisor review
+**Version:** 1.0
 **Companions:** [PRD](01-PRD.md) · [Build plan](03-build-plan.md)
 
 The structure is informed by ISO/IEC/IEEE 29148 and the evaluation approach by CWA 18150:2024, the COURAGEOUS counter-UAS test methodology [1]. Compliance with neither is claimed.
@@ -126,8 +126,8 @@ Each random process (every target, sensor and noise source) draws from its own s
 | Live state | In memory, recorded to the event log | The demo needs no database | n/a |
 | API | FastAPI, WebSocket | Typed, shares the message models | Reuse |
 | Console | TypeScript, three.js | A real 3D map in the site's own metres. CesiumJS was planned, but it draws the real globe and its terrain comes from the internet, while the site is fictional and the demonstration offline | Build on libraries |
-| Realistic flight (optional) | PX4 SITL with Gazebo, logs imported offline | Real autopilot dynamics without coupling the simulator to Gazebo | Reuse |
-| Cross-check (optional) | MATLAB radar toolboxes | Independent confirmation where a licence exists | Reuse |
+| Realistic flight (optional, not built) | PX4 SITL with Gazebo, logs imported offline | Real autopilot dynamics without coupling the simulator to Gazebo | Reuse |
+| Cross-check (optional, not done) | MATLAB radar toolboxes | Independent confirmation where a licence exists | Reuse |
 | Quality | pytest, Hypothesis, mypy, Ruff, GitHub Actions, uv lock file | Repeatable verification with exact dependency versions. A container was planned and left out: nothing outside the lock file affects a result | Reuse |
 
 ### 3.5 Message contracts

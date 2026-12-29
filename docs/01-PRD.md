@@ -1,7 +1,7 @@
 # Product Requirements Document
 
 **Project:** Design and Simulation of an Unauthorized UAV/Drone Detection System for Restricted Airspace Environments
-**Version:** 0.1, draft for supervisor review
+**Version:** 1.0
 **Companions:** [SRS](02-SRS.md) · [Build plan](03-build-plan.md)
 
 ## 1. Summary
@@ -137,10 +137,10 @@ What remains true, and must be said in the thesis: absolute numbers are not pred
 | Live demo fails | Medium | Offline operation, pre-recorded replay, video backup |
 | Cannot explain the code under questioning | Medium | Each phase ends with the explanation check in the build plan |
 
-## 10. Decisions needed from the supervisor
+## 10. Decisions taken
 
-1. Is a simulation-only project with comparative results acceptable, without field data?
-2. Is the emission-aware contribution sufficient in scope for the award?
-3. Which report template, citation style and generative-AI disclosure rules apply?
-4. Is a MATLAB licence with radar toolboxes available, for optional cross-checking?
-5. Which national airspace rules should the example site follow?
+| Question | Decision |
+|---|---|
+| Is there any field data? | No. The result is a comparison between configurations, supported by one public set of real radar measurements for the classifiers |
+| Is MATLAB needed? | No. Closed-form theory and the open-source Stone Soup framework are the independent checks |
+| Which country's airspace rules apply? | None. The site is fictional, with its zones and approved flights defined in the scenario files |
