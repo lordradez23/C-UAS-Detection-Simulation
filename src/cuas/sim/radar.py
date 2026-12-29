@@ -92,10 +92,6 @@ class PhysicalRadar:
         self._sensor = sensor
         self._radar = radar = _settings(sensor)
         self._threshold = detection_threshold(radar.false_alarm_probability)
-        rain = world.weather.rain_mm_h
-        self._rain_db_per_m = radar_rain_loss_db_per_km(radar.frequency_hz, rain) / 1000
-        # Vegetation moves more in wind (assumed rate).
-        self._clutter_speed = radar.clutter_speed_sigma_mps + 0.05 * wind_speed(world.weather)
         self._echo_noise = {
             o.id: stream(scenario.seed, "sensor", sensor.id, "echo", o.id) for o in world.objects
         }
@@ -138,6 +134,8 @@ class PhysicalRadar:
             name: (rng.exponential(), rng.normal(size=4)) for name, rng in self._echo_noise.items()
         }
         r = self._radar
+        rain = self._world.weather.rain_mm_h  # may change while running
+        rain_db_per_m = radar_rain_loss_db_per_km(r.frequency_hz, rain) / 1000
         found: list[tuple[float, Array, Array]] = []
         for thing, state in self._world.present(time):
             position, velocity, distance = relative(self._sensor, state)
@@ -149,7 +147,7 @@ class PhysicalRadar:
             if abs(exact[3]) < r.notch_mps:
                 continue
             fade, errors = draws[thing.id]
-            rain_loss = 10 ** (-2 * self._rain_db_per_m * distance / 10)
+            rain_loss = 10 ** (-2 * rain_db_per_m * distance / 10)
             snr = mean_snr(r, distance, thing.rcs_m2, r.search_dwell_s) * rain_loss
             # A Swerling 1 echo plus noise has exponentially distributed power.
             power = fade * (1 + snr)
@@ -200,7 +198,9 @@ class PhysicalRadar:
     def _clutter_echoes(self) -> list[Echo]:
         r, rng = self._radar, self._clutter
         n = len(self._clutter_sites)
-        speed = rng.normal(0.0, self._clutter_speed, n)
+        # Vegetation moves more in wind (assumed rate).
+        spread = r.clutter_speed_sigma_mps + 0.05 * wind_speed(self._world.weather)
+        speed = rng.normal(0.0, spread, n)
         power = self._threshold * (1 + rng.exponential(size=n))
         jitter = rng.normal(size=(n, 4))
         moving = np.abs(speed) >= r.notch_mps

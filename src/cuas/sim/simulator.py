@@ -118,6 +118,12 @@ class Simulator:
             raise ValueError(f"no sensor is called '{fault.sensor}'")
         self._faults.append(fault)
 
+    def repair(self, sensor_id: str) -> None:
+        """End every fault of this sensor, including any planned for later."""
+        if sensor_id not in self._models:
+            raise ValueError(f"no sensor is called '{sensor_id}'")
+        self._faults = [f for f in self._faults if f.sensor != sensor_id]
+
     def advance(self) -> list[SensorReport]:
         """Move one step and return the reports that have now arrived, in arrival order.
 

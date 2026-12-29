@@ -83,17 +83,17 @@ root_package = "cuas"
 name = "Detection never imports the simulation or evaluation domains"
 type = "forbidden"
 source_modules = ["cuas.detect", "cuas.contracts"]
-forbidden_modules = ["cuas.sim", "cuas.evaluate", "cuas.scenario", "cuas.runner"]
+forbidden_modules = ["cuas.sim", "cuas.evaluate", "cuas.scenario", "cuas.runner", "cuas.pipeline"]
 
 # The scorer works from the recording alone, so any run can be re-scored later.
 [[tool.importlinter.contracts]]
 name = "Evaluation never imports the detection domain or live simulation"
 type = "forbidden"
 source_modules = ["cuas.evaluate"]
-forbidden_modules = ["cuas.detect", "cuas.runner", "cuas.sim.world", "cuas.sim.radar", "cuas.sim.simulator"]
+forbidden_modules = ["cuas.detect", "cuas.runner", "cuas.pipeline", "cuas.sim.world", "cuas.sim.radar", "cuas.sim.simulator"]
 
 [[tool.importlinter.contracts]]
 name = "Simulation never imports the detection or evaluation domains"
 type = "forbidden"
 source_modules = ["cuas.sim"]
-forbidden_modules = ["cuas.detect", "cuas.evaluate", "cuas.runner"]
+forbidden_modules = ["cuas.detect", "cuas.evaluate", "cuas.runner", "cuas.pipeline"]

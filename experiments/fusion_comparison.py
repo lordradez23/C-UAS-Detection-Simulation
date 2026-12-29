@@ -24,7 +24,8 @@ from cuas.detect.classifier import Evidence
 from cuas.detect.fusion import Association, FusionSettings, RfSilence
 from cuas.detect.tracker import TrackerSettings
 from cuas.evaluate.report import score
-from cuas.runner import EVENTS_FILE, Settings, run
+from cuas.pipeline import Settings
+from cuas.runner import EVENTS_FILE, run
 from cuas.scenario import load_scenario
 
 OUT = ROOT / "docs/results/phase-4"

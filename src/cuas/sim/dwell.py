@@ -45,9 +45,6 @@ class DwellingRadar:
             raise ValueError(f"sensor '{sensor.id}' is not a radar")
         self._world, self._sensor, self._radar = world, sensor, sensor.radar
         self._rng = stream(scenario.seed, "sensor", sensor.id, "dwell")
-        self._rain_db_per_km = radar_rain_loss_db_per_km(
-            sensor.radar.frequency_hz, world.weather.rain_mm_h
-        )
         self._next = 0.0
 
     def dwell(
@@ -69,6 +66,8 @@ class DwellingRadar:
         pulses = round(r.track_dwell_s * r.pulse_rate_hz)
         iq = self._rng.normal(0, math.sqrt(0.5), (pulses, 2)) @ np.array([1, 1j])
         # Everything in the beam at about the right range adds up, whichever object was meant.
+        rain = self._world.weather.rain_mm_h  # may change while running
+        rain_db_per_km = radar_rain_loss_db_per_km(r.frequency_hz, rain)
         for thing, state in self._world.present(measured_at):
             position, velocity, distance = relative(self._sensor, state)
             if distance < 1 or abs(distance - expected[0]) > RANGE_GATE_M:
@@ -91,7 +90,7 @@ class DwellingRadar:
                 noise=False,
                 shape=thing.shape,
             )
-            iq += echo * 10 ** (-self._rain_db_per_km * distance / 1000 / 10)
+            iq += echo * 10 ** (-rain_db_per_km * distance / 1000 / 10)
         velocities, power = signature_power(r, iq, float(expected[3]))
         return Signature(
             sensor_id=self._sensor.id,

@@ -159,6 +159,10 @@ class FusionTracker:
         entry = (status.measured_at, status.sensor_id, self._received, status, tuple(plots))
         heapq.heappush(self._waiting, entry)
 
+    def set_rf_silence(self, meaning: RfSilence) -> None:
+        """Change how silence is treated from now on. Existing tracks are kept."""
+        self._settings = replace(self._settings, rf_silence=meaning)
+
     def advance(self, now: float) -> None:
         """Use every waiting report measured long enough ago, in the order measured."""
         while self._waiting and self._waiting[0][0] <= now - self._settings.buffer_s + 1e-9:

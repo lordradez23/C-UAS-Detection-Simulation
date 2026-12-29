@@ -13,7 +13,8 @@ from cuas.contracts import Plot, SensorKind, SensorStatus
 from cuas.detect.fusion import FusionSettings
 from cuas.detect.tracker import TrackerSettings
 from cuas.eventlog import read_events
-from cuas.runner import Settings, run
+from cuas.pipeline import Settings
+from cuas.runner import run
 from cuas.scenario import Fault, Scenario, load_scenario
 from cuas.sim.simulator import SensorReport, Simulator
 

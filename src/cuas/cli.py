@@ -12,7 +12,8 @@ from cuas.detect.fusion import FusionSettings, RfSilence
 from cuas.detect.tracker import TrackerSettings
 from cuas.evaluate.recording import ReportError
 from cuas.evaluate.report import Report, score
-from cuas.runner import EVENTS_FILE, Settings, run
+from cuas.pipeline import Settings
+from cuas.runner import EVENTS_FILE, run
 from cuas.scenario import Scenario, ScenarioError, load_scenario
 
 REPORT_FILE = "report.json"
