@@ -27,6 +27,10 @@ dev = [
   "stonesoup>=1.9.1",
   "types-pyyaml>=6.0",
 ]
+train = [
+    "scikit-learn>=1.7",
+    "torch>=2.8",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -55,6 +59,12 @@ plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
 module = "stonesoup.*"
+ignore_missing_imports = true
+follow_imports = "skip"
+
+# Only installed for training (dependency group "train").
+[[tool.mypy.overrides]]
+module = ["torch.*", "sklearn.*"]
 ignore_missing_imports = true
 follow_imports = "skip"
 
