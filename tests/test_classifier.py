@@ -1,9 +1,10 @@
 import numpy as np
 import pytest
 
-from cuas.contracts import ObjectClass, Signature, Track, TrackStatus
+from cuas.contracts import ObjectClass, SensorSite, Signature, Track, TrackStatus
 from cuas.detect.classifier import Classifier, Evidence, Pooling, log_evidence, pool
-from cuas.scenario import Platform, Radar
+from cuas.detect.cueing import DwellPlanner
+from cuas.scenario import Platform, Radar, Scenario
 from cuas.sim.shapes import random_shape
 from cuas.sim.signal import signature_power, synthesise
 
@@ -88,3 +89,30 @@ def test_old_tracks_are_forgotten() -> None:
     classifier.classify([track(0.0, (0, 400, 60, 4, -12, 0), track_id=1)])
     classifier.classify([track(40.0, (0, 400, 60, 4, -12, 0), track_id=2)])
     assert set(classifier._memory) == {2}
+
+
+@pytest.mark.req("SRS-TRK-08")
+def test_dwells_are_shared_out(reference: Scenario) -> None:
+    s = reference.sensors[0]
+    planner = DwellPlanner(
+        [
+            SensorSite(
+                sensor_id=s.id,
+                sensor_kind=s.kind,
+                position=s.position,
+                coverage_m=s.coverage_m,
+                period_s=s.period_s,
+            )
+        ]
+    )
+
+    def favourite(time: float) -> int:
+        near = track(time, (0, 900, 60, 0, -15, 0), 1)
+        far = track(time, (0, 2000, 60, 0, -15, 0), 2)
+        return max(planner.requests([near, far]), key=lambda r: r.priority).track_id
+
+    assert favourite(0) == 1
+    planner.done(1, 0)
+    assert favourite(1) == 2
+    planner.done(2, 1)
+    assert favourite(8) == 1

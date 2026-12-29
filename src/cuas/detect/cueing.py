@@ -1,9 +1,9 @@
-"""Decides where the camera looks (SRS-TRK-08)."""
+"""Decides what the camera and the radar's long dwells look at (SRS-TRK-08)."""
 
 import math
 from collections.abc import Sequence
 
-from cuas.contracts import Cue, ObjectClass, SensorKind, SensorSite, Track
+from cuas.contracts import Cue, DwellRequest, ObjectClass, SensorKind, SensorSite, Track
 
 BOUNDARY_M = 500.0  # radius of the critical zone at the reference site
 
@@ -29,3 +29,31 @@ def choose_cues(sites: Sequence[SensorSite], tracks: Sequence[Track]) -> list[Cu
         for site in sites
         if site.sensor_kind is SensorKind.EO_IR
     ]
+
+
+class DwellPlanner:
+    """Asks for long radar dwells, sharing them out so that no track waits for ever."""
+
+    WAIT_S = 10.0  # waiting longer than this adds nothing more
+
+    def __init__(self, sites: Sequence[SensorSite]) -> None:
+        self._radars = [s.sensor_id for s in sites if s.sensor_kind is SensorKind.RADAR]
+        self._last: dict[int, float] = {}
+
+    def done(self, track_id: int, time: float) -> None:
+        """Record that a track was examined."""
+        self._last[track_id] = time
+
+    def requests(self, tracks: Sequence[Track]) -> list[DwellRequest]:
+        return [
+            DwellRequest(
+                sensor_id=radar,
+                track_id=t.track_id,
+                time=t.time,
+                state=t.state,
+                priority=priority(t)
+                * min(t.time - self._last.get(t.track_id, -self.WAIT_S), self.WAIT_S),
+            )
+            for radar in self._radars
+            for t in tracks
+        ]
