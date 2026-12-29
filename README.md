@@ -23,7 +23,7 @@ No single sensor sees a drone in every situation, which is the case for combinin
 
 ![Tracking error with different sensors in four scenarios](docs/results/phase-4/fusion-comparison.png)
 
-[Full Phase 4 results](docs/results/phase-4/README.md), including where combining sensors does not help. Nothing yet tells a bird from a drone.
+[Full Phase 4 results](docs/results/phase-4/README.md), including where combining sensors does not help.
 
 ## Run it
 
@@ -55,8 +55,22 @@ uv run cuas run scenarios/s4-stop-and-hover.yaml --tracker radar-only
 uv run cuas run scenarios/s3-radio-silent.yaml --rf-silence absence
 ```
 
+Limit what the classifier may use (`motion`, `signature`, `both` or `none`), here with birds only:
+
+```bash
+uv run cuas run scenarios/s5-birds-only.yaml --evidence motion
+```
+
+Run the tests:
+
 ```bash
 uv run pytest --cov
+```
+
+Trained classifiers are included. Training them again needs PyTorch, a large download, and is optional:
+
+```bash
+uv run --group train python experiments/classifier_training.py
 ```
 
 The tests also write `build/traceability.md`, which lists the tests covering each SRS requirement.
@@ -82,6 +96,7 @@ All share the site in `scenarios/common/`. Weather, terrain and sensor faults ca
 | `src/cuas/contracts.py` | Messages passed between modules |
 | `src/cuas/sim/` | Simulated world and sensors; may read ground truth |
 | `src/cuas/detect/` | Tracking, classification, authorisation; blocked from ground truth |
+| `src/cuas/detect/trained/` | Trained classifiers, stored as plain arrays |
 | `src/cuas/evaluate/` | Scoring against ground truth |
 | `scenarios/` | Scenario files |
 | `experiments/` | Scripts that produce the tables and figures in `docs/results/` |
