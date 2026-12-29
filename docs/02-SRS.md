@@ -300,7 +300,7 @@ Rows are evaluated in order; the first match applies.
 - **GOSPA** uses order 2 and a 100 m cutoff on 3D position, over confirmed tracks sampled every second. An estimate over 100 m from every target counts as one false track and one miss.
 - **Proportions** use Wilson intervals; paired binary outcomes use McNemar's test.
 - **GOSPA differences** use paired bootstrap intervals over seeds.
-- **Alert rates** use exact Poisson intervals. Zero events requires at least 3.0 simulated hours to support "below 1 per hour"; 100 hours are planned.
+- **Alert rates** use exact Poisson intervals. With no alert at all, 3.7 simulated hours support "below 1 per hour" at the upper end of a 95% interval (3.0 hours if only the upper limit is of interest). 20 hours are used; 100 were planned, but the interval was already well below the limit.
 - **H1–H3 are the primary tests**, with Holm correction. All other comparisons are labelled exploratory.
 - **Tuning seeds and evaluation seeds are disjoint.** Evaluation seeds are used once the configuration is frozen.
 - Intervals cover sampling variation only, not error in the models themselves.
@@ -382,7 +382,7 @@ The implemented curve is $P_D = x^4/(1+x^4)$ with $x$ = pixels × remaining cont
 
 $$r' = \frac{r\,(1-eP_D)}{1-r\,e\,P_D},\qquad e' = \frac{e\,(1-P_D)}{1-eP_D}$$
 
-Conventional fusion is the special case $e=1$. As silence persists, $e$ falls towards zero and further silence stops reducing $r$. An RF detection raises both. A two-state Markov model lets a drone start or stop transmitting. The risk to test is that false tracks also survive longer, hence the guard metric in E3.
+Conventional fusion is the special case $e=1$. The state "exists but cannot be detected" was introduced by Musicki and Evans [11] for a target as a whole; here it belongs to the RF receiver alone. As silence persists, $e$ falls towards zero and further silence stops reducing $r$. An RF detection raises both. A two-state Markov model lets a drone start or stop transmitting. The risk to test is that false tracks also survive longer, hence the guard metric in E3.
 
 Implementation choices, all assumed†: emission starts at 0.5 for a new track; drones start and stop transmitting on average once in 300 s. When RF does detect the track, $e$ becomes 1.
 
@@ -435,3 +435,4 @@ $$\log P(c) = \log \pi_c + a \log\frac{p_m(c)}{1/3} + \frac{b}{1 + r(n-1)} \sum_
 10. J. L. Williams, R. A. Lau, "Approximate evaluation of marginal association probabilities with belief propagation," *IEEE Transactions on Aerospace and Electronic Systems* 50(4), pp. 2942–2959, 2014. [arXiv:1209.6299](https://arxiv.org/abs/1209.6299).
 
 These were located through search summaries. Read each source in full before citing it in the thesis.
+11. D. Musicki, R. Evans, "Joint integrated probabilistic data association: JIPDA," *IEEE Transactions on Aerospace and Electronic Systems* 40(3), pp. 1093–1099, 2004. [IEEE Xplore 1337482](https://ieeexplore.ieee.org/document/1337482/).

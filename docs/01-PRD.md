@@ -41,9 +41,11 @@ These are design estimates from assumed generic sensor parameters. They are not 
 | H2 | Modelling whether a target is *transmitting* prevents fusion from wrongly dropping radio-silent drones, compared with fusion that treats RF silence as evidence of absence | E3 |
 | H3 | Track-level classification using motion and micro-Doppler reduces bird-caused false alerts versus motion alone, without breaching the detection-range requirement | E4 |
 
-**Proposed contribution: emission-aware fusion (H2).** Conventional track maintenance lowers confidence whenever a sensor that should see a target does not. For passive RF that logic is wrong: silence may mean "no drone" or "autonomous drone", and the second is arguably the more dangerous. The tracker will estimate the probability that each target is transmitting and discount missed RF detections accordingly.
+**Proposed contribution: emission-aware fusion (H2).** Conventional track maintenance lowers confidence whenever a sensor that should see a target does not. For passive RF that logic is wrong: silence may mean "no drone" or "autonomous drone", and the second is arguably the more dangerous. The tracker estimates the probability that each target is transmitting and discounts missed RF detections accordingly.
 
-This is a hypothesis, and may fail; a well-measured negative result is still a valid outcome. Its novelty must also be checked in the literature review before the thesis claims it.
+This is a hypothesis, and may fail; a well-measured negative result is still a valid outcome.
+
+**How new is it?** The mathematics is not new. Musicki and Evans (2004, reference 11 of the SRS) already let a target exist without being detectable, as a third state of a Markov chain. What this project adds is to apply that state to one sensor only, the RF receiver, so that silence says nothing against a drone the radar still sees; to report it to the operator as "transmitting or not"; and to measure whether it helps. A first search found no published test of this for drones. That search covered titles and abstracts, not every paper in full, so the thesis should claim an application and an evaluation, not a new method.
 
 ## 4. Users
 
@@ -132,7 +134,7 @@ What remains true, and must be said in the thesis: absolute numbers are not pred
 | Scope exceeds available time | High | Vertical slice first; fixed cut order in the build plan |
 | Simulator-to-reality gap | Certain | Section 8 |
 | Fusion shows no benefit in some scenarios | Medium | Report it; explain by scenario |
-| Emission-aware idea already published | Medium | Early literature check; reframe as an evaluation or extension |
+| Emission-aware idea already published | Happened in part | Section 3: the thesis claims an application and an evaluation |
 | Console consumes the time meant for the research | Medium | Console built only after experiments run |
 | Live demo fails | Medium | Offline operation, pre-recorded replay, video backup |
 | Cannot explain the code under questioning | Medium | Each phase ends with the explanation check in the build plan |
