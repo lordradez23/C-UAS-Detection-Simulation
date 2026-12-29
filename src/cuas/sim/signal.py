@@ -74,36 +74,57 @@ def _moving_parts(
     rng: np.random.Generator,
 ) -> ComplexArray:
     # Beyond the first few metres, a point's extra distance is its offset along the line of sight.
-    offsets, share = (
-        _rotor_points(shape, radar, towards, velocity, time, rng)
+    edges, points, length = (
+        _rotor_edges(shape, radar, towards, velocity, time, rng)
         if isinstance(shape, Rotor)
-        else _wing_points(shape, radar, towards, velocity, time, rng)
+        else _wing_edges(shape, radar, towards, velocity, time, rng)
     )
     part_rcs = shape.blade_rcs_m2 if isinstance(shape, Rotor) else shape.wing_rcs_m2
-    moving = np.exp(-4j * np.pi * offsets / radar.wavelength_m).sum(axis=0)
+    wavenumber = 4 * np.pi / radar.wavelength_m
+    moving = np.zeros(len(time), dtype=np.complex128)
+    for root, slope in edges:
+        moving += _edge_echo(wavenumber, root, slope, length, points)
+    share = 1 / (points if isinstance(shape, Rotor) else 2 * points)
     return np.asarray(amplitude(part_rcs) * share * moving, dtype=np.complex128)
+
+
+def _edge_echo(
+    wavenumber: float, root: Array | float, slope: Array, length: float, points: int
+) -> ComplexArray:
+    """Sum of the echoes of evenly spaced points along a straight edge.
+
+    The edge starts at offset ``root`` along the line of sight, and each metre along it
+    adds ``slope``. The phases form a geometric series, so the sum has a closed form.
+    """
+    half_step = wavenumber * slope * length / points / 2
+    with np.errstate(divide="ignore", invalid="ignore"):
+        size = np.sin(points * half_step) / np.sin(half_step)
+    size = np.where(np.abs(half_step) < 1e-9, float(points), size)
+    middle = root + slope * length / 2
+    return np.asarray(size * np.exp(-1j * wavenumber * middle), dtype=np.complex128)
 
 
 def _heading(velocity: Array) -> float:
     return math.atan2(velocity[0], velocity[1])
 
 
-def _points_along(length_m: float, radar: Radar) -> Array:
-    """Positions along a blade or wing, close enough together to act as a solid edge."""
-    n = math.ceil(length_m / (radar.wavelength_m / 8))
-    return (np.arange(n) + 0.5) * length_m / n
+def _points_along(length_m: float, radar: Radar) -> int:
+    """Points needed along a blade or wing for them to act as a solid edge."""
+    return math.ceil(length_m / (radar.wavelength_m / 8))
 
 
-def _rotor_points(
+Edges = list[tuple[Array | float, Array]]  # offset of the start, and slope, over time
+
+
+def _rotor_edges(
     rotor: Rotor,
     radar: Radar,
     towards: Array,
     velocity: Array,
     time: Array,
     rng: np.random.Generator,
-) -> tuple[Array, float]:
-    """Offset of each blade point along the line of sight, over time, and its share."""
-    radii = _points_along(rotor.radius_m, radar)
+) -> tuple[Edges, int, float]:
+    """Each blade as an edge, the number of points on it, and its length."""
     heading = _heading(velocity)
     across = np.array([math.cos(heading), -math.sin(heading), 0.0])
     second = (
@@ -111,41 +132,40 @@ def _rotor_points(
         if rotor.faces_forward
         else np.array([math.sin(heading), math.cos(heading), 0.0])
     )
-    offsets = []
+    edges: Edges = []
     for _ in range(rotor.count):
         speed = rotor.speed_hz * (1 + SPEED_SPREAD * rng.normal())
         start = rng.uniform(0, 2 * np.pi)
         for blade in range(rotor.blades):
             angle = start + 2 * np.pi * (speed * time + blade / rotor.blades)
             along = np.cos(angle) * (across @ towards) + np.sin(angle) * (second @ towards)
-            offsets.append(radii[:, None] * along)
-    return np.concatenate(offsets), 1 / len(radii)
+            edges.append((0.0, along))
+    return edges, _points_along(rotor.radius_m, radar), rotor.radius_m
 
 
-def _wing_points(
+def _wing_edges(
     wings: Wings,
     radar: Radar,
     towards: Array,
     velocity: Array,
     time: Array,
     rng: np.random.Generator,
-) -> tuple[Array, float]:
+) -> tuple[Edges, int, float]:
     """Two-section wings: the outer half lags the inner by a quarter beat."""
     half = wings.span_m / 2
-    along_section = _points_along(half, radar)
     heading = _heading(velocity)
     across = np.array([math.cos(heading), -math.sin(heading), 0.0])
     phase = 2 * np.pi * wings.beat_hz * time + rng.uniform(0, 2 * np.pi)
     inner = wings.amplitude_rad * np.sin(phase)
     outer = inner + 0.5 * wings.amplitude_rad * np.sin(phase - np.pi / 2)
-    offsets = []
+    edges: Edges = []
     for side in (-1.0, 1.0):
         sideways, up = side * float(across @ towards), float(towards[2])
         inner_step = np.cos(inner) * sideways + np.sin(inner) * up
         outer_step = np.cos(outer) * sideways + np.sin(outer) * up
-        offsets.append(along_section[:, None] * inner_step)
-        offsets.append(half * inner_step + along_section[:, None] * outer_step)
-    return np.concatenate(offsets), 1 / (2 * len(along_section))
+        edges.append((0.0, inner_step))
+        edges.append((half * inner_step, outer_step))
+    return edges, _points_along(half, radar), half
 
 
 def doppler_power(iq: ComplexArray) -> Array:

@@ -6,7 +6,7 @@ import pytest
 from cuas.contracts import DwellRequest
 from cuas.scenario import Fault, Platform, Radar, Scenario, Target
 from cuas.sim.dwell import DwellingRadar, allocate_dwells, make_dwelling_radar
-from cuas.sim.signal import signature_power, synthesise
+from cuas.sim.signal import _edge_echo, signature_power, synthesise
 from cuas.sim.simulator import Simulator
 from cuas.sim.world import World
 from cuas.terrain import Building, Terrain
@@ -117,3 +117,11 @@ def test_failed_or_ideal_radar_grants_no_dwells(reference: Scenario) -> None:
     assert simulator._signatures == []
     rf = reference.sensors[1]
     assert make_dwelling_radar(reference, World(reference), rf) is None
+
+
+def test_an_edge_equals_the_sum_of_its_points() -> None:
+    slope = np.array([0.0, 1e-12, 0.3, -0.9])
+    root = np.array([0.0, 0.1, -0.2, 0.05])
+    points = (np.arange(40) + 0.5) * 0.15 / 40
+    one_by_one = np.exp(-1j * 394 * (root + points[:, None] * slope)).sum(axis=0)
+    assert _edge_echo(394, root, slope, 0.15, 40) == pytest.approx(one_by_one, rel=1e-9)
