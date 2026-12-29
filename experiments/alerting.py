@@ -205,7 +205,7 @@ def main() -> None:
                 f"alerted within 10 s, {name}",
                 f"{good} of {len(delays)}",
                 f"{good / len(delays):.3f}",
-                f"{low:.3f}",
+                f"{max(low, 0.0):.3f}",
                 f"{high:.3f}",
                 "at least 0.900",
             ]
@@ -309,7 +309,7 @@ def main() -> None:
     for offset in OFFSETS_M:
         found = [c for (o, _), c in zip(lies, caught, strict=True) if o == offset]
         low, high = wilson(sum(found), len(found))
-        rows.append([offset, len(found), sum(found), f"{low:.3f}", f"{high:.3f}"])
+        rows.append([offset, len(found), sum(found), f"{max(low, 0.0):.3f}", f"{high:.3f}"])
     write_table(OUT / "false-positions.csv", ["offset_m", "runs", "caught", "low", "high"], rows)
     figure()
 
