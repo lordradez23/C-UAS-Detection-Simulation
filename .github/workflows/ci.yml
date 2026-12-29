@@ -30,3 +30,18 @@ jobs:
       - name: Publish requirement matrix
         if: always()
         run: cat build/traceability.md >> "$GITHUB_STEP_SUMMARY"
+
+  console:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: console
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Types and build
+        run: npm run build
+      - name: The page in the Python package is the one just built
+        run: git diff --exit-code -- ../src/cuas/console/static

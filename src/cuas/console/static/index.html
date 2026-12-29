@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Drone detection console</title>
+    <link rel="icon" href="data:," />
+    <script type="module" crossorigin src="/assets/index-7NaSe4zm.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D1cOSFz6.css">
+  </head>
+  <body>
+    <header id="bar">
+      <h1>Drone detection</h1>
+      <label class="picker">
+        <span>Show</span>
+        <select id="choice"></select>
+      </label>
+      <button id="start">Start</button>
+      <div class="transport" role="group" aria-label="Playback">
+        <button id="play" disabled>Pause</button>
+        <label><span>Speed</span>
+          <select id="speed">
+            <option value="1">1×</option>
+            <option value="2">2×</option>
+            <option value="5">5×</option>
+            <option value="10">10×</option>
+          </select>
+        </label>
+        <input id="seek" type="range" min="0" step="1" aria-label="Time in recording" hidden />
+      </div>
+      <output id="clock" aria-label="Simulated time">0:00</output>
+      <span id="mode"></span>
+    </header>
+
+    <main>
+      <section id="map" aria-label="Map">
+        <div id="labels"></div>
+        <p id="truth-banner" hidden>True positions shown. The system cannot see these.</p>
+        <div id="views" role="group" aria-label="View">
+          <button data-view="tilted">Tilted</button>
+          <button data-view="above">From above</button>
+          <button data-view="low">Low</button>
+        </div>
+        <label id="examiner"><input type="checkbox" id="truth" /> Show true positions</label>
+        <div id="empty"><p>Choose a scenario above and press Start.</p></div>
+      </section>
+
+      <aside>
+        <section id="alerts-panel" aria-live="polite">
+          <h2>Alerts</h2>
+          <ol id="alerts"></ol>
+        </section>
+        <section id="track-panel" hidden></section>
+      </aside>
+
+      <section id="controls">
+        <div class="wide">
+          <h2>Sensors</h2>
+          <ul id="sensors"></ul>
+        </div>
+        <div>
+          <h2>Weather</h2>
+          <div id="weather" role="group" aria-label="Weather"></div>
+        </div>
+        <div>
+          <h2>If a drone is not heard on radio</h2>
+          <div id="silence" role="group" aria-label="Treatment of radio silence"></div>
+        </div>
+      </section>
+    </main>
+    <p id="message" role="status" hidden></p>
+  </body>
+</html>
