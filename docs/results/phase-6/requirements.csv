@@ -1,6 +1,6 @@
 measure,count,value,low,high,note
 "false alerts per hour, birds only",3 in 20 h,0.15,0.03,0.44,at most 1.00 (upper limit)
-"alerted within 10 s, s1-single-inbound",382 of 385,0.992,0.977,0.997,at least 0.900
+"alerted within 10 s, s1-single-inbound",383 of 385,0.995,0.981,0.999,at least 0.900
 "alert delay in seconds, s1-single-inbound",385 alerted,6.0,6.0,6.0,5th to 95th percentile
 "range in metres when alerted, s1-single-inbound",385 alerted,3660,3104,4260,5th to 95th percentile
 "other false alerts, s1-single-inbound",3 in 385 runs,,,,

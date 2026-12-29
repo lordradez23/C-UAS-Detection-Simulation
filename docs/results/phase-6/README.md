@@ -1,13 +1,13 @@
 # Phase 6 results: authorisation and alerts
 
-Reproduce with `uv run python experiments/alerting.py` (about an hour on 4 cores). The rule for raising an alert was chosen on other seeds (3000 to 3119), and these runs were made once, afterwards. Ranges in brackets are 95% intervals.
+Reproduce with `uv run python experiments/alerting.py` (about an hour on 4 cores). The rule for raising an alert was chosen on other seeds (3000 to 3119), and has not changed since. The runs were repeated, on the same seeds, after the tracker was repaired in [Phase 7](../phase-7/README.md); every verdict stayed the same. Ranges in brackets are 95% intervals.
 
 ## 1. Are the targets met?
 
 | Requirement | Target | Result | Met? |
 |---|---|---|---|
 | False alerts with 44 birds and no drone (SRS-PRF-03) | At most 1 per hour, judged on the upper limit | 3 in 20 hours: 0.15 per hour (0.03 to 0.44) | **Yes** |
-| Alert within 10 s of confirmation, drone transmitting (SRS-PRF-06) | At least 90% of runs | 99.2% of 385 (97.7 to 99.7) | **Yes** |
+| Alert within 10 s of confirmation, drone transmitting (SRS-PRF-06) | At least 90% of runs | 99.5% of 385 (98.1 to 99.9) | **Yes** |
 | The same, drone that never transmits | At least 90% of runs | 8.3% of 385 (5.9 to 11.5) | **No** |
 
 **Silent drones are alerted on, but late.** All 385 were. The usual (median) delay was 24 s, and 95% were alerted on within 83 s, at these distances:
@@ -36,13 +36,13 @@ Ten runs each, so these show behaviour, not precise rates.
 | Scenario | Unauthorised drones | Alerted on | Within 10 s | Usual delay | False alerts |
 |---|---|---|---|---|---|
 | S1 single inbound | 10 | 10 | 10 | 6 s | 1 |
-| S2 fast and low | 10 | 10 | 9 | 8 s | 1 |
+| S2 fast and low | 10 | 10 | 9 | 8 s | 0 |
 | S3 falls silent on the way | 10 | 10 | 9 | 6 s | 1 |
 | S4 stops and hovers | 10 | 10 | 10 | 6 s | 0 |
 | S5 birds only | 0 | – | – | – | 0 |
 | S6 through a flock | 10 | 10 | 7 | 7 s | 0 |
 | S7 five drones, one silent | 50 | 50 | 39 | 6 s | 0 |
-| S8 approved flight strays, false identity | 20 | 20 | 19 | 2.5 s | 1 |
+| S8 approved flight strays, false identity | 20 | 20 | 19 | 2.5 s | 0 |
 
 No unauthorised drone went without an alert. Birds around the drone (S6) and a silent drone in the group (S7) slow some alerts down. The shortest warning before the critical zone was 22 s, in S2, where hills hide a 40 m/s drone. Only S2, S7 and S8 have drones that reach that zone before the run ends.
 

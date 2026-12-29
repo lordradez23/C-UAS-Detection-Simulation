@@ -1,9 +1,9 @@
 scenario,runs,false_alerts,unauthorised_drones,tracked,alerted,within_10_s,median_delay_s,shortest_warning_s
 s1-single-inbound,10,1,10,10,10,10,6.0,
-s2-fast-low,10,1,10,10,10,9,8.0,22.0
+s2-fast-low,10,0,10,10,10,9,8.0,22.0
 s3-radio-silent,10,1,10,10,10,9,6.0,
 s4-stop-and-hover,10,0,10,10,10,10,6.0,
 s5-birds-only,10,0,0,0,0,0,,
 s6-through-a-flock,10,0,10,10,10,7,7.0,
 s7-five-drones,10,0,50,50,50,39,6.0,81.0
-s8-authorised-and-false,10,1,20,20,20,19,2.5,36.0
+s8-authorised-and-false,10,0,20,20,20,19,2.5,36.0
