@@ -6,8 +6,10 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from cuas.detect.fusion import FusionSettings, RfSilence
+from cuas.detect.tracker import TrackerSettings
 from cuas.evaluate.report import Report, ReportError, score
-from cuas.runner import EVENTS_FILE, run
+from cuas.runner import EVENTS_FILE, Settings, run
 from cuas.scenario import Scenario, ScenarioError, load_scenario
 
 REPORT_FILE = "report.json"
@@ -24,6 +26,20 @@ def _parser() -> argparse.ArgumentParser:
     execute.add_argument("scenario", type=Path)
     execute.add_argument("--seed", type=int, help="override the scenario's seed")
     execute.add_argument("--out", type=Path, help="output folder (default runs/NAME-SEED)")
+
+    execute.add_argument(
+        "--tracker",
+        choices=["fusion", "radar-only"],
+        default="fusion",
+        help="combine all sensors (default), or the simple radar-only baseline",
+    )
+    execute.add_argument(
+        "--rf-silence",
+        type=RfSilence,
+        choices=list(RfSilence),
+        default=RfSilence.EMISSION,
+        help="what fusion concludes when a drone is not heard (default emission)",
+    )
 
     report = commands.add_parser("report", help="score a recorded run again")
     report.add_argument("directory", type=Path)
@@ -52,7 +68,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 raise ScenarioError("--seed must be between 0 and 2^63 - 1")
             scenario = Scenario.model_validate(scenario.model_dump() | {"seed": args.seed})
         out = args.out or Path("runs") / f"{scenario.name}-{scenario.seed}"
-        result = run(scenario, out)
+        settings: Settings = TrackerSettings()
+        if args.tracker == "fusion":
+            settings = FusionSettings(rf_silence=args.rf_silence)
+        result = run(scenario, out, settings)
         report = _score(out)
     except (ScenarioError, ReportError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)

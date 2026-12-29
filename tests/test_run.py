@@ -156,3 +156,9 @@ def test_run_survives_each_sensor_failing_and_records_it(
         events = read_events(tmp_path / sensor.id / "events.jsonl")
         lost = [e["lost"] for e in events if e["type"] == "coverage"]
         assert lost == [[sensor.id], []]
+
+
+def test_cli_offers_the_radar_only_baseline(tmp_path: Path) -> None:
+    assert main(["run", S1, "--tracker", "radar-only", "--out", str(tmp_path)]) == 0
+    header = next(read_events(tmp_path / "events.jsonl"))
+    assert header["tracker"]["type"] == "TrackerSettings"
