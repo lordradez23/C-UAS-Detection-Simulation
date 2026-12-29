@@ -16,7 +16,7 @@ from cuas.pipeline import Pipeline
 from cuas.runner import EVENTS_FILE, write_manifest
 from cuas.scenario import Config, Fault, Scenario, Weather
 
-TICK_S = 0.05
+TICK_S = 0.02
 MAX_CATCH_UP_S = 0.5  # of real time; beyond this the display runs late instead
 
 
