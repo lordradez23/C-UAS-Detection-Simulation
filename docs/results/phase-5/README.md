@@ -42,7 +42,7 @@ More training data did not help the motion model: three times as many runs moved
 
 - **Rotors held still.** The same nearby objects (under 1 km) were simulated again with the moving parts frozen. Drones recognised fell from 97.3% to **2.3%**, and aircraft from 99.1% to 9.0%. Birds stayed at 97.5%. The network relies on moving blades, not on some other trace of the simulation. [Table](frozen-rotors.csv)
 - **Nothing given away by layout.** Range, bearing, height and radar cross-section are not given to the motion model. Drones and birds share path shapes, heights and starting places, which a test checks.
-- **What this cannot show** is whether simulated rotors and wings resemble real ones. Only real measurements can (SRS-CLS-05).
+- **What this cannot show** is whether simulated rotors and wings resemble real ones. Section 7 tests that on real measurements.
 
 ## 4. Does deep learning earn its place?
 
@@ -72,9 +72,30 @@ Five new seeds each, after 10 s of confirmed track. There are few drone tracks, 
 
 In **S2** motion alone called the other 10 tracks aircraft: at 40 m/s the drone is as fast as the slowest aircraft in the training traffic. With both kinds of evidence, the other 6 were "unknown", which is the safer mistake. [Table](shipped-scenarios.csv)
 
+## 7. Does it carry over to real radar echoes?
+
+**Partly.** The [public measurements](https://zenodo.org/records/5511912) by Karlsson, Jansson and Hämäläinen (CC BY 4.0) contain six drones and several kinds of bird seen by a 77 GHz radar. That radar looks for 9 ms and cannot measure velocities beyond ±16.6 m/s without folding, so the live classifier cannot be used on it. A separate random forest was trained on echoes simulated for that radar (SRS-CLS-05), then tested on 58,757 real drone and 7,736 real bird segments.
+
+| Trained on | Balanced accuracy on real echoes | Drones right | Birds right |
+|---|---|---|---|
+| Simulated echoes (first and only planned score) | **89.6%** (84.9 to 94.0) | 82.3% | 96.9% |
+| Simulated echoes, noise 7 dB lower (checked afterwards) | **77.3%** (68.8 to 83.1) | 97.2% | 57.5% |
+| Simulated echoes, nothing moving (control) | 66.0% (64.1 to 67.8) | 96.9% | 35.2% |
+| Other real echoes, by cross-validation | 95.0% (92.5 to 97.4) | 92.6% | 97.5% |
+
+- **The simulated moving parts carry real information.** Without them accuracy falls to 66.0%. What remains may come from drones having stronger echoes than birds, but this was not tested.
+- **The 89.6% must not be quoted alone.** Signal and noise levels were set from the corner reflector in the data, before any score was seen. The figure below then showed that this overstates the noise by about 7 dB, probably because so strong a reflector raises its own surroundings. Lowering the noise in training makes the result *worse*, so the planned score was probably helped by that error. The 7 dB was read from the test data itself, so the second score is a check, not a clean test. A fair summary is **77% to 90%, depending on the noise level assumed**.
+- **The simulated rotors are too simple.** Real drones show power piled up near the body's velocity; simulated ones spread it evenly and more weakly. Real blades reflect along their whole length, hubs and motors move too, and the body vibrates. None of that is modelled.
+- **The Phantom 3 (D3) was the hardest**, with 49.9% of segments recognised, against 72.3% when trained on real echoes.
+- One in five segments of people walking or running was called a drone. The simulator has no people in it.
+
+![Typical spectra of simulated and real drones and birds](real-radar-spectra.png)
+
+The published study made its own split of this data, so do not compare its figures directly with these. Reproduce with `experiments/real_radar_test.py`, which explains where to get the data. [Table](real-radar.csv) · [by target](real-radar-by-target.csv)
+
 ## Limits
 
 - All shapes, sizes, wingbeats and flight paths are assumed. Real drones and birds vary more.
 - Drones are tracked for longer when they are easy to see, so the tracks scored are not a perfectly fair sample of all drones.
 - Birds in a flock share a radar beam, so their signatures mix.
-- Long dwells cannot be compared with real measurements until the real-data test is done.
+- Section 7 tests the simulated shapes with a different radar and a different model. It does not test the live classifier.
