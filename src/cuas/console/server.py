@@ -1,5 +1,6 @@
 """Serves the console page and its live data, to this computer only unless told otherwise."""
 
+import asyncio
 import datetime
 import json
 import threading
@@ -23,7 +24,7 @@ from cuas.runner import EVENTS_FILE
 from cuas.scenario import Config, ScenarioError, load_scenario
 
 STATIC = Path(__file__).parent / "static"
-FRAME_S = 0.1
+FRAME_S = 0.05
 MAX_COMMAND_BYTES = 4096
 LOCAL = ("127.0.0.1", "localhost", "[::1]", "::1")
 
@@ -103,11 +104,18 @@ def _same_site(socket: WebSocket) -> bool:
     return origin is None or urlsplit(origin).netloc == socket.headers.get("host")
 
 
+def _ignore_lost_pages(loop: asyncio.AbstractEventLoop, context: dict[str, Any]) -> None:
+    """Windows reports a page that closed its connection as an error; it is not one."""
+    if not isinstance(context.get("exception"), ConnectionResetError):
+        loop.default_exception_handler(context)
+
+
 def create_app(scenarios: Path, runs: Path, hosts: tuple[str, ...] = LOCAL) -> FastAPI:
     console = Console(scenarios, runs)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> Any:
+        asyncio.get_running_loop().set_exception_handler(_ignore_lost_pages)
         yield
         console.close()
 

@@ -1,3 +1,4 @@
+import asyncio
 import json
 import time as clock
 from collections.abc import Callable, Iterator
@@ -10,7 +11,7 @@ from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
 from cuas.console.picture import Picture, ellipsoid, setting
-from cuas.console.server import create_app
+from cuas.console.server import _ignore_lost_pages, create_app
 from cuas.console.session import Session
 from cuas.evaluate.recording import load_recording
 from cuas.eventlog import read_events
@@ -234,3 +235,19 @@ def test_a_computer_that_is_too_slow_is_not_hidden() -> None:
     session.close()
     assert frame["late_s"] == pytest.approx(elapsed - frame["time"], abs=0.3)
     assert frame["late_s"] > 1
+
+
+def test_page_that_closed_its_connection_is_not_reported_as_an_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    loop = asyncio.new_event_loop()
+    reported: list[dict[str, Any]] = []
+    monkeypatch.setattr(loop, "default_exception_handler", reported.append)
+    try:
+        loop.set_exception_handler(_ignore_lost_pages)
+        loop.call_exception_handler({"message": "lost", "exception": ConnectionResetError()})
+        assert reported == []
+        loop.call_exception_handler({"message": "a real fault", "exception": ValueError()})
+        assert [context["message"] for context in reported] == ["a real fault"]
+    finally:
+        loop.close()
