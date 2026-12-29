@@ -1,6 +1,6 @@
 # Phase 4 results: combining the sensors
 
-These are **preliminary**. The tracker was adjusted on S1 to S4 using seeds 1 to 5, and the results below use seeds it had not seen, but the same scenarios. Phase 7 runs the full experiments (E2 and E3) over varied conditions.
+These are **preliminary**. The tracker was adjusted on S1 to S4 using seeds 1 to 5, and the results below use seeds it had not seen, but the same scenarios. The full experiments (E2 and E3) over varied conditions are in [Phase 7](../phase-7/README.md).
 
 Reproduce sections 1 to 3 with `uv run python experiments/fusion_comparison.py` (about 9 minutes) and section 4 with `uv run python experiments/fusion_requirements.py` (about 20 minutes).
 

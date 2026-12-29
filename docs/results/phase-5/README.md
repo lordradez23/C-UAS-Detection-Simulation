@@ -1,6 +1,6 @@
 # Phase 5 results: telling drones from birds
 
-These are **preliminary**. Every object below is new: no flight or radar dwell was used in training, or in choosing between models. The traffic comes from the same generator as the training traffic, however, so this does not show how the system would do in the real world. Phase 7 runs the full experiment (E4).
+These are **preliminary**. Every object below is new: no flight or radar dwell was used in training, or in choosing between models. The traffic comes from the same generator as the training traffic, however, so this does not show how the system would do in the real world. The full experiment (E4) is in [Phase 7](../phase-7/README.md).
 
 Reproduce with `uv run python experiments/classification.py` (about 17 minutes on 4 cores).
 
@@ -16,7 +16,7 @@ Reproduce with `uv run python experiments/classification.py` (about 17 minutes o
 | Drones called drones | 67.2% | 75.3% | +8.1 points (3.1 to 13.4) |
 | Birds called drones | 14.7% | 6.0% | −8.7 points (−10.6 to −6.8) |
 
-This meets the exit gate of Phase 5, and supports the first part of hypothesis H3. Alerts do not exist until Phase 6, so H3 itself is not tested yet. [Table](both-against-motion.csv)
+This meets the exit gate of Phase 5, and supports the first part of hypothesis H3. H3 itself is about alerts. It was tested in [Phase 7](../phase-7/README.md) and **not** supported. [Table](both-against-motion.csv)
 
 ## 2. Is the requirement met?
 
