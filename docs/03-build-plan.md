@@ -59,18 +59,17 @@ Phase 2 also brought forward the nearest-neighbour tracker that Phase 4 needs as
 
 Phase 5 gaps:
 
-- **SRS-PRF-05 is not met over all ranges:** 84.7% against 90% after 10 s of confirmed track. The estimate is above 90% up to 2 km. Discuss with your supervisor whether to state the requirement for a range, and keep the original figure visible if you do.
+- **SRS-PRF-05 is not met over all ranges:** 84.7% against 90% after 10 s of confirmed track. The estimate is above 90% up to 2 km.
 - On real 77 GHz echoes, a model trained only on simulated ones reaches 77% to 90%, depending on the noise level assumed, against 95% when trained on real ones. Simulated rotors are too simple close to the body. Experiment E7 in Phase 7 should improve them **without** looking at the test measurements.
 - The neural network is not shown to be better than hand-made features. Item 4 of the cut order would therefore cost little.
-- Stated probabilities understate the chance of a drone in the 10–30% range. Phase 6 must allow for it.
+- Stated probabilities understate the chance of a drone in the 10–30% range.
 
 Phase 4 gaps:
 
-- Time to the boundary, which steers the camera and the long dwells, uses a 500 m circle until zones arrive in Phase 6.
 - If the radar fails, existing tracks continue but no new ones can start, because the other sensors give only a direction. The system reports this as zero detection range.
-- Hypothesis H2 holds in the preliminary runs as it is worded, but simply ignoring RF silence works equally well. See section 2 of the Phase 4 results, and discuss with your supervisor before Phase 7 whether to add that comparison to E3.
+- Hypothesis H2 holds in the preliminary runs as it is worded, but simply ignoring RF silence works equally well. See section 2 of the Phase 4 results. Phase 7 therefore adds that comparison to E3.
 
-Phase 3 gaps: loitering, evasive and terrain-following flight (SRS-SCN-03) must be drawn as waypoints, with no automatic generator yet. Broadcast identity (SRS-SCN-09) belongs to Phase 6.
+Phase 3 gaps: loitering, evasive and terrain-following flight (SRS-SCN-03) must be drawn as waypoints, with no automatic generator yet.
 
 **Phase 1 check, scenario S1, 100 seeds (100 to 199), idealised radar:**
 

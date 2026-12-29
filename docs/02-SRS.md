@@ -62,6 +62,8 @@ A fictional site in a local East-North-Up frame: critical zone radius 500 m, war
 - A hovering or tangentially flying drone falls in the radar's clutter notch; other sensors must cover it.
 - A drone screened by terrain or buildings is invisible to line-of-sight sensors.
 - Absolute performance is not a field prediction.
+- A drone that broadcasts a registered identity and its true position, inside that flight's approved volume and time, is accepted. Broadcasts are not signed, so nothing in them proves who sent them.
+- A drone that misstates its position by less than the error of the track and of its own navigation cannot be caught doing so.
 
 ## 3. Architecture
 
@@ -136,10 +138,11 @@ Each random process (every target, sensor and noise source) draws from its own s
 | `DwellRequest` | sensor id, track id, time, state, priority |
 | `SignatureReport` | sensor id, track id, measurement time, arrival time, hash of the spectrogram, class probabilities from this dwell alone |
 | `Track` | id, time, state, covariance, existence, emission probability, class probabilities, contributing sensors, status |
+| `Assessment` | track id, time, drone probability, authorisation, reason, claimed id, zone, time to boundary, threat score and what contributed to it |
 | `Alert` | id, track id, level, score, reasons, state, timestamps |
 | `SensorStatus` | sensor id, health, coverage, last report |
-| `RemoteIdReport` | claimed id, claimed position and velocity, time |
-| `TruthState` | target id, class, state, emitting, authorised. **Evaluator and simulation domain only** |
+| `RemoteIdReport` | sensor id, measurement time, arrival time, claimed id, claimed position and velocity, measured bearing |
+| `TruthState` | target id, class, state, emitting, authorised here and now. **Evaluator and simulation domain only** |
 
 ## 4. Functional requirements
 
@@ -217,6 +220,8 @@ Rows are evaluated in order; the first match applies.
 | 5 | Above | Consistent | No | n/a | Unauthorised, reason: not registered |
 | 6 | Above | None | n/a | Track lies in an active approved volume | Undetermined, operator check |
 | 7 | Above | None | n/a | Otherwise | Unauthorised, reason: unidentified |
+
+"Above" means that confidence in the track being a drone has built up as described in A.9. Before row 7 applies, a new track is given 5 s† to be heard identifying itself, and is undetermined meanwhile.
 
 ### 4.7 Console, recording and experiments
 
@@ -403,6 +408,15 @@ $$\log P(c) = \log \pi_c + a \log\frac{p_m(c)}{1/3} + \frac{b}{1 + r(n-1)} \sum_
 - **Prior.** 0.3† for each class and 0.1† for *unknown*, for which the evidence says nothing either way. A track with no evidence yet is entirely unknown.
 - **Training traffic.** Drones and birds use the same path shapes, heights and starting places, and their speeds and sizes overlap. Every individual has its own rotors or wings. Training, validation and test use separate seeds, so no object appears in two sets (SRS-CLS-04).
 - **Running.** Models are stored as plain arrays and run with NumPy. Training alone needs PyTorch and scikit-learn.
+
+**A.9 Authorisation and alerts.** Values marked † are assumed. The confidence threshold was chosen on tuning runs.
+
+- **Radio evidence.** Birds do not transmit, so a control link heard from a track's direction supports "drone". For each track, everything heard within three standard deviations of its bearing is weighed under three explanations: the track transmits, a fixed transmitter lies that way (mistaken for a drone in 2%† of reports), or nothing is there (0.05%† false reports). Older reports fade by 0.98† each. Half† of drones are assumed silent, so silence lowers the odds of a drone by at most a factor of two. Another tracked drone in the same direction also explains the signal. Nothing here is trained; it adds to the evidence in A.8.
+- **Broadcast identity.** A receiver at the site centre hears messages once a second, with an identity, a position and a measured direction. Navigation error is constant within a flight.
+- **Identity check.** Each message is one vote. It supports a track if the claimed position fits within the track's uncertainty plus 10 m† horizontally and 15 m† vertically (99.9% gate) and the direction fits. It counts against a track in that direction if the position does not. Three of the last five votes within 10 s† decide.
+- **Confidence.** Each second in which the drone probability $p$ is at least 0.6† adds $\ln(p/(1-p))$, with $p$ capped at 0.99. The track counts as a drone once the sum reaches 16, which takes 4 s at 99% and 8 s at 90%. A second below 0.6 starts the sum again, and falling below 0.3† withdraws the judgement.
+- **Threat score.** Drone probability × authorisation factor (1, 0.6† or 0.1†) × the sum of 0.4† for being there, 0.3† for the zone it is in, 0.2† for a short time to the critical boundary (falling to 37% at 60 s†) and 0.1† for heading towards it. Each part is reported. These weights are a judgement, not a measurement.
+- **Alerts.** Raised after two successive unauthorised findings, closed 5 s† after the last one or 10 s† after the track is lost. Medium starts at 0.45† and high at 0.70†, and the score must fall 0.05† below a level to leave it. An undetermined track is shown for the operator to check but raises no alert. A track has at most one alert, which reopens instead of being raised again.
 
 ## Appendix B. References
 
