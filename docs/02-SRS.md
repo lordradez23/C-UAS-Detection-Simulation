@@ -117,18 +117,18 @@ Each random process (every target, sensor and noise source) draws from its own s
 
 | Area | Choice | Why | Build or reuse |
 |---|---|---|---|
-| Simulation core | Python 3.12, NumPy, SciPy, Numba | One language from physics to machine learning | **Build** |
+| Simulation core | Python 3.12, NumPy, SciPy | One language from physics to machine learning | **Build** |
 | Sensor models | Own implementation | Core of the academic work | **Build** |
 | Tracking | Own JPDA-IMM with existence and emission states | Contains the contribution. Stone Soup 1.9.1 ships JPDA and GOSPA, but no IMM was found in its source | **Build**, with Stone Soup [4] as independent baseline |
 | Classification | scikit-learn baseline, PyTorch CNN | Baseline shows whether deep learning earns its place | Reuse frameworks, build features |
 | Configuration | YAML validated by Pydantic | Invalid scenarios fail before running | Reuse |
-| Experiment data | Parquet, queried with DuckDB | Files are portable, diffable by hash, need no server | Reuse |
+| Experiment data | JSON Lines recordings, CSV tables | Readable without special software, comparable by hash, need no server | Reuse |
 | Live state | In memory, recorded to the event log | The demo needs no database | n/a |
 | API | FastAPI, WebSocket | Typed, shares the message models | Reuse |
-| Console | React, TypeScript, CesiumJS | Real 3D geospatial display; assets bundled for offline use | Build on libraries |
+| Console | TypeScript, three.js | A real 3D map in the site's own metres. CesiumJS was planned, but it draws the real globe and its terrain comes from the internet, while the site is fictional and the demonstration offline | Build on libraries |
 | Realistic flight (optional) | PX4 SITL with Gazebo, logs imported offline | Real autopilot dynamics without coupling the simulator to Gazebo | Reuse |
 | Cross-check (optional) | MATLAB radar toolboxes | Independent confirmation where a licence exists | Reuse |
-| Quality | pytest, Hypothesis, mypy, Ruff, GitHub Actions, Docker | Repeatable verification | Reuse |
+| Quality | pytest, Hypothesis, mypy, Ruff, GitHub Actions, uv lock file | Repeatable verification with exact dependency versions. A container was planned and left out: nothing outside the lock file affects a result | Reuse |
 
 ### 3.5 Message contracts
 
@@ -257,7 +257,7 @@ Rows are evaluated in order; the first match applies.
 
 | ID | Requirement | Pri | Ver |
 |---|---|---|---|
-| SRS-NFR-01 | Identical configuration, seed, code version and container image on the same CPU architecture shall produce an identical event-log hash. | M | T |
+| SRS-NFR-01 | Identical configuration, seed, code version and locked dependencies on the same CPU architecture shall produce an identical event-log hash. | M | T |
 | SRS-NFR-02 | The detection domain shall not import or receive ground-truth types, enforced by an automated architecture test. | M | T |
 | SRS-NFR-03 | L1 batch simulation of the reference scenario shall run at least 10 times faster than real time per core. | M | T |
 | SRS-NFR-04 | Live mode shall sustain 20 simultaneous targets in real time on the demonstration computer. | M | T |
