@@ -16,7 +16,8 @@ from cuas.sim.radar import (
     measurement_sigma,
 )
 from cuas.sim.radar_equation import detection_threshold, mean_snr, swerling1_pd
-from cuas.sim.signal import Rotor, doppler_bin, doppler_power, spectrogram, synthesise
+from cuas.sim.shapes import SHAPES, Rotor
+from cuas.sim.signal import doppler_bin, doppler_power, spectrogram, synthesise
 from cuas.sim.weather import radar_rain_loss_db_per_km
 from cuas.sim.world import World
 from cuas.terrain import Building, Terrain
@@ -221,7 +222,7 @@ def test_rotor_lines_are_spaced_at_the_blade_rate(
     monkeypatch: pytest.MonkeyPatch, blades: int
 ) -> None:
     rotor = Rotor(count=1, blades=blades, radius_m=0.12, speed_hz=95.0, blade_rcs_m2=1e-3)
-    monkeypatch.setitem(signal.SHAPES, Platform.MULTIROTOR, rotor)
+    monkeypatch.setitem(SHAPES, Platform.MULTIROTOR, rotor)
     monkeypatch.setattr(signal, "SPEED_SPREAD", 0.0)
     power = doppler_power(quiet(Platform.MULTIROTOR, 1.0, (0, 0, 0)))  # 1 Hz per bin
     lines = np.zeros(len(power), dtype=bool)

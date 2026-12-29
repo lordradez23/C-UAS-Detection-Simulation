@@ -4,13 +4,10 @@ Every reflecting point contributes a phase of -4 pi R / wavelength, with R its o
 distance at each pulse. Doppler, rotor flashes and wingbeats all follow from that;
 none is added by hand. Noise power is 1 per pulse. Range compression is assumed
 ideal, so only the time axis across pulses is modelled.
-
-Shape and motion values below are assumptions about generic objects.
 """
 
 import math
 from collections.abc import Callable
-from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
@@ -18,35 +15,10 @@ from numpy.typing import NDArray
 from cuas.geometry import Array
 from cuas.scenario import Platform, Radar
 from cuas.sim.radar_equation import mean_snr
+from cuas.sim.shapes import SHAPES, Rotor, Shape, Wings
 
 ComplexArray = NDArray[np.complex128]
 
-
-@dataclass(frozen=True)
-class Rotor:
-    count: int
-    blades: int
-    radius_m: float
-    speed_hz: float
-    blade_rcs_m2: float  # of one blade seen exactly broadside
-    faces_forward: bool = False  # propeller, rather than lifting rotor
-
-
-@dataclass(frozen=True)
-class Wings:
-    span_m: float  # one wing
-    beat_hz: float
-    amplitude_rad: float
-    wing_rcs_m2: float
-
-
-SHAPES: dict[Platform, Rotor | Wings] = {
-    Platform.MULTIROTOR: Rotor(4, 2, 0.12, 95.0, 1.5e-3),
-    Platform.FPV: Rotor(4, 3, 0.064, 350.0, 5e-4),
-    Platform.FIXED_WING: Rotor(1, 2, 0.13, 120.0, 2e-3, faces_forward=True),
-    Platform.BIRD: Wings(0.35, 6.0, math.radians(40), 1.5e-3),
-    Platform.AIRCRAFT: Rotor(1, 2, 0.95, 40.0, 0.3, faces_forward=True),
-}
 
 SPEED_SPREAD = 0.03  # relative difference in speed between rotors
 
@@ -62,11 +34,13 @@ def synthesise(
     *,
     noise: bool = True,
     moving_parts: bool = True,
+    shape: Shape | None = None,
 ) -> ComplexArray:
     """I/Q samples, one per pulse, for a target at ``position`` relative to the radar.
 
     ``moving_parts=False`` leaves out rotors and wings, for comparison with L1, whose
-    detection probability counts the body alone.
+    detection probability counts the body alone. ``shape`` replaces the typical one for
+    this platform.
     """
     pulses = round(duration_s * radar.pulse_rate_hz)
     time = np.arange(pulses) / radar.pulse_rate_hz
@@ -81,7 +55,9 @@ def synthesise(
     fade = complex(*rng.normal(0, math.sqrt(0.5), 2))  # Swerling 1: fixed within the dwell
     echo = np.full(pulses, fade * amplitude(rcs_m2), dtype=np.complex128)
     if moving_parts:
-        echo += _moving_parts(SHAPES[platform], radar, amplitude, towards, velocity, time, rng)
+        echo += _moving_parts(
+            shape or SHAPES[platform], radar, amplitude, towards, velocity, time, rng
+        )
     echo *= np.exp(-4j * np.pi * distance / radar.wavelength_m)
     if noise:
         echo += rng.normal(0, math.sqrt(0.5), (pulses, 2)) @ np.array([1, 1j])
@@ -89,7 +65,7 @@ def synthesise(
 
 
 def _moving_parts(
-    shape: Rotor | Wings,
+    shape: Shape,
     radar: Radar,
     amplitude: Callable[[float], float],
     towards: Array,

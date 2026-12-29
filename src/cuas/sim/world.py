@@ -26,6 +26,7 @@ from cuas.scenario import (
     Scenario,
     Target,
 )
+from cuas.sim.shapes import Shape, random_shape
 from cuas.sim.truth import TruthState
 from cuas.terrain import is_blocked
 
@@ -50,6 +51,7 @@ class WorldObject:
     eirp_dbm: float
     sound_db: float
     size_m: float
+    shape: Shape
     flapping: bool = False
     authorised: bool = False
 
@@ -83,7 +85,7 @@ def waypoint_state(target: Target, time: float) -> State | None:
     return (*target.waypoints[-1], 0.0, 0.0, 0.0)
 
 
-def _from_target(target: Target) -> WorldObject:
+def _from_target(target: Target, seed: int) -> WorldObject:
     p = target.platform
 
     def emitting_at(time: float) -> bool:
@@ -98,6 +100,7 @@ def _from_target(target: Target) -> WorldObject:
         eirp_dbm=DEFAULT_EIRP_DBM[p],
         sound_db=DEFAULT_SOUND_DB[p],
         size_m=DEFAULT_SIZE_M[p],
+        shape=random_shape(p, stream(seed, "shape", target.id)),
         flapping=p is Platform.BIRD,
         authorised=target.authorised,
     )
@@ -115,6 +118,7 @@ def _bird(flock: Flock, index: int, seed: int) -> WorldObject:
     rates = rng.uniform(0.15, 0.6, (3, 2))
     phases = rng.uniform(0, 2 * math.pi, (3, 2))
     centre = np.array(flock.centre) + place
+    flapping = flock.style is BirdStyle.FLAPPING
 
     def state_at(time: float) -> State:
         angle = turn + rate * time
@@ -139,7 +143,8 @@ def _bird(flock: Flock, index: int, seed: int) -> WorldObject:
         eirp_dbm=DEFAULT_EIRP_DBM[Platform.BIRD],
         sound_db=DEFAULT_SOUND_DB[Platform.BIRD],
         size_m=DEFAULT_SIZE_M[Platform.BIRD],
-        flapping=flock.style is BirdStyle.FLAPPING,
+        shape=random_shape(Platform.BIRD, stream(seed, "shape", name), flapping=flapping),
+        flapping=flapping,
     )
 
 
@@ -147,7 +152,9 @@ class World:
     def __init__(self, scenario: Scenario) -> None:
         self.terrain = scenario.terrain
         self.weather = scenario.weather
-        self.objects = tuple(_from_target(target) for target in scenario.targets) + tuple(
+        self.objects = tuple(
+            _from_target(target, scenario.seed) for target in scenario.targets
+        ) + tuple(
             _bird(flock, i, scenario.seed) for flock in scenario.flocks for i in range(flock.count)
         )
 
