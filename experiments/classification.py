@@ -369,7 +369,7 @@ def plot_calibration(tracks: list[Row]) -> None:
         markersize=8,
         markeredgecolor="white",
     )
-    axes.annotate("perfectly honest", (70, 70), (6, -14), textcoords="offset points", color=MUTED)
+    axes.annotate("perfectly honest", (52, 46), (0, 0), textcoords="offset points", color=MUTED)
     style(axes, "Stated chance of being a drone (%)", "How often it was one (%)")
     axes.set_xlim(0, 100)
     axes.set_ylim(0, 102)
