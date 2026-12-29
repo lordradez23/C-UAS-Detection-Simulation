@@ -174,3 +174,24 @@ def spectrogram(
     velocity = -frequency * radar.wavelength_m / 2
     times = (starts + window / 2) / radar.pulse_rate_hz
     return times, velocity[::-1], power[:, ::-1].T
+
+
+SIGNATURE_WINDOW = 128  # pulses: 12.8 ms, or 1.25 m/s, with the default radar
+SIGNATURE_STEP = 32
+
+
+def signature_power(radar: Radar, iq: ComplexArray, body_velocity: float) -> tuple[Array, Array]:
+    """What the radar passes on from a long dwell: velocities, and power over time in dB.
+
+    Returns within the Doppler notch are removed, as in the search. Velocities are then
+    counted from ``body_velocity``, so that the picture shows what the target's parts do
+    and not how fast it is going. 0 dB is the mean noise level.
+    """
+    pulses = np.arange(len(iq))
+    frequency = np.fft.fftfreq(len(iq), 1 / radar.pulse_rate_hz)
+    spectrum = np.fft.fft(iq)
+    spectrum[np.abs(frequency) * radar.wavelength_m / 2 < radar.notch_mps] = 0
+    shift = 4j * np.pi * body_velocity / radar.wavelength_m / radar.pulse_rate_hz
+    centred = np.fft.ifft(spectrum) * np.exp(shift * pulses)
+    _, velocities, power = spectrogram(radar, centred, SIGNATURE_WINDOW, SIGNATURE_STEP)
+    return velocities, 10 * np.log10(np.maximum(power, 0.01))
