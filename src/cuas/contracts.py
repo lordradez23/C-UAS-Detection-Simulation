@@ -180,7 +180,6 @@ class SensorSite(Message):
 
 class SensorHealth(StrEnum):
     OK = "ok"
-    DEGRADED = "degraded"
     FAILED = "failed"
 
 

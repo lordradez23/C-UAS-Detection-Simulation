@@ -91,7 +91,7 @@ export interface Alert {
 
 export interface SensorState {
   sensor_id: string;
-  health: "ok" | "degraded" | "failed";
+  health: "ok" | "failed";
   pointing: [number, number] | null;
 }
 
