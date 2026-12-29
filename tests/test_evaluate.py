@@ -13,6 +13,7 @@ from stonesoup.types.state import State
 from cuas.cli import main
 from cuas.contracts import SCHEMA_VERSION, ObjectClass, Track, TrackStatus
 from cuas.evaluate.gospa import gospa
+from cuas.evaluate.identity import identify
 from cuas.evaluate.report import ReportError, score
 from cuas.eventlog import EventLog
 from cuas.scenario import Scenario
@@ -69,6 +70,8 @@ def record(
     reference: Scenario,
     offsets: dict[float, float | None],
     ids: dict[float, int] | None = None,
+    called: ObjectClass = ObjectClass.UNKNOWN,
+    really: ObjectClass = ObjectClass.DRONE,
 ) -> Path:
     """A recording with one target closing on the site and a track offset to its east."""
     with EventLog(path) as log:
@@ -81,7 +84,7 @@ def record(
                 TruthState(
                     target_id="t",
                     time=time,
-                    object_class=ObjectClass.DRONE,
+                    object_class=really,
                     state=(0, y, 0, 0, 0, 0),
                     emitting=True,
                     authorised=False,
@@ -95,9 +98,7 @@ def record(
                         status=TrackStatus.TENTATIVE if time == 0 else TrackStatus.CONFIRMED,
                         state=(offset, y, 0, 0, 0, 0),
                         covariance=tuple(tuple(row) for row in np.eye(6).tolist()),
-                        class_probabilities={
-                            c: float(c is ObjectClass.UNKNOWN) for c in ObjectClass
-                        },
+                        class_probabilities={c: float(c is called) for c in ObjectClass},
                         sensor_ids=("r",),
                     )
                 )
@@ -123,6 +124,21 @@ def test_report_says_how_steadily_a_drone_was_followed(tmp_path: Path, reference
     report = score(record(tmp_path / "e", reference, offsets, ids={3.0: 2}))
     assert report.drone_continuity == pytest.approx(2 / 3)
     assert report.drone_track_ids == 2
+
+
+def test_tracks_are_paired_with_the_real_object(tmp_path: Path, reference: Scenario) -> None:
+    offsets: dict[float, float | None] = {
+        0.0: 1.0,
+        1.0: 6.0,
+        2.0: 80.0,
+        3.0: 5.0,
+    }  # first tentative
+    found = identify(record(tmp_path / "e", reference, offsets))
+    assert [(s.track.time, s.target_id, s.confirmed_s) for s in found] == [
+        (0, "t", None),
+        (1, "t", 0),
+        (3, "t", 2),
+    ]
 
 
 def test_report_says_when_nothing_was_measured(tmp_path: Path, reference: Scenario) -> None:
