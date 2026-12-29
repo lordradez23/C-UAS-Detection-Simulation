@@ -1,0 +1,109 @@
+evidence,confidence_needed,found_in_time,chosen
+motion only,1.0,1.00,False
+motion only,1.3,1.00,False
+motion only,1.69,1.00,False
+motion only,2.2,1.00,False
+motion only,2.86,1.00,False
+motion only,3.71,1.00,False
+motion only,4.83,1.00,False
+motion only,6.27,1.00,False
+motion only,8.16,1.00,False
+motion only,10.6,1.00,False
+motion only,13.79,1.00,False
+motion only,17.92,1.00,False
+motion only,23.3,1.00,False
+motion only,30.29,1.00,False
+motion only,39.37,1.00,False
+motion only,51.19,1.00,False
+motion only,66.54,1.00,False
+motion only,86.5,1.00,False
+motion only,112.46,0.98,False
+motion only,146.19,0.97,True
+motion only,190.05,0.57,False
+motion only,247.06,0.05,False
+motion only,321.18,0.00,False
+motion only,417.54,0.00,False
+motion only,542.8,0.00,False
+motion only,705.64,0.00,False
+motion only,917.33,0.00,False
+motion only,1192.53,0.00,False
+motion only,1550.29,0.00,False
+motion only,2015.38,0.00,False
+motion only,2620.0,0.00,False
+motion only,3405.99,0.00,False
+motion only,4427.79,0.00,False
+motion only,5756.13,0.00,False
+motion only,7482.97,0.00,False
+motion only,9727.86,0.00,False
+signature only,1.0,0.98,False
+signature only,1.3,0.97,False
+signature only,1.69,0.97,False
+signature only,2.2,0.97,False
+signature only,2.86,0.97,False
+signature only,3.71,0.96,False
+signature only,4.83,0.95,False
+signature only,6.27,0.95,False
+signature only,8.16,0.94,False
+signature only,10.6,0.91,True
+signature only,13.79,0.88,False
+signature only,17.92,0.84,False
+signature only,23.3,0.78,False
+signature only,30.29,0.72,False
+signature only,39.37,0.69,False
+signature only,51.19,0.63,False
+signature only,66.54,0.50,False
+signature only,86.5,0.39,False
+signature only,112.46,0.26,False
+signature only,146.19,0.14,False
+signature only,190.05,0.06,False
+signature only,247.06,0.02,False
+signature only,321.18,0.00,False
+signature only,417.54,0.00,False
+signature only,542.8,0.00,False
+signature only,705.64,0.00,False
+signature only,917.33,0.00,False
+signature only,1192.53,0.00,False
+signature only,1550.29,0.00,False
+signature only,2015.38,0.00,False
+signature only,2620.0,0.00,False
+signature only,3405.99,0.00,False
+signature only,4427.79,0.00,False
+signature only,5756.13,0.00,False
+signature only,7482.97,0.00,False
+signature only,9727.86,0.00,False
+both,1.0,1.00,False
+both,1.3,1.00,False
+both,1.69,1.00,False
+both,2.2,1.00,False
+both,2.86,1.00,False
+both,3.71,1.00,False
+both,4.83,1.00,False
+both,6.27,1.00,False
+both,8.16,1.00,False
+both,10.6,1.00,False
+both,13.79,1.00,False
+both,17.92,1.00,False
+both,23.3,1.00,False
+both,30.29,1.00,False
+both,39.37,1.00,False
+both,51.19,1.00,False
+both,66.54,1.00,False
+both,86.5,1.00,False
+both,112.46,1.00,False
+both,146.19,0.95,True
+both,190.05,0.82,False
+both,247.06,0.51,False
+both,321.18,0.10,False
+both,417.54,0.00,False
+both,542.8,0.00,False
+both,705.64,0.00,False
+both,917.33,0.00,False
+both,1192.53,0.00,False
+both,1550.29,0.00,False
+both,2015.38,0.00,False
+both,2620.0,0.00,False
+both,3405.99,0.00,False
+both,4427.79,0.00,False
+both,5756.13,0.00,False
+both,7482.97,0.00,False
+both,9727.86,0.00,False

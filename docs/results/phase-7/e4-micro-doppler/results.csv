@@ -1,0 +1,4 @@
+evidence,confidence_needed,false_alerts,false_alerts_per_hour,false_alerts_per_hour_low,false_alerts_per_hour_high,found_in_time,found_in_time_low,found_in_time_high,confirmed_by_3_km,confirmed_by_3_km_low,confirmed_by_3_km_high
+motion only,146.19,0,0.000,0.000,0.369,0.930,0.886,0.958,1.000,0.981,1.000
+signature only,10.6,17,1.700,0.990,2.722,0.815,0.755,0.863,1.000,0.981,1.000
+both,146.19,0,0.000,0.000,0.369,0.940,0.898,0.965,1.000,0.981,1.000

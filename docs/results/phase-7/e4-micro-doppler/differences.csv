@@ -1,0 +1,3 @@
+evidence,minus,pairs,false_alerts_per_hour,low,high,p
+both,motion only,120,0.000,0.000,0.000,1.0000
+both,signature only,120,-1.700,-2.600,-1.000,0.0001
