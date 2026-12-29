@@ -4,7 +4,7 @@ horizontal RMSE at 1-2 km (m) at 20 m/s,3.181,2.834,3.529
 mean position NEES at 1-2 km (ideal 3) at 20 m/s,1.436,1.286,1.585
 share of errors inside the stated 95% region at 20 m/s,0.992,0.983,1.001
 confirmed by 2700 m at 40 m/s,0.995,0.981,0.999
-horizontal RMSE at 1-2 km (m) at 40 m/s,3.836,3.472,4.199
-mean position NEES at 1-2 km (ideal 3) at 40 m/s,1.488,1.195,1.780
+horizontal RMSE at 1-2 km (m) at 40 m/s,3.836,3.473,4.200
+mean position NEES at 1-2 km (ideal 3) at 40 m/s,1.488,1.195,1.781
 share of errors inside the stated 95% region at 40 m/s,0.990,0.979,1.000
 false tracks per hour of empty sky,0.00,0.00,0.18

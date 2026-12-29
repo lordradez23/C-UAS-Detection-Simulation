@@ -1,6 +1,6 @@
 # Phase 4 results: combining the sensors
 
-These are **preliminary**. The tracker was adjusted on S1 to S4 using seeds 1 to 5, and the results below use seeds it had not seen, but the same scenarios. The full experiments (E2 and E3) over varied conditions are in [Phase 7](../phase-7/README.md).
+These are **preliminary**. The runs were repeated, on the same seeds, after the tracker was repaired in [Phase 7](../phase-7/README.md); S2 and S6 changed slightly, the rest hardly. The tracker was adjusted on S1 to S4 using seeds 1 to 5, and the results below use seeds it had not seen, but the same scenarios. The full experiments (E2 and E3) over varied conditions are in [Phase 7](../phase-7/README.md).
 
 Reproduce sections 1 to 3 with `uv run python experiments/fusion_comparison.py` (about 9 minutes) and section 4 with `uv run python experiments/fusion_requirements.py` (about 20 minutes).
 
@@ -15,12 +15,12 @@ Twenty runs each. Lines show 95% intervals of the mean; some are too short to se
 | Scenario | Change in error: all four sensors against the Phase 2 radar-only tracker | Share of time the drone stays tracked once found |
 |---|---|---|
 | S1: flies straight in | −6.5 m (−7.7 to −5.3) | 94% → 100% |
-| S2: fast, low, behind a ridge | −1.1 m (−2.6 to +0.5), **no clear change** | 83% → 84% |
+| S2: fast, low, behind a ridge | −1.6 m (−2.8 to −0.3) | 83% → 84% |
 | S3: goes radio-silent | −5.9 m (−6.9 to −4.8) | 94% → 98% |
 | S4: stops and hovers | −31.8 m (−32.4 to −31.3) | 57% → 100% |
 
 - **S4 is where fusion matters.** The radar cannot see a hovering drone. Adding either RF or the camera keeps the track alive (100% and 99% of the time). The camera makes it more accurate: 8 m error, against 16 m with RF.
-- **S2 barely improves.** Hills and buildings hide the drone from every sensor at once, so adding sensors at the same site cannot help. More false-track samples also appear than with the old tracker (+4.9 per run, +2.5 to +7.2): the track coasts on wrongly after the drone turns out of sight.
+- **S2 barely improves.** Hills and buildings hide the drone from every sensor at once, so adding sensors at the same site cannot help. More false-track samples also appear than with the old tracker (+3.9 per run, +2.0 to +5.8): the track coasts on wrongly after the drone turns out of sight.
 - **Most of the S1 error is the wait before the first confirmed track**, which only the radar's range can shorten.
 
 [All values](summary.csv) · [all paired differences](paired-differences.csv) · [every run](runs.csv)
@@ -43,9 +43,9 @@ In S3 the drone stops transmitting halfway. Three ways to treat the silence:
 
 ## 3. Is JPDA better than nearest neighbour?
 
-**Not shown.** With a drone inside a flock (S6, 8 runs), the error is the same within chance (+0.9 m, −1.8 to +3.6). JPDA had more false-track samples in some runs (35 against 7 on average, difference −6 to +61). This is consistent with a known weakness, blending the positions of targets that fly close together.
+**Not shown.** With a drone inside a flock (S6, 8 runs), the error is the same within chance (−1.1 m, −2.7 to +0.5), and so is the number of false-track samples (6 against 7 on average). JPDA has a known weakness here: it blends the positions of targets that fly close together.
 
-In S7, with five drones, JPDA looked better in all four development runs, with a mean error of 51 m against 74 m. Four runs on development seeds are not evidence; Phase 7 should test it.
+In S7, with five drones, JPDA looked better in all four development runs, with a mean error of 51 m against 74 m. Four runs on development seeds are not evidence, and it was not tested further.
 
 ## 4. Are the requirements still met?
 
