@@ -57,6 +57,14 @@ Phase 2 also brought forward the nearest-neighbour tracker that Phase 4 needs as
 | 4 | Complete, with the gaps listed below | Association agrees with Stone Soup on a linear case; the consistency tests pass; [full results](results/phase-4/README.md) |
 | 5 | Complete, with the gaps listed below | Beats the motion-only baseline by 8.4 points (5.7 to 11.1) on unseen objects; [full results](results/phase-5/README.md) |
 | 6 | Complete, with the gap listed below | All decision-table cases pass; 0.15 false alerts per hour among birds (0.03 to 0.44); [full results](results/phase-6/README.md) |
+| 7 | Complete, with the gaps listed below | H1 and H2 supported, H3 not; every one has an interval; [full results](results/phase-7/README.md) |
+
+Phase 7 gaps:
+
+- **H3 is not supported:** motion alone already gave no false alerts in 10 hours of birds.
+- **Ignoring RF silence tracks as well as estimating it**, so the advantage in H2 is over the conventional treatment only.
+- Vegetation moving twice as fast as assumed gives about 8 false alerts per hour in S1. A clutter map learnt while running is the first thing to add in future work.
+- The number of targets was not varied separately in E5.
 
 Phase 6 gap:
 
@@ -65,14 +73,14 @@ Phase 6 gap:
 Phase 5 gaps:
 
 - **SRS-PRF-05 is not met over all ranges:** 84.7% against 90% after 10 s of confirmed track. The estimate is above 90% up to 2 km.
-- On real 77 GHz echoes, a model trained only on simulated ones reaches 77% to 90%, depending on the noise level assumed, against 95% when trained on real ones. Simulated rotors are too simple close to the body. Experiment E7 in Phase 7 should improve them **without** looking at the test measurements.
+- On real 77 GHz echoes, a model trained only on simulated ones reaches 77% to 90%, depending on the noise level assumed, against 95% when trained on real ones. Simulated rotors are too simple close to the body. Better rotors would have to be made **without** looking at the test measurements; this is left for future work.
 - The neural network is not shown to be better than hand-made features. Item 4 of the cut order would therefore cost little.
 - Stated probabilities understate the chance of a drone in the 10–30% range.
 
 Phase 4 gaps:
 
 - If the radar fails, existing tracks continue but no new ones can start, because the other sensors give only a direction. The system reports this as zero detection range.
-- Hypothesis H2 holds in the preliminary runs as it is worded, but simply ignoring RF silence works equally well. See section 2 of the Phase 4 results. Phase 7 therefore adds that comparison to E3.
+- Hypothesis H2 holds in the preliminary runs as it is worded, but simply ignoring RF silence works equally well. See section 2 of the Phase 4 results. Phase 7 confirmed this.
 
 **Phase 1 check, scenario S1, 100 seeds (100 to 199), idealised radar:**
 

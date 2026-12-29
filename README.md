@@ -4,7 +4,7 @@ Final-year project: *Design and Simulation of an Unauthorized UAV/Drone Detectio
 
 A physics-based, fully simulated multi-sensor system (radar, passive RF, acoustic, EO/IR) that detects, tracks and classifies small drones, decides whether each is authorised, and measures its own performance statistically. Detection only: no jamming, spoofing or interception.
 
-**Status:** Phases 0 to 6 of the [build plan](docs/03-build-plan.md) are complete. Drones and birds fly past four simulated sensors, among hills, buildings and weather. A tracker combines what all four sensors report, a classifier tells drones from birds and aircraft, and each recording is scored against the truth. Drones that no approval covers raise an alert that states its reasons.
+**Status:** Phases 0 to 7 of the [build plan](docs/03-build-plan.md) are complete. Drones and birds fly past four simulated sensors, among hills, buildings and weather. A tracker combines what all four sensors report, a classifier tells drones from birds and aircraft, and each recording is scored against the truth. Drones that no approval covers raise an alert that states its reasons.
 
 | Result so far | Value |
 |---|---|
@@ -12,12 +12,15 @@ A physics-based, fully simulated multi-sensor system (radar, passive RF, acousti
 | Same at 40 m/s, confirmed by 2.7 km | 99.5% of 385 runs |
 | False tracks in empty sky | None in 20 hours (95% interval up to 0.18 per hour) |
 | Horizontal error at 1–2 km | 3.2 m at 20 m/s, 3.8 m at 40 m/s |
+| All four sensors against radar alone, average over 8 scenarios (H1) | Error 102.5 m against 110.8 m; **supported** |
+| Silent drones, share of time tracked: treating silence as absence, or estimating it (H2) | 66% against 95%; **supported**, but ignoring silence does as well |
+| Rotor signatures added to motion, false alerts from birds (H3) | **Not supported**: motion alone already gave none in 10 hours |
 | Drone or bird, balanced accuracy after 10 s | 84.7% over all ranges, **short of the 90% target**; 91.5% or more up to 2 km |
 | False alerts, 44 birds and no drone | 0.15 per hour (95% interval 0.03 to 0.44); the limit is 1 |
 | Alert within 10 s of confirmation | 99.2% of transmitting drones; **8.3% of silent ones, short of the 90% target**, though all are alerted on later |
 | Trained on simulated echoes, tested on real ones from another radar | 77% to 90%, depending on the noise level assumed |
 
-The first four use all four sensors in clear air, without birds or obstructions, and with assumed sensor parameters. The [Phase 2 results](docs/results/phase-2/README.md) check the radar model itself.
+The first four rows use all four sensors in clear air, without birds or obstructions, and with assumed sensor parameters. The [Phase 2 results](docs/results/phase-2/README.md) check the radar model itself.
 
 No single sensor sees a drone in every situation, which is the case for combining them:
 
@@ -34,6 +37,10 @@ No single sensor sees a drone in every situation, which is the case for combinin
 [Full Phase 5 results](docs/results/phase-5/README.md), including the missed target.
 
 [Full Phase 6 results](docs/results/phase-6/README.md): how alerts trade false alarms against delay, and which false identities are caught.
+
+**[Full Phase 7 results](docs/results/phase-7/README.md)**: the three hypotheses, what each sensor adds, and where the system fails. Losing the radar, and vegetation moving faster than assumed, do the most harm:
+
+![Extra error for each wrong assumption in two scenarios](docs/results/phase-7/wrong-assumptions.png)
 
 ## Run it
 
