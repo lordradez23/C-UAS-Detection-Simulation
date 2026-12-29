@@ -71,6 +71,18 @@ Limit what the classifier may use (`motion`, `signature`, `both` or `none`; by d
 uv run cuas run scenarios/s5-birds-only.yaml --evidence motion
 ```
 
+Open the live operator console, then visit <http://127.0.0.1:8000>. It needs no internet access. You can switch sensors off, change the weather, or play back any recording while it runs:
+
+```bash
+uv run cuas console
+```
+
+Run a small reference experiment, which compares all sensors with radar alone. The results should equal those in `docs/results/reference/`:
+
+```bash
+uv run cuas experiment experiments/reference.yaml --out runs/reference
+```
+
 Run the tests:
 
 ```bash
@@ -109,8 +121,10 @@ All share the site in `scenarios/common/`. Weather, terrain and sensor faults ca
 | `src/cuas/detect/` | Tracking, classification, authorisation; blocked from ground truth |
 | `src/cuas/detect/trained/` | Trained classifiers, stored as plain arrays |
 | `src/cuas/evaluate/` | Scoring against ground truth |
+| `src/cuas/console/` | Server for the operator console, and the finished web page |
+| `console/` | Source of that web page |
 | `scenarios/` | Scenario files |
-| `experiments/` | Scripts that produce the tables and figures in `docs/results/` |
+| `experiments/` | Scripts and experiment files that produce the tables and figures in `docs/results/` |
 
 ## Documents
 
