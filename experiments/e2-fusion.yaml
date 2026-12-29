@@ -2,9 +2,12 @@
 #
 # Only the radar measures distance, so only the radar can start a track. RF, sound or
 # camera alone would therefore track nothing, and radar alone is the best single sensor.
+#
+# A first round (seeds from 70000) showed phantom drones in S8, which led to the rule for
+# succession. These seeds were not used before the rule was fixed.
 name: e2-fusion
 question: Does using all four sensors give a lower error than the best single sensor?
-seeds: {first: 70000, count: 30}
+seeds: {first: 170000, count: 30}
 scenarios:
   - s1-single-inbound
   - s2-fast-low
@@ -20,3 +23,4 @@ configurations:
   without RF: {fusion: {sensors: [radar-1, acoustic-1, eo-1]}}
   without sound: {fusion: {sensors: [radar-1, rf-1, eo-1]}}
   without camera: {fusion: {sensors: [radar-1, rf-1, acoustic-1]}}
+  without succession: {fusion: {succession: false}}  # see SRS appendix A.7

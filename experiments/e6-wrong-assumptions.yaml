@@ -4,7 +4,7 @@
 # settings, a 0.01 m2 drone and mostly steady flight.
 name: e6-wrong-assumptions
 question: How much worse does it get when the world is not as the tracker assumes?
-seeds: {first: 73000, count: 30}
+seeds: {first: 173000, count: 30}
 scenarios: [s1-single-inbound, s4-stop-and-hover]
 configurations:
   all sensors: {}

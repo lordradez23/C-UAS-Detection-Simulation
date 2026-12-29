@@ -1,7 +1,7 @@
 # E5: how does performance fall when sensors fail or the weather is bad?
 name: e5-degradation
 question: What is lost with each sensor failure and each kind of weather?
-seeds: {first: 72000, count: 30}
+seeds: {first: 172000, count: 30}
 scenarios: [s1-single-inbound, s2-fast-low, s4-stop-and-hover]
 configurations:
   all sensors: {}
