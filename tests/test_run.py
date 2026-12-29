@@ -10,9 +10,11 @@ import pytest
 
 from cuas.cli import main
 from cuas.contracts import Plot, SensorKind, SensorStatus
+from cuas.detect.fusion import FusionSettings
+from cuas.detect.tracker import TrackerSettings
 from cuas.eventlog import read_events
-from cuas.runner import run
-from cuas.scenario import Scenario, load_scenario
+from cuas.runner import Settings, run
+from cuas.scenario import Fault, Scenario, load_scenario
 from cuas.sim.simulator import SensorReport, Simulator
 
 LAUNCH = "from cuas.cli import main; raise SystemExit(main())"
@@ -120,15 +122,37 @@ def test_cli_validates(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> No
     assert "--seed must be" in capsys.readouterr().err
 
 
-@pytest.mark.req("SRS-SEN-02")
-def test_hovering_drone_is_lost_by_the_radar(tmp_path: Path) -> None:
-    """S4: the drone stops at 100 s. Only another kind of sensor could keep the track."""
-    scenario = load_scenario(Path(S1).with_name("s4-stop-and-hover.yaml"))
-    run(scenario, tmp_path)
-    near = {
+def hover_run(folder: Path, settings: Settings) -> set[float]:
+    """Times in S4 at which some track is on the drone, which stops at 100 s."""
+    run(load_scenario(Path(S1).with_name("s4-stop-and-hover.yaml")), folder, settings)
+    return {
         e["time"]
-        for e in read_events(tmp_path / "events.jsonl")
+        for e in read_events(folder / "events.jsonl")
         if e["type"] == "track" and abs(e["state"][0]) < 100 and e["state"][1] > 1000
     }
+
+
+@pytest.mark.req("SRS-SEN-02")
+def test_hovering_drone_is_lost_by_radar_alone(tmp_path: Path) -> None:
+    near = hover_run(tmp_path, TrackerSettings())
     assert {90.0, 95.0, 99.0} <= near
     assert not [t for t in near if t > 110]
+
+
+@pytest.mark.req("SRS-TRK-04", "SRS-TRK-05")
+def test_hovering_drone_is_kept_by_fusion(tmp_path: Path) -> None:
+    near = hover_run(tmp_path, FusionSettings())
+    assert {float(t) for t in range(95, 181)} <= near
+
+
+@pytest.mark.req("SRS-TRK-07")
+def test_run_survives_each_sensor_failing_and_records_it(
+    tmp_path: Path, reference: Scenario
+) -> None:
+    for sensor in reference.sensors:
+        fault = Fault(sensor=sensor.id, start_s=5, end_s=20, failed=True)
+        scenario = reference.model_copy(update={"faults": (fault,), "duration_s": 30.0})
+        run(scenario, tmp_path / sensor.id)
+        events = read_events(tmp_path / sensor.id / "events.jsonl")
+        lost = [e["lost"] for e in events if e["type"] == "coverage"]
+        assert lost == [[sensor.id], []]
