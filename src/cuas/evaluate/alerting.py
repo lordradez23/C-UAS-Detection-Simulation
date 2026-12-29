@@ -9,7 +9,7 @@ from cuas.evaluate.recording import Recording
 from cuas.scenario import Site
 from cuas.sim.truth import TruthState
 
-PAIRING_M = 50.0
+PAIRING_M = 100.0  # as in GOSPA; distant tracks can be tens of metres out in height
 
 
 @dataclass(frozen=True)
