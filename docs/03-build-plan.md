@@ -55,7 +55,7 @@ Phase 2 also brought forward the nearest-neighbour tracker that Phase 4 needs as
 | 2 | Complete; tracks request long dwells since Phase 5 | Both radar models match theory and agree to within 0.014; [full results](results/phase-2/README.md) |
 | 3 | Complete; loitering, evasive and terrain-following flight were added later | All 21 checked points match their equations to within 0.007; [full results](results/phase-3/README.md) |
 | 4 | Complete, with the gaps listed below | Association agrees with Stone Soup on a linear case; the consistency tests pass; [full results](results/phase-4/README.md) |
-| 5 | Complete, with the gaps listed below | Beats the motion-only baseline by 8.4 points (5.7 to 11.1) on unseen objects; [full results](results/phase-5/README.md) |
+| 5 | Complete, with the gaps listed below | Beats the motion-only baseline by 8.4 points (5.7 to 11.2) on unseen objects; [full results](results/phase-5/README.md) |
 | 6 | Complete, with the gap listed below | All decision-table cases pass; 0.15 false alerts per hour among birds (0.03 to 0.44); [full results](results/phase-6/README.md) |
 | 7 | Complete, with the gaps listed below | H1 and H2 supported, H3 not; every one has an interval; [full results](results/phase-7/README.md) |
 
@@ -68,11 +68,11 @@ Phase 7 gaps:
 
 Phase 6 gap:
 
-- **SRS-PRF-06 is met only for drones that transmit** (99.2% within 10 s). Of drones that never transmit, 8.3% are alerted on that soon. All are alerted on eventually, after 24 s in the usual case.
+- **SRS-PRF-06 is met only for drones that transmit** (99.5% within 10 s). Of drones that never transmit, 8.3% are alerted on that soon. All are alerted on eventually, after 24 s in the usual case.
 
 Phase 5 gaps:
 
-- **SRS-PRF-05 is not met over all ranges:** 84.7% against 90% after 10 s of confirmed track. The estimate is above 90% up to 2 km.
+- **SRS-PRF-05 is not met over all ranges:** 84.4% against 90% after 10 s of confirmed track. The estimate is above 90% up to 2 km.
 - On real 77 GHz echoes, a model trained only on simulated ones reaches 77% to 90%, depending on the noise level assumed, against 95% when trained on real ones. Simulated rotors are too simple close to the body. Better rotors would have to be made **without** looking at the test measurements; this is left for future work.
 - The neural network is not shown to be better than hand-made features. Item 4 of the cut order would therefore cost little.
 - Stated probabilities understate the chance of a drone in the 10–30% range.
