@@ -1,4 +1,4 @@
 measure,motion,both,change,ci_low,ci_high
-balanced accuracy,0.763,0.847,0.084,0.057,0.111
-drones called drones,0.672,0.753,0.081,0.031,0.134
+balanced accuracy,0.760,0.844,0.084,0.057,0.112
+drones called drones,0.667,0.748,0.082,0.032,0.136
 birds called drones,0.147,0.060,-0.087,-0.106,-0.068

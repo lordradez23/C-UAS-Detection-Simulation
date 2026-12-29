@@ -1,6 +1,6 @@
 # Phase 5 results: telling drones from birds
 
-These are **preliminary**. Every object below is new: no flight or radar dwell was used in training, or in choosing between models. The traffic comes from the same generator as the training traffic, however, so this does not show how the system would do in the real world. The full experiment (E4) is in [Phase 7](../phase-7/README.md).
+These are **preliminary**. The runs were repeated, on the same seeds, after the tracker was repaired in [Phase 7](../phase-7/README.md). The accuracy after 10 s moved from 84.7% to 84.4%; the classifier was not touched. Every object below is new: no flight or radar dwell was used in training, or in choosing between models. The traffic comes from the same generator as the training traffic, however, so this does not show how the system would do in the real world. The full experiment (E4) is in [Phase 7](../phase-7/README.md).
 
 Reproduce with `uv run python experiments/classification.py` (about 17 minutes on 4 cores).
 
@@ -8,19 +8,19 @@ Reproduce with `uv run python experiments/classification.py` (about 17 minutes o
 
 ## 1. Does the radar signature help?
 
-**Yes.** After 10 s of confirmed track, in 100 random runs with 288 drone tracks and 828 bird tracks:
+**Yes.** After 10 s of confirmed track, in 100 random runs with 282 drone tracks and 828 bird tracks:
 
 | | Motion only | Motion and radar signature | Change |
 |---|---|---|---|
-| Balanced accuracy | 76.3% | 84.7% | +8.4 points (5.7 to 11.1) |
-| Drones called drones | 67.2% | 75.3% | +8.1 points (3.1 to 13.4) |
+| Balanced accuracy | 76.0% | 84.4% | +8.4 points (5.7 to 11.2) |
+| Drones called drones | 66.7% | 74.8% | +8.2 points (3.2 to 13.6) |
 | Birds called drones | 14.7% | 6.0% | −8.7 points (−10.6 to −6.8) |
 
 This meets the exit gate of Phase 5, and supports the first part of hypothesis H3. H3 itself is about alerts. It was tested in [Phase 7](../phase-7/README.md) and **not** supported. [Table](both-against-motion.csv)
 
 ## 2. Is the requirement met?
 
-**No, not over all ranges.** SRS-PRF-05 asks for 90% after 10 s of confirmed track. The result is **84.7%** (81.9 to 87.7), or 89.8% (86.9 to 92.2) after 40 s.
+**No, not over all ranges.** SRS-PRF-05 asks for 90% after 10 s of confirmed track. The result is **84.4%** (81.6 to 87.4), or 89.9% (87.2 to 92.4) after 40 s.
 
 ![Accuracy against range for motion, radar signature and both](accuracy-vs-range.png)
 
@@ -28,9 +28,9 @@ This meets the exit gate of Phase 5, and supports the first part of hypothesis H
 |---|---|---|
 | Under 1 km | 100% (only 18 drones, so this could easily be a few points lower) | 159 |
 | 1–1.5 km | 97.0% (92.1 to 99.7) | 163 |
-| 1.5–2 km | 91.5% (86.0 to 95.9) | 216 |
-| 2–3 km | 82.2% (78.2 to 86.4) | 428 |
-| 3–5 km | 68.8% (61.8 to 75.3) | 150 |
+| 1.5–2 km | 91.1% (85.2 to 95.9) | 213 |
+| 2–3 km | 82.0% (78.1 to 86.3) | 426 |
+| 3–5 km | 68.4% (61.1 to 74.8) | 149 |
 
 The estimate is above 90% up to 2 km and falls beyond. The reason is physical: a rotor blade reflects far less than the body, and received power falls with the fourth power of range. Beyond about 2 km the blades sink into the noise, and a small drone and a bird then look alike. The radar confirms drones at 3 km or more, so **a drone is usually tracked before it can be identified**.
 
@@ -63,14 +63,14 @@ Five new seeds each, after 10 s of confirmed track. There are few drone tracks, 
 | Scenario | Motion only | Both |
 |---|---|---|
 | S5, birds only: birds called drones | 13.6% of 330 tracks | **0.3%** of 332 |
-| S6, drone in a flock: drones called drones | 7 of 9 | 7 of 8 |
-| S7, five drones | 24 of 25 | 23 of 26 |
-| S1, single drone | 7 of 7 | 6 of 7 |
+| S6, drone in a flock: drones called drones | 5 of 7 | 6 of 7 |
+| S7, five drones | 23 of 24 | 21 of 24 |
+| S1, single drone | 5 of 5 | 4 of 5 |
 | S3, radio-silent drone | 5 of 5 | 4 of 5 |
 | S4, stops and hovers | 3 of 5 | 4 of 5 |
-| S2, fast and low | 4 of 14 | 8 of 14 |
+| S2, fast and low | 3 of 10 | 7 of 10 |
 
-In **S2** motion alone called the other 10 tracks aircraft: at 40 m/s the drone is as fast as the slowest aircraft in the training traffic. With both kinds of evidence, the other 6 were "unknown", which is the safer mistake. [Table](shipped-scenarios.csv)
+In **S2** motion alone called the other 7 tracks aircraft: at 40 m/s the drone is as fast as the slowest aircraft in the training traffic. With both kinds of evidence, the other 3 were "unknown", which is the safer mistake. [Table](shipped-scenarios.csv)
 
 ## 7. Does it carry over to real radar echoes?
 
