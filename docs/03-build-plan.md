@@ -52,14 +52,13 @@ Phase 2 also brought forward the nearest-neighbour tracker that Phase 4 needs as
 |---|---|---|
 | 0 | Complete | Same seed gives an identical recording in separate processes |
 | 1 | Complete | `cuas run` prints a GOSPA score; the ground-truth isolation tests pass; GOSPA agrees with Stone Soup on randomly generated cases |
-| 2 | Complete, except that tracks do not yet request long dwells (now Phase 5) | Both radar models match theory and agree to within 0.014; [full results](results/phase-2/README.md) |
+| 2 | Complete; tracks request long dwells since Phase 5 | Both radar models match theory and agree to within 0.014; [full results](results/phase-2/README.md) |
 | 3 | Complete, with the gaps listed below | All 21 checked points match their equations to within 0.007; [full results](results/phase-3/README.md) |
 | 4 | Complete, with the gaps listed below | Association agrees with Stone Soup on a linear case; the consistency tests pass; [full results](results/phase-4/README.md) |
 
 Phase 4 gaps:
 
-- Tracks are not yet sent long micro-Doppler dwells (part of SRS-TRK-08). Nothing would use them until the classifier exists (Phase 5).
-- The camera is steered by urgency and by how uncertain the class is, but until Phase 5 every class is equally uncertain. Time to the boundary uses a 500 m circle until zones arrive in Phase 6.
+- Time to the boundary, which steers the camera and the long dwells, uses a 500 m circle until zones arrive in Phase 6.
 - If the radar fails, existing tracks continue but no new ones can start, because the other sensors give only a direction. The system reports this as zero detection range.
 - Hypothesis H2 holds in the preliminary runs as it is worded, but simply ignoring RF silence works equally well. See section 2 of the Phase 4 results, and discuss with your supervisor before Phase 7 whether to add that comparison to E3.
 
