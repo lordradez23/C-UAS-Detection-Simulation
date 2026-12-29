@@ -1,6 +1,6 @@
 """Is it fast enough? Batch speed, and a live run with twenty targets.
 
-    uv run python experiments/live_performance.py    # about 4 minutes, on an idle computer
+    uv run python experiments/live_performance.py    # about 2 minutes, on an idle computer
 
 Run it on the computer used for the demonstration: the result belongs to that computer.
 The delay is measured by a real client of the console, from the moment a radar detection

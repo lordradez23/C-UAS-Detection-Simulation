@@ -1,0 +1,6 @@
+measure,value,required,computer
+"batch speed, one core (times real time)",30.2,at least 10,"x86_64, 4 cores"
+"live: mean tracks on screen, 20 drones",20.0,,"x86_64, 4 cores"
+live: most the simulation ran late (s),0.000,0 is real time,"x86_64, 4 cores"
+"live: detection to screen, 95th percentile (s)",0.443,at most 0.500,"x86_64, 4 cores"
+"live: detection to screen, median (s)",0.359,,"x86_64, 4 cores"
