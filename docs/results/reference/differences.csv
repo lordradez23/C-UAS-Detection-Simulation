@@ -1,0 +1,18 @@
+scenario,variation,configuration,minus_variation,minus_configuration,measure,pairs,difference,low,high,p
+s1-single-inbound,as written,radar only,as written,all sensors,mean_gospa_m,4,3.122,2.704,3.54,0.1274
+s1-single-inbound,as written,radar only,as written,all sensors,missed_fraction,4,0.009669,0.001381,0.0221,0.2515
+s1-single-inbound,as written,radar only,as written,all sensors,false_track_samples,4,1,0,3,1.0000
+s1-single-inbound,as written,radar only,as written,all sensors,drone_continuity,4,-0.0152,-0.03441,-0.002336,0.2515
+s1-single-inbound,as written,radar only,as written,all sensors,horizontal_rmse_m,4,0.07031,-0.9656,1.106,1.0000
+s1-single-inbound,as written,radar only,as written,all sensors,horizontal_rmse_1_to_2_km_m,4,3.767,2.511,5.023,0.1274
+s1-single-inbound,as written,radar only,as written,all sensors,drones_called_drones,4,-1,-1,-1,0.1274
+s1-single-inbound,as written,radar only,as written,all sensors,alerts,4,-1,-1,-1,0.1274
+s1-single-inbound,as written,radar only,as written,all sensors,intruders_alerted,4,-1,-1,-1,0.1274
+s4-stop-and-hover,as written,radar only,as written,all sensors,mean_gospa_m,4,30.84,30.2,31.37,0.1274
+s4-stop-and-hover,as written,radar only,as written,all sensors,missed_fraction,4,0.4378,0.4365,0.4406,0.1274
+s4-stop-and-hover,as written,radar only,as written,all sensors,drone_continuity,4,-0.4477,-0.4506,-0.4463,0.1274
+s4-stop-and-hover,as written,radar only,as written,all sensors,horizontal_rmse_m,4,0.2811,-0.8865,1.449,0.7561
+s4-stop-and-hover,as written,radar only,as written,all sensors,horizontal_rmse_1_to_2_km_m,4,-1.02,-2.231,0.1904,0.3788
+s4-stop-and-hover,as written,radar only,as written,all sensors,drones_called_drones,4,-1,-1,-1,0.1274
+s4-stop-and-hover,as written,radar only,as written,all sensors,alerts,4,-1,-1,-1,0.1274
+s4-stop-and-hover,as written,radar only,as written,all sensors,intruders_alerted,4,-1,-1,-1,0.1274

@@ -1,0 +1,9 @@
+# A small experiment for checking an installation. It takes about a minute, and has to
+# give the same answers as docs/results/reference (tests/test_reference.py compares them).
+name: reference
+question: Does this computer reproduce the published numbers?
+seeds: {first: 80000, count: 4}
+scenarios: [s1-single-inbound, s4-stop-and-hover]
+configurations:
+  all sensors: {}
+  radar only: {fusion: {sensors: [radar-1]}, evidence: none}
