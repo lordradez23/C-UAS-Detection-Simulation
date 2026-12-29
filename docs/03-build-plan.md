@@ -56,6 +56,11 @@ Phase 2 also brought forward the nearest-neighbour tracker that Phase 4 needs as
 | 3 | Complete; loitering, evasive and terrain-following flight were added later | All 21 checked points match their equations to within 0.007; [full results](results/phase-3/README.md) |
 | 4 | Complete, with the gaps listed below | Association agrees with Stone Soup on a linear case; the consistency tests pass; [full results](results/phase-4/README.md) |
 | 5 | Complete, with the gaps listed below | Beats the motion-only baseline by 8.4 points (5.7 to 11.1) on unseen objects; [full results](results/phase-5/README.md) |
+| 6 | Complete, with the gap listed below | All decision-table cases pass; 0.15 false alerts per hour among birds (0.03 to 0.44); [full results](results/phase-6/README.md) |
+
+Phase 6 gap:
+
+- **SRS-PRF-06 is met only for drones that transmit** (99.2% within 10 s). Of drones that never transmit, 8.3% are alerted on that soon. All are alerted on eventually, after 24 s in the usual case.
 
 Phase 5 gaps:
 

@@ -4,7 +4,7 @@ Final-year project: *Design and Simulation of an Unauthorized UAV/Drone Detectio
 
 A physics-based, fully simulated multi-sensor system (radar, passive RF, acoustic, EO/IR) that detects, tracks and classifies small drones, decides whether each is authorised, and measures its own performance statistically. Detection only: no jamming, spoofing or interception.
 
-**Status:** Phases 0 to 5 of the [build plan](docs/03-build-plan.md) are complete. Drones and birds fly past four simulated sensors, among hills, buildings and weather. A tracker combines what all four sensors report, a classifier tells drones from birds and aircraft, and each recording is scored against the truth.
+**Status:** Phases 0 to 6 of the [build plan](docs/03-build-plan.md) are complete. Drones and birds fly past four simulated sensors, among hills, buildings and weather. A tracker combines what all four sensors report, a classifier tells drones from birds and aircraft, and each recording is scored against the truth. Drones that no approval covers raise an alert that states its reasons.
 
 | Result so far | Value |
 |---|---|
@@ -13,6 +13,8 @@ A physics-based, fully simulated multi-sensor system (radar, passive RF, acousti
 | False tracks in empty sky | None in 20 hours (95% interval up to 0.18 per hour) |
 | Horizontal error at 1–2 km | 3.2 m at 20 m/s, 3.8 m at 40 m/s |
 | Drone or bird, balanced accuracy after 10 s | 84.7% over all ranges, **short of the 90% target**; 91.5% or more up to 2 km |
+| False alerts, 44 birds and no drone | 0.15 per hour (95% interval 0.03 to 0.44); the limit is 1 |
+| Alert within 10 s of confirmation | 99.2% of transmitting drones; **8.3% of silent ones, short of the 90% target**, though all are alerted on later |
 | Trained on simulated echoes, tested on real ones from another radar | 77% to 90%, depending on the noise level assumed |
 
 The first four use all four sensors in clear air, without birds or obstructions, and with assumed sensor parameters. The [Phase 2 results](docs/results/phase-2/README.md) check the radar model itself.
@@ -30,6 +32,8 @@ No single sensor sees a drone in every situation, which is the case for combinin
 ![Accuracy against range for motion, radar signature and both](docs/results/phase-5/accuracy-vs-range.png)
 
 [Full Phase 5 results](docs/results/phase-5/README.md), including the missed target.
+
+[Full Phase 6 results](docs/results/phase-6/README.md): how alerts trade false alarms against delay, and which false identities are caught.
 
 ## Run it
 
@@ -61,7 +65,7 @@ uv run cuas run scenarios/s4-stop-and-hover.yaml --tracker radar-only
 uv run cuas run scenarios/s3-radio-silent.yaml --rf-silence absence
 ```
 
-Limit what the classifier may use (`motion`, `signature`, `both` or `none`), here with birds only:
+Limit what the classifier may use (`motion`, `signature`, `both` or `none`; by default it also uses radio), here with birds only:
 
 ```bash
 uv run cuas run scenarios/s5-birds-only.yaml --evidence motion
@@ -92,6 +96,7 @@ The tests also write `build/traceability.md`, which lists the tests covering eac
 | `s5-birds-only` | 44 birds and no drone |
 | `s6-through-a-flock` | A drone flying through a flock |
 | `s7-five-drones` | Five drones arriving together |
+| `s8-authorised-and-false` | An approved flight that strays, and a drone with a false identity |
 
 All share the site in `scenarios/common/`. Weather, terrain and sensor faults can be added to any of them.
 
