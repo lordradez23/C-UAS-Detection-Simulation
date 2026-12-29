@@ -58,6 +58,8 @@ Phase 2 also brought forward the nearest-neighbour tracker that Phase 4 needs as
 | 5 | Complete, with the gaps listed below | Beats the motion-only baseline by 8.4 points (5.7 to 11.2) on unseen objects; [full results](results/phase-5/README.md) |
 | 6 | Complete, with the gap listed below | All decision-table cases pass; 0.15 false alerts per hour among birds (0.03 to 0.44); [full results](results/phase-6/README.md) |
 | 7 | Complete, with the gaps listed below | H1 and H2 supported, H3 not; every one has an interval; [full results](results/phase-7/README.md) |
+| 8 | Complete | 20 drones tracked live in real time, 443 ms from detection to screen; [full results](results/phase-8/README.md) |
+| 9 | Frozen and audited; **rehearsal remains** | Every requirement checked in [Verification](05-verification.md) |
 
 Phase 7 gaps:
 
@@ -124,26 +126,15 @@ If time runs short, cut from the top. Each cut leaves a coherent project.
 
 ## 5. Defence demonstration
 
-A sequence chosen so each step shows a claim:
-
-1. **Quiet site with birds.** No alert. Shows the false-alarm problem being handled.
-2. **Authorised survey flight.** Identified and left alone, until it leaves its approved area.
-3. **Radio-silent intruder.** RF sees nothing; radar and camera carry the track. Emission-aware fusion is toggled off, then on.
-4. **Examiner's choice.** They disable a sensor or change the weather, live.
-5. **The evidence.** Move from the single run to the Monte Carlo result: one demo is an anecdote, the distribution is the finding.
+See the [demonstration guide](04-demonstration.md).
 
 ## 6. Questions to expect
 
-| Question | Where the answer comes from |
-|---|---|
-| Isn't this circular? You made the data. | PRD section 8; experiment E6; real-data test |
-| Why not just MATLAB? | SRS section 3.4: reproducibility without a licence, one codebase from physics to console; MATLAB is an optional cross-check |
-| Which parts did you write and which are libraries? | SRS section 3.4, "build or reuse" |
-| Where does it fail? | SRS section 2.4; results of E5 and E6 |
-| How would this move to real hardware? | Sensor adapters replace simulated sensors behind the same message contract; calibration and field validation would then be required |
+See the [defence questions](06-defence-questions.md).
 
-## 7. Immediate next steps
+## 7. What is left
 
-1. Take the PRD's five questions (section 10) to the supervisor.
-2. Literature check on emission-aware or non-cooperative-emitter track existence.
-3. Start Phase 0, which depends on neither.
+1. Install the project on the defence laptop and run `experiments/live_performance.py` there.
+2. Rehearse the demonstration, with Wi-Fi off, until it needs no notes.
+3. Answer the questions of section 3 aloud.
+4. Write the thesis. The results pages hold the tables, figures and limits for its chapters.

@@ -4,7 +4,7 @@ Final-year project: *Design and Simulation of an Unauthorized UAV/Drone Detectio
 
 A physics-based, fully simulated multi-sensor system (radar, passive RF, acoustic, EO/IR) that detects, tracks and classifies small drones, decides whether each is authorised, and measures its own performance statistically. Detection only: no jamming, spoofing or interception.
 
-**Status:** Phases 0 to 7 of the [build plan](docs/03-build-plan.md) are complete. Drones and birds fly past four simulated sensors, among hills, buildings and weather. A tracker combines what all four sensors report, a classifier tells drones from birds and aircraft, and each recording is scored against the truth. Drones that no approval covers raise an alert that states its reasons.
+**Status:** All phases of the [build plan](docs/03-build-plan.md) are built and measured. Two performance targets are missed; [Verification](docs/05-verification.md) lists every requirement. Drones and birds fly past four simulated sensors, among hills, buildings and weather. A tracker combines what all four sensors report, a classifier tells drones from birds and aircraft, and each recording is scored against the truth. Drones that no approval covers raise an alert that states its reasons.
 
 | Result so far | Value |
 |---|---|
@@ -41,6 +41,10 @@ No single sensor sees a drone in every situation, which is the case for combinin
 **[Full Phase 7 results](docs/results/phase-7/README.md)**: the three hypotheses, what each sensor adds, and where the system fails. Losing the radar, and vegetation moving faster than assumed, do the most harm:
 
 ![Extra error for each wrong assumption in two scenarios](docs/results/phase-7/wrong-assumptions.png)
+
+The operator console, here showing a drone that borrows an approved identity ([Phase 8 results](docs/results/phase-8/README.md)):
+
+![Console showing a drone with a false identity, its alert and the reasons for it](docs/results/phase-8/alert.png)
 
 ## Run it
 
@@ -140,4 +144,7 @@ All share the site in `scenarios/common/`. Weather, terrain and sensor faults ca
 | [Product requirements (PRD)](docs/01-PRD.md) | What is being built, for whom, what the research claim is |
 | [Requirements specification (SRS)](docs/02-SRS.md) | Exactly what it must do, the architecture, the models, how each requirement is tested |
 | [Build plan](docs/03-build-plan.md) | The order of work, exit criteria, what to cut, defence preparation |
+| [Demonstration guide](docs/04-demonstration.md) | What to show in ten minutes, step by step |
+| [Verification](docs/05-verification.md) | Every requirement: met or missed, and the evidence |
+| [Defence questions](docs/06-defence-questions.md) | Likely questions, with short answers |
 | [Feasibility budget](docs/analysis/feasibility.py) | The arithmetic behind the performance targets: `python3 docs/analysis/feasibility.py` |
