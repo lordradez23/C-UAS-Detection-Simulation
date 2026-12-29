@@ -1,5 +1,6 @@
 """Runs a scenario through the simulator and the tracker, and records everything."""
 
+import hashlib
 import json
 import platform
 import subprocess
@@ -11,8 +12,17 @@ from typing import Protocol
 import numpy as np
 
 from cuas import __version__
-from cuas.contracts import SCHEMA_VERSION, Plot, SensorSite, SensorStatus, Track
-from cuas.detect.cueing import choose_cues
+from cuas.contracts import (
+    SCHEMA_VERSION,
+    Plot,
+    SensorSite,
+    SensorStatus,
+    Signature,
+    SignatureReport,
+    Track,
+)
+from cuas.detect.classifier import Classifier, Evidence
+from cuas.detect.cueing import DwellPlanner, choose_cues
 from cuas.detect.fusion import FusionSettings, FusionTracker
 from cuas.detect.tracker import NearestNeighbourTracker, TrackerSettings
 from cuas.eventlog import EventLog
@@ -21,7 +31,9 @@ from cuas.sim.simulator import Simulator
 
 EVENTS_FILE = "events.jsonl"
 MANIFEST_FILE = "manifest.json"
+SIGNATURES_FILE = "signatures.npy"
 CUE_PERIOD_S = 0.5
+DWELL_PERIOD_S = 1.0
 
 Settings = FusionSettings | TrackerSettings  # the type chooses the tracker
 
@@ -60,15 +72,25 @@ def _make_tracker(scenario: Scenario, sites: list[SensorSite], settings: Setting
     return NearestNeighbourTracker(sites, settings)
 
 
-def _simulate(scenario: Scenario, sites: list[SensorSite], tracker: Tracker, log: EventLog) -> None:
+def _simulate(
+    scenario: Scenario,
+    sites: list[SensorSite],
+    tracker: Tracker,
+    classifier: Classifier,
+    log: EventLog,
+) -> list[Signature]:
     """Deliver reports as they arrive; sample truth and tracks at regular times.
 
     A sample at time t uses only reports that had arrived by t, so tracking error
-    includes the effect of sensor delay.
+    includes the effect of sensor delay. Returns every radar signature, in the order
+    of the recorded reports about them.
     """
     simulator = Simulator(scenario)
+    planner = DwellPlanner(sites)
+    signatures: list[Signature] = []
     sample_every = round(scenario.report_period_s / scenario.step_s)
     cue_every = max(1, round(CUE_PERIOD_S / scenario.step_s))
+    dwell_every = max(1, round(DWELL_PERIOD_S / scenario.step_s))
     lost: tuple[str, ...] = ()
     for step in range(simulator.steps + 1):
         for report in simulator.advance():
@@ -78,25 +100,57 @@ def _simulate(scenario: Scenario, sites: list[SensorSite], tracker: Tracker, log
             tracker.receive(report.status, report.plots)
         now = simulator.time
         tracker.advance(now)
+        for signature in simulator.signatures():
+            opinion = classifier.observe(signature)
+            planner.done(signature.track_id, signature.measured_at)
+            signatures.append(signature)
+            log.append(
+                SignatureReport(
+                    sensor_id=signature.sensor_id,
+                    track_id=signature.track_id,
+                    measured_at=signature.measured_at,
+                    arrived_at=signature.arrived_at,
+                    sha256=hashlib.sha256(signature.power_db.tobytes()).hexdigest(),
+                    class_probabilities=opinion,
+                )
+            )
+        sampling = step % sample_every == 0
+        tracks: list[Track] = []
+        if sampling or step % cue_every == 0 or step % dwell_every == 0:
+            tracks = classifier.classify(tracker.tracks_at(now))
+        if classifier.wants_signatures and step % dwell_every == 0:
+            simulator.dwell(planner.requests(tracks))
         if step % cue_every == 0:
-            for cue in choose_cues(sites, tracker.tracks_at(now)):
+            for cue in choose_cues(sites, tracks):
                 simulator.cue(cue)
                 log.append(cue)
-        if step % sample_every == 0:
+        if sampling:
             log.append({"type": "sample", "time": now})
             for truth in simulator.world.truth(now):
                 log.append(truth)
-            for track in tracker.tracks_at(now):
+            for track in tracks:
                 log.append(track)
             if isinstance(tracker, FusionTracker):
                 coverage = tracker.coverage_at(now)
                 if coverage.lost != lost:
                     lost = coverage.lost
                     log.append(coverage)
+    return signatures
 
 
-def run(scenario: Scenario, directory: Path, settings: Settings | None = None) -> RunResult:
-    """Run into ``directory``, which must not already hold a run."""
+def run(
+    scenario: Scenario,
+    directory: Path,
+    settings: Settings | None = None,
+    evidence: Evidence = Evidence.BOTH,
+    *,
+    keep_signatures: bool = False,
+) -> RunResult:
+    """Run into ``directory``, which must not already hold a run.
+
+    ``evidence`` is what the classifier may use. ``keep_signatures`` also saves every
+    long radar dwell, whole decibels as int8, one per ``signature`` event.
+    """
     directory.mkdir(parents=True, exist_ok=True)
     if any((directory / name).exists() for name in (EVENTS_FILE, MANIFEST_FILE)):
         raise FileExistsError(f"{directory} already contains a run")
@@ -117,10 +171,15 @@ def run(scenario: Scenario, directory: Path, settings: Settings | None = None) -
         "schema_version": SCHEMA_VERSION,
         "scenario": scenario.model_dump(mode="json"),
         "tracker": {"type": type(settings).__name__, **asdict(settings)},
+        "classifier": {"evidence": evidence},
     }
     with EventLog(directory / EVENTS_FILE) as log:
         log.append(header)
-        _simulate(scenario, sites, _make_tracker(scenario, sites, settings), log)
+        tracker = _make_tracker(scenario, sites, settings)
+        signatures = _simulate(scenario, sites, tracker, Classifier(evidence), log)
+    if keep_signatures:
+        power = np.array([s.power_db for s in signatures])
+        np.save(directory / SIGNATURES_FILE, np.clip(np.round(power), -20, 100).astype(np.int8))
 
     # Environment details stay out of the hashed log so they cannot disguise or fake a change.
     manifest = {

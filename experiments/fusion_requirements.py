@@ -18,6 +18,7 @@ from common import ROOT, write_table
 from radar_validation import S1, poisson_interval, wilson, with_target
 
 from cuas.contracts import Track
+from cuas.detect.classifier import Evidence
 from cuas.detect.fusion import FusionSettings
 from cuas.evaluate.report import score
 from cuas.eventlog import read_events
@@ -35,7 +36,12 @@ def approach(job: tuple[int, int]) -> tuple[float, float, float, float]:
     speed, seed = job
     scenario = with_target(speed, 5000.0, 0.0, round(3000 / speed))
     with tempfile.TemporaryDirectory() as folder:
-        run(scenario.model_copy(update={"seed": seed}), Path(folder), FusionSettings())
+        run(
+            scenario.model_copy(update={"seed": seed}),
+            Path(folder),
+            FusionSettings(),
+            Evidence.NONE,
+        )
         path = Path(folder) / EVENTS_FILE
         result = score(path)
         nees = []
@@ -60,7 +66,7 @@ def approach(job: tuple[int, int]) -> tuple[float, float, float, float]:
 def false_tracks(seed: int) -> int:
     scenario = S1.model_copy(update={"targets": (), "duration_s": 3600.0, "seed": seed})
     with tempfile.TemporaryDirectory() as folder:
-        run(scenario, Path(folder), FusionSettings())
+        run(scenario, Path(folder), FusionSettings(), Evidence.NONE)
         return score(Path(folder) / EVENTS_FILE).false_tracks
 
 

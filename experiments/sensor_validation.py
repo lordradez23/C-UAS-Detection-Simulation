@@ -18,6 +18,7 @@ from common import BLUE, INK, MUTED, ORANGE, ROOT, save, style, write_table
 from scipy.optimize import brentq
 
 from cuas.contracts import SensorKind
+from cuas.detect.classifier import Evidence
 from cuas.detect.tracker import TrackerSettings
 from cuas.eventlog import read_events
 from cuas.geometry import observe
@@ -150,7 +151,7 @@ def plot_curves(results: dict[SensorKind, list[float]]) -> None:
 def detection_times(scenario: Scenario) -> dict[SensorKind, list[float]]:
     """When each kind of sensor reported something in the drone's true direction."""
     with tempfile.TemporaryDirectory() as folder:
-        run(scenario, Path(folder), TrackerSettings())
+        run(scenario, Path(folder), TrackerSettings(), Evidence.NONE)
         events = list(read_events(Path(folder) / EVENTS_FILE))
     world = World(scenario)
     positions = {s.id: np.array(s.position) for s in scenario.sensors}

@@ -1,9 +1,14 @@
+from pathlib import Path
+
 import numpy as np
 import pytest
 
 from cuas.contracts import ObjectClass, SensorSite, Signature, Track, TrackStatus
 from cuas.detect.classifier import Classifier, Evidence, Pooling, log_evidence, pool
 from cuas.detect.cueing import DwellPlanner
+from cuas.evaluate.identity import identify
+from cuas.population import random_traffic
+from cuas.runner import EVENTS_FILE, SIGNATURES_FILE, run
 from cuas.scenario import Platform, Radar, Scenario
 from cuas.sim.shapes import random_shape
 from cuas.sim.signal import signature_power, synthesise
@@ -116,3 +121,23 @@ def test_dwells_are_shared_out(reference: Scenario) -> None:
     assert favourite(1) == 2
     planner.done(2, 1)
     assert favourite(8) == 1
+
+
+@pytest.mark.req("SRS-CLS-01", "SRS-CLS-04")
+def test_random_traffic_is_classified_and_recorded(tmp_path: Path, reference: Scenario) -> None:
+    """A seed far from any used in training. Most birds and drones should be named rightly."""
+    scenario = random_traffic(reference, seed=77, duration_s=40.0)
+    assert scenario == random_traffic(reference, seed=77, duration_s=40.0)
+    assert Scenario.model_validate(scenario.model_dump()) == scenario
+    run(scenario, tmp_path, keep_signatures=True)
+    found = [s for s in identify(tmp_path / EVENTS_FILE) if (s.confirmed_s or 0) >= 10]
+    right = [
+        max(s.track.class_probabilities, key=lambda c: s.track.class_probabilities[c])
+        == s.object_class
+        for s in found
+    ]
+    assert len(right) > 50
+    assert np.mean(right) > 0.6
+    saved = np.load(tmp_path / SIGNATURES_FILE)
+    text = (tmp_path / EVENTS_FILE).read_text(encoding="utf-8")
+    assert len(saved) == text.count('"type":"signature"') > 50

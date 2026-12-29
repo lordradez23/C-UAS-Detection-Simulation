@@ -20,6 +20,7 @@ import numpy as np
 from common import BLUE, INK, MUTED, ORANGE, ROOT, read_table, save, style, write_table
 from scipy.stats import t as student
 
+from cuas.detect.classifier import Evidence
 from cuas.detect.fusion import Association, FusionSettings, RfSilence
 from cuas.detect.tracker import TrackerSettings
 from cuas.evaluate.report import score
@@ -59,7 +60,7 @@ def one(job: Job) -> list[object]:
     scenario = load_scenario(ROOT / f"scenarios/{scenario_name}.yaml")
     with tempfile.TemporaryDirectory() as folder:
         settings = (TRACKERS | VARIANTS)[tracker]
-        run(scenario.model_copy(update={"seed": seed}), Path(folder), settings)
+        run(scenario.model_copy(update={"seed": seed}), Path(folder), settings, Evidence.NONE)
         result = score(Path(folder) / EVENTS_FILE).as_dict()
     return [scenario_name, tracker, seed, *(result[m] for m in MEASURES)]
 

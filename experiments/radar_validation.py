@@ -19,6 +19,7 @@ from common import BLUE, INK, MUTED, ORANGE, ROOT, read_table, save, style, writ
 from matplotlib.colors import LinearSegmentedColormap
 from scipy.stats import chi2, norm
 
+from cuas.detect.classifier import Evidence
 from cuas.detect.tracker import TrackerSettings
 from cuas.evaluate.report import score
 from cuas.rng import stream
@@ -92,7 +93,7 @@ def confirmation_range(job: tuple[int, int]) -> float:
     duration = round(3000 / speed)
     scenario = with_target(speed, 5000.0, 0.0, duration).model_copy(update={"seed": seed})
     with tempfile.TemporaryDirectory() as folder:
-        run(scenario, Path(folder), TrackerSettings())
+        run(scenario, Path(folder), TrackerSettings(), Evidence.NONE)
         return score(Path(folder) / EVENTS_FILE).first_confirmed_range_m or 0.0
 
 
@@ -102,7 +103,7 @@ def false_tracks(seed: int) -> int:
         update={"targets": (), "sensors": S1.sensors[:1], "duration_s": 3600.0, "seed": seed}
     )
     with tempfile.TemporaryDirectory() as folder:
-        run(scenario, Path(folder), TrackerSettings())
+        run(scenario, Path(folder), TrackerSettings(), Evidence.NONE)
         return score(Path(folder) / EVENTS_FILE).false_tracks
 
 
