@@ -106,6 +106,7 @@ def _simulate(
             for identity in report.identities:
                 log.append(identity)
             tracker.receive(report.status, report.plots)
+            classifier.hear(report.status, report.plots)
             assessor.receive(report.status, report.identities)
         now = simulator.time
         tracker.advance(now)
@@ -158,7 +159,7 @@ def run(
     scenario: Scenario,
     directory: Path,
     settings: Settings | None = None,
-    evidence: Evidence = Evidence.BOTH,
+    evidence: Evidence = Evidence.ALL,
     *,
     keep_signatures: bool = False,
 ) -> RunResult:
@@ -194,7 +195,7 @@ def run(
     with EventLog(directory / EVENTS_FILE) as log:
         log.append(header)
         tracker = _make_tracker(scenario, sites, settings)
-        signatures = _simulate(scenario, sites, tracker, Classifier(evidence), log)
+        signatures = _simulate(scenario, sites, tracker, Classifier(evidence, sites), log)
     if keep_signatures:
         power = np.array([s.power_db for s in signatures])
         np.save(directory / SIGNATURES_FILE, np.clip(np.round(power), -20, 100).astype(np.int8))

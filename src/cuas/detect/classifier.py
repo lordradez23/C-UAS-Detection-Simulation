@@ -1,10 +1,11 @@
 """Decides what each track is: drone, bird, aircraft or, for now, unknown.
 
-Two kinds of evidence are weighed, each as how much likelier it makes one class than
+Three kinds of evidence are weighed, each as how much likelier it makes one class than
 an even guess:
 
 * motion: how the track has moved over its last 20 seconds;
-* signature: rotors or wingbeats seen in long radar dwells, added up over dwells.
+* signature: rotors or wingbeats seen in long radar dwells, added up over dwells;
+* radio: whether a control link is heard from its direction.
 
 "Unknown" is a fourth possibility for which the evidence says nothing either way. It
 starts certain and shrinks once something else explains the evidence better. Every
@@ -19,9 +20,10 @@ from enum import StrEnum
 
 import numpy as np
 
-from cuas.contracts import ObjectClass, Signature, Track
+from cuas.contracts import ObjectClass, Plot, SensorSite, SensorStatus, Signature, Track
 from cuas.detect.features import MOTION_FEATURES, motion_features
 from cuas.detect.models import CLASSES, FOLDER, load_forest, load_network, softmax
+from cuas.detect.radio import RadioEvidence
 from cuas.geometry import Array
 
 HISTORY = 20  # samples, one a second
@@ -31,7 +33,8 @@ FORGET_S = 30.0  # state of a track not seen for this long is discarded
 
 
 class Evidence(StrEnum):
-    BOTH = "both"
+    ALL = "all"
+    BOTH = "both"  # motion and signature, without radio
     MOTION = "motion"
     SIGNATURE = "signature"
     NONE = "none"
@@ -53,18 +56,22 @@ class Pooling:
 
 def load_pooling(evidence: Evidence) -> Pooling:
     fitted = json.loads((FOLDER / "pooling.json").read_text(encoding="utf-8"))
-    return Pooling(**fitted[evidence])
+    # Radio evidence comes from a stated model of the receiver, so it needs no fitting.
+    return Pooling(**fitted[Evidence.BOTH if evidence is Evidence.ALL else evidence])
 
 
-def pool(motion: Array | None, signature: Array, dwells: float, weights: Pooling) -> Array:
+def pool(
+    motion: Array | None, signature: Array, dwells: float, weights: Pooling, radio: float = 0.0
+) -> Array:
     """Probabilities of each class and, last, of unknown.
 
     ``motion`` holds class probabilities, or is None if not available; ``signature`` is
-    the sum of log evidence over ``dwells`` dwells.
+    the sum of log evidence over ``dwells`` dwells; ``radio`` is log evidence for a drone.
     """
     score = weights.signature * signature / (1 + weights.repeat * max(dwells - 1, 0))
     if motion is not None:
         score = score + weights.motion * log_evidence(motion)
+    score = score + radio * np.array([c is ObjectClass.DRONE for c in CLASSES])
     prior = np.log([(1 - UNKNOWN_PRIOR) / len(CLASSES)] * len(CLASSES) + [UNKNOWN_PRIOR])
     return softmax(prior + np.append(score, 0.0))
 
@@ -81,12 +88,14 @@ class _Memory:
     dwells: float = 0.0  # faded like the evidence itself
     last_seen: float = 0.0
     motion: Array | None = None
+    drone_chance: float = 0.0  # as last judged
 
 
 class Classifier:
-    def __init__(self, evidence: Evidence = Evidence.BOTH) -> None:
+    def __init__(self, evidence: Evidence = Evidence.ALL, sites: Sequence[SensorSite] = ()) -> None:
         self._evidence = evidence
         self._memory: dict[int, _Memory] = {}
+        self._radio = RadioEvidence(sites if evidence is Evidence.ALL else ())
         if evidence is Evidence.NONE:
             return
         self._motion_model = load_forest("motion", MOTION_FEATURES)
@@ -95,7 +104,11 @@ class Classifier:
 
     @property
     def wants_signatures(self) -> bool:
-        return self._evidence in (Evidence.BOTH, Evidence.SIGNATURE)
+        return self._evidence in (Evidence.ALL, Evidence.BOTH, Evidence.SIGNATURE)
+
+    def hear(self, status: SensorStatus, plots: Sequence[Plot]) -> None:
+        """Take in a sensor report. Only those of radio receivers matter here."""
+        self._radio.receive(status, plots)
 
     def observe(self, signature: Signature) -> dict[ObjectClass, float]:
         """Use one long dwell. Returns what it alone suggests."""
@@ -123,13 +136,16 @@ class Classifier:
             opinions = self._motion_model(np.array([motion_features(m.history) for m in due]))
             for memory, opinion in zip(due, opinions, strict=True):
                 memory.motion = opinion
+        self._radio.update(tracks, [self._memory[t.track_id].drone_chance for t in tracks])
         return [self._judge(track) for track in tracks]
 
     def _judge(self, track: Track) -> Track:
         memory = self._memory[track.track_id]
-        if memory.motion is None and memory.dwells == 0:
+        radio = self._radio.log_evidence(track.track_id)
+        if memory.motion is None and memory.dwells == 0 and radio == 0:
             return track  # no evidence yet: unknown
-        probabilities = pool(memory.motion, memory.signature, memory.dwells, self._pooling)
+        probabilities = pool(memory.motion, memory.signature, memory.dwells, self._pooling, radio)
+        memory.drone_chance = float(probabilities[CLASSES.index(ObjectClass.DRONE)])
         return track.model_copy(update={"class_probabilities": _labelled(probabilities)})
 
 

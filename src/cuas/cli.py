@@ -47,8 +47,9 @@ def _parser() -> argparse.ArgumentParser:
         "--evidence",
         type=Evidence,
         choices=list(Evidence),
-        default=Evidence.BOTH,
-        help="what the classifier may use: motion, long radar dwells or both (default)",
+        default=Evidence.ALL,
+        help="what the classifier may use: motion, signature (long radar dwells), both, "
+        "all (default; both and radio) or none",
     )
 
     report = commands.add_parser("report", help="score a recorded run again")
