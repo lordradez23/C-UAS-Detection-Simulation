@@ -58,7 +58,7 @@ Phase 2 also brought forward the nearest-neighbour tracker that Phase 4 needs as
 | 5 | Complete, with the gaps listed below | Beats the motion-only baseline by 8.4 points (5.7 to 11.2) on unseen objects; [full results](results/phase-5/README.md) |
 | 6 | Complete, with the gap listed below | All decision-table cases pass; 0.15 false alerts per hour among birds (0.03 to 0.44); [full results](results/phase-6/README.md) |
 | 7 | Complete, with the gaps listed below | H1 and H2 supported, H3 not; every one has an interval; [full results](results/phase-7/README.md) |
-| 8 | Complete | 20 drones tracked live in real time, 443 ms from detection to screen; [full results](results/phase-8/README.md) |
+| 8 | Complete | 20 drones tracked live in real time, under 400 ms from detection to screen; [full results](results/phase-8/README.md) |
 | 9 | Frozen and audited; **rehearsal remains** | Every requirement checked in [Verification](05-verification.md) |
 
 Phase 7 gaps:

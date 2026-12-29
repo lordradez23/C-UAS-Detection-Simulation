@@ -20,15 +20,17 @@ Reproduce with `uv run python experiments/live_performance.py` (about 2 minutes,
 
 | Requirement | Target | Result | Met? |
 |---|---|---|---|
-| Batch speed, scenario S1, one core (SRS-NFR-03) | 10 times real time | 30 times | **Yes** |
+| Batch speed, scenario S1, one core (SRS-NFR-03) | 10 times real time | 34 to 45 times | **Yes** |
 | 20 drones at once in real time (SRS-NFR-04) | Never behind real time | Never late; all 20 tracked | **Yes** |
-| Radar detection to screen, 95th percentile (SRS-NFR-05) | At most 500 ms | 443 ms (median 359 ms) | **Yes, narrowly** |
+| Radar detection to screen, 95th percentile (SRS-NFR-05) | At most 500 ms | 373, 381 and 398 ms (median at most 338 ms) | **Yes** |
 
-Most of the delay is deliberate. The tracker waits 200 ms so that late reports from other sensors are handled in the right order. [Table](performance.csv)
+Most of the delay is deliberate. The tracker waits 200 ms so that late reports from other sensors are handled in the right order. Three runs were made; the [table](performance.csv) holds the last.
+
+An earlier version refreshed the page 10 times a second and needed 443 ms here. It was also run on a Windows laptop (Intel i5-1145G7, 4 cores), with other programs open: 18.7 times real time, 20 drones without falling behind, and 459 ms. The page is now refreshed 20 times a second. This changes only the display, not the simulation or any result.
 
 ## Limits
 
 - **These speeds belong to the computer they were measured on**, a 4-core 2.3 GHz server. Run the script again on the laptop used for the defence: the requirement is about that computer.
 - The delay is measured until the picture reaches the browser. Drawing it adds a little more.
-- One run each, so there is no confidence interval.
+- Three runs show roughly how much the delay varies, but are too few for a confidence interval.
 - No operator has tested the console, so nothing here shows that it is easy to use.

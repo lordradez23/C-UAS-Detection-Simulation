@@ -67,9 +67,9 @@ PRF-01, 02 and 04 are in [Phase 4](results/phase-4/README.md), PRF-05 in [Phase 
 |---|---|---|
 | NFR-01 Same input, same recording | Met | Test, in separate processes with different numbers of processor threads |
 | NFR-02 Detection cannot read the truth | Met | Tests, and an import check in CI |
-| NFR-03 Batch 10 times faster than real time | Met | Test; 30 times in [Phase 8](results/phase-8/README.md) |
+| NFR-03 Batch 10 times faster than real time | Met | Test; at least 34 times in [Phase 8](results/phase-8/README.md) |
 | NFR-04 20 targets live in real time | Met on the computer used | [Phase 8](results/phase-8/README.md). **Repeat it on the defence laptop** |
-| NFR-05 Detection to screen within 500 ms | Met on the computer used, narrowly | 443 ms, [Phase 8](results/phase-8/README.md). **Repeat it on the defence laptop** |
+| NFR-05 Detection to screen within 500 ms | Met on the computer used | 373 to 398 ms in three runs, [Phase 8](results/phase-8/README.md). **Repeat it on the defence laptop** |
 | NFR-06 Works without internet | Met | Test; the page requested nothing from outside while running |
 | NFR-07 85% branch coverage, strict types (Should) | Met | 98% overall; every sensor, tracking and decision module above 90%. CI enforces 85% overall and strict types |
 | NFR-08 New sensor without changing association or existence (Should) | Met | Inspection: the tracker asks each sensor's belief class for its geometry, detection probability and false-alarm density |
