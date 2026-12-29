@@ -99,7 +99,7 @@ class Track(Message):
     status: TrackStatus
     state: tuple[float, float, float, float, float, float]
     covariance: Matrix
-    existence: Probability | None = None  # None until the tracker estimates it (Phase 4)
+    existence: Probability | None = None  # None if the tracker does not estimate it
     emission: Probability | None = None
     class_probabilities: dict[ObjectClass, Probability]
     sensor_ids: tuple[str, ...]
@@ -168,6 +168,16 @@ class SensorStatus(Message):
     coverage_m: Annotated[float, Field(gt=0)]
     # Azimuth and elevation in radians, for a sensor that must be aimed.
     pointing: tuple[float, float] | None = None
+
+
+class CoverageReport(Message):
+    """Which sensors the tracker can rely on. Sent when that changes (SRS-TRK-07)."""
+
+    type: Literal["coverage"] = "coverage"
+    time: Time
+    working: tuple[str, ...]
+    lost: tuple[str, ...]
+    detection_range_m: Annotated[float, Field(ge=0)]  # furthest a new target can be found
 
 
 class Cue(Message):
