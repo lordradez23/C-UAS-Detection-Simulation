@@ -197,6 +197,50 @@ def test_drone_that_stops_is_kept_because_radar_should_not_see_it() -> None:
     assert track.sensor_ids == ("rf",)
 
 
+def escapes(time: float) -> State:
+    """Doubles back so sharply at 15 s that its track cannot follow."""
+    if time < 15:
+        return (0.0, 2000.0 - 15 * time, 100.0, 0.0, -15.0, 0.0)
+    return (0.0, 1800.0 + 15 * (time - 15), 100.0, 0.0, 15.0, 0.0)
+
+
+@pytest.mark.parametrize("succession", [True, False])
+@pytest.mark.req("SRS-TRK-01", "SRS-TRK-03")
+def test_drone_that_escapes_its_track_leaves_no_phantom_behind(succession: bool) -> None:
+    fusion = tracker(succession=succession)
+    feed(fusion, range(15), path=escapes)
+    number = only(fusion.tracks_at(14.5)).track_id
+    feed(fusion, range(15, 40), path=escapes)
+    tracks = fusion.tracks_at(39.5)
+    if not succession:  # the old track "hovers" where the drone turned, kept by its radio
+        assert len(tracks) == 2
+        return
+    track = only(tracks)
+    assert track.track_id == number
+    assert track.emission is not None and track.emission > 0.9
+    assert math.dist(track.state[:3], escapes(39.5)[:3]) < 20
+
+
+@pytest.mark.req("SRS-TRK-01", "SRS-TRK-05")
+def test_drone_passing_a_hovering_one_does_not_replace_it() -> None:
+    fusion = tracker()
+    feed(fusion, range(15), path=stops)
+    feed(fusion, range(15, 35), path=stops, radar=False)
+    hovering = only(fusion.tracks_at(34.5)).track_id
+
+    def passes(time: float) -> State:
+        return (0.0, 2200.0 - 15 * (time - 35), 160.0, 0.0, -15.0, 0.0)
+
+    for time in range(35, 45):
+        fusion.receive(status(SensorKind.RADAR, time), [plot(SensorKind.RADAR, time, passes(time))])
+        both = [plot(SensorKind.RF, time, path(time)) for path in (stops, passes)]
+        fusion.receive(status(SensorKind.RF, time), both)
+        fusion.advance(time + 0.5)
+    tracks = fusion.tracks_at(44.5)
+    assert len(tracks) == 2
+    assert hovering in {t.track_id for t in tracks if math.dist(t.state[:3], stops(45)[:3]) < 60}
+
+
 @pytest.mark.req("SRS-TRK-01")
 def test_drone_that_vanishes_is_dropped() -> None:
     fusion = tracker()

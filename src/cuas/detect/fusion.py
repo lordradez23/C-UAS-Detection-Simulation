@@ -62,6 +62,7 @@ class FusionSettings:
     association: Association = Association.JPDA
     rf_silence: RfSilence = RfSilence.EMISSION
     sensors: tuple[str, ...] | None = None  # ids to use; all of them if None
+    succession: bool = True  # let a new track take over from one the radar has lost
     buffer_s: float = 0.2  # how long to wait for late reports before using a moment's data
 
     gate_sigma: float = 6.0  # quick test on each axis, before the exact one
@@ -78,6 +79,8 @@ class FusionSettings:
     confirm_window: int = 5
     confirm_existence: float = 0.9
     show_existence: float = 0.5  # confirmed tracks below this are kept but not reported
+    succession_speed_mps: float = 30.0  # the fastest that drone is assumed to have flown
+    succession_bearing_deg: float = 5.0
     drop_existence: float = 0.05
     max_existence: float = 0.999
     show_position_sigma_m: float = 100.0  # vaguer than this is no use to an operator
@@ -351,14 +354,59 @@ class FusionTracker:
         s, t = self._settings, self._tracks
         hits = t.hits.sum(axis=1)
         ready = (t.ids == 0) & (hits >= s.confirm_hits) & (t.existence >= s.confirm_existence)
+        t = self._succeed(np.flatnonzero(ready)) if s.succession else t
         ids = t.ids.copy()
-        for row in np.flatnonzero(ready):
+        for row in np.flatnonzero(ready & (ids == 0)):
             ids[row] = self._next_id
             self._next_id += 1
         misses = np.minimum(t.scans, s.confirm_window) - hits
         hopeful = misses <= s.confirm_window - s.confirm_hits + 1
-        t = replace(t, ids=ids).keep((ids > 0) | hopeful)
+        t = replace(t, ids=ids).keep((ids > 0) | (hopeful & (ids == 0)))
         self._tracks = t.keep(~_duplicates(t))
+
+    def _succeed(self, ready: IntArray) -> _Tracks:
+        """Let a track about to be confirmed continue one that only the radio still holds.
+
+        A drone that turns sharply can escape its track and start a new one. The old track
+        would then live on as a hovering drone, which the radar cannot see, fed by the
+        radio bearing of the drone that left it. Both are taken for one drone if
+
+        * the radar lost the old one lately, and never saw both in one scan;
+        * the drone could have flown from one to the other since;
+        * both lie in the direction in which the drone is being heard.
+
+        The old number and what is known of its transmissions pass to the new track.
+        """
+        s, t = self._settings, self._tracks
+        if not len(ready):
+            return t
+        radar = [self._column[k] for k, b in self._beliefs.items() if b.can_start_tracks]
+        radio = [k for k, site in self._sites.items() if site.sensor_kind is SensorKind.RF]
+        if not radio:
+            return t
+        heard = self._time - t.seen[:, [self._column[k] for k in radio]].max(axis=1) <= 3.0
+        gone = self._time - t.seen[:, radar].max(axis=1)
+        place = np.einsum("nm,nmi->ni", t.weights, t.mean)[:, :3]
+        away = place - np.array(self._sites[radio[0]].position)
+        bearing = np.arctan2(away[:, 0], away[:, 1])
+        ids, emission, seen = t.ids.copy(), t.emission.copy(), t.seen.copy()
+        for new in ready:
+            distance = np.linalg.norm(place - place[new], axis=1)
+            turn = np.abs(wrap_angle(bearing - bearing[new]))
+            lost = np.flatnonzero(
+                (ids > 0)
+                & heard
+                & (gone <= s.forget_after_s)
+                & ~(t.hits & t.hits[new]).any(axis=1)
+                & (distance <= s.succession_speed_mps * gone)
+                & (turn <= np.radians(s.succession_bearing_deg))
+            )
+            if len(lost):
+                old = lost[np.argmin(distance[lost])]
+                ids[new], emission[new] = ids[old], t.emission[old]
+                seen[new] = np.maximum(seen[new], seen[old])
+                ids[old] = -1  # removed by the caller
+        return replace(t, ids=ids, emission=emission, seen=seen)
 
     def _start(
         self, sensor_id: str, measured: Array, noise: Array, density: Array, unexplained: Array
