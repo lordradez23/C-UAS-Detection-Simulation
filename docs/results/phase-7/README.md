@@ -119,7 +119,7 @@ This is the second round. In the first (seeds 70000 onwards), S8 was about 26 m 
 
 The cause was a phantom. When a drone escaped its track in a sharp turn, a new track started on it. The old one stayed alive as an apparently hovering drone, kept going by the radio bearing that now belonged to the new track.
 
-The tracker now lets a new track **take over** from an old one that only the radio still supports, if a drone could have flown between them (SRS A.7). It was tuned on development seeds, and all experiments were then repeated on seeds never used before. The hypothesis tests were not changed.
+The tracker now lets a new track **take over** from an old one that only the radio still supports, if a drone could have flown between them (SRS A.7). It was tuned on development seeds, and all experiments were then repeated on seeds never used before. The hypothesis tests were not changed. The list of alert rules tried in E4 was made longer, because motion alone met the detection rate even at its strictest rule. That was decided from tuning runs, before any evaluation run of E4 was looked at.
 
 | Error in the second round | Without the repair | With it | Difference |
 |---|---|---|---|
