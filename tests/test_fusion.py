@@ -1,11 +1,14 @@
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Any
 
 import numpy as np
 import pytest
+from scipy.stats import chi2
 
 from cuas.contracts import Plot, SensorHealth, SensorKind, SensorSite, SensorStatus, Track
+from cuas.detect import motion
+from cuas.detect.ekf import transition
 from cuas.detect.fusion import Association, FusionSettings, FusionTracker, RfSilence
 from cuas.geometry import observe
 from cuas.terrain import Building, Terrain
@@ -264,3 +267,51 @@ def test_unused_sensors_have_no_effect() -> None:
     other = tracker(sensors=("radar",))
     feed(other, range(10), rf=False)
     assert alone.tracks_at(10) == other.tracks_at(10)
+
+
+@pytest.fixture
+def steady_only(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Reduce the three motion models to one, so that chi-square bounds apply exactly."""
+    monkeypatch.setattr(motion, "INITIAL_WEIGHTS", np.array([1.0, 1e-9, 1e-9]))
+    monkeypatch.setattr(motion, "_RATES", np.full((3, 3), 1e-9) - np.eye(3) * 1e-9)
+    motion._models.cache_clear()
+    yield
+    motion._models.cache_clear()
+
+
+@pytest.mark.req("SRS-PRF-07", "SRS-TRK-04")
+@pytest.mark.usefixtures("steady_only")
+def test_fused_uncertainty_is_honest_when_models_match() -> None:
+    """Radar and RF at different times, with misses; errors must match the covariance."""
+    rng = np.random.default_rng(11)
+    runs, steps = 120, 16
+    f, q = transition(0.5, motion.STEADY_DENSITY)
+    root = np.linalg.cholesky(q)
+    nees = []
+    for _ in range(runs):
+        # Start as the tracker assumes: unknown sideways speed and a modest climb.
+        start = np.array([800.0, 2300.0, 150.0]) - [0, 0, 10]
+        unit = start / np.linalg.norm(start)
+        across = rng.normal(0, [20, 20, 4])
+        velocity = -20 * unit + across - (across @ unit) * unit
+        state = np.concatenate([start + np.array([0, 0, 10]), velocity])
+        fusion = tracker()
+        for half in range(2 * steps):
+            kind = SensorKind.RF if half % 2 else SensorKind.RADAR
+            time = half / 2
+            x, y, z, vx, vy, vz = state.tolist()
+            found = plot(kind, time, (x, y, z, vx, vy, vz))
+            noisy = np.array(found.measurement) + rng.normal(0, SIGMA[kind])
+            notched = kind is SensorKind.RADAR and abs(found.measurement[3]) < 2
+            seen = half == 0 or (rng.random() < 0.95 and not notched)
+            report = [found.model_copy(update={"measurement": tuple(noisy.tolist())})]
+            fusion.receive(status(kind, time), report if seen else [])
+            fusion.advance(time + 0.3)
+            if half == 2 * steps - 1:
+                break
+            state = f @ state + root @ rng.normal(size=6)
+        track = only(fusion.tracks_at(steps - 0.5))
+        error = np.array(track.state) - state
+        nees.append(float(error @ np.linalg.solve(np.array(track.covariance), error)))
+    low, high = chi2.ppf([0.025, 0.975], 6 * len(nees)) / len(nees)
+    assert low <= np.mean(nees) <= high
