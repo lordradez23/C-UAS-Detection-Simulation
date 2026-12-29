@@ -64,7 +64,12 @@ def test_gospa_rejects_bad_parameters(cutoff: float, order: float) -> None:
         gospa(array([]), array([]), cutoff, order)
 
 
-def record(path: Path, reference: Scenario, offsets: dict[float, float | None]) -> Path:
+def record(
+    path: Path,
+    reference: Scenario,
+    offsets: dict[float, float | None],
+    ids: dict[float, int] | None = None,
+) -> Path:
     """A recording with one target closing on the site and a track offset to its east."""
     with EventLog(path) as log:
         scenario = reference.model_dump(mode="json")
@@ -85,7 +90,7 @@ def record(path: Path, reference: Scenario, offsets: dict[float, float | None]) 
             if offset is not None:
                 log.append(
                     Track(
-                        track_id=1,
+                        track_id=(ids or {}).get(time, 1),
                         time=time,
                         status=TrackStatus.TENTATIVE if time == 0 else TrackStatus.CONFIRMED,
                         state=(offset, y, 0, 0, 0, 0),
@@ -110,6 +115,14 @@ def test_report_scores_only_confirmed_tracks(tmp_path: Path, reference: Scenario
     assert (report.first_confirmed_s, report.first_confirmed_range_m) == (1.0, 2000.0)
     assert report.horizontal_rmse_m == pytest.approx(50**0.5)
     assert report.horizontal_rmse_1_to_2_km_m == pytest.approx(50**0.5)
+
+
+def test_report_says_how_steadily_a_drone_was_followed(tmp_path: Path, reference: Scenario) -> None:
+    # Not yet confirmed, tracked, lost, tracked again under a new number.
+    offsets = {0.0: 0.0, 1.0: 6.0, 2.0: None, 3.0: 5.0}
+    report = score(record(tmp_path / "e", reference, offsets, ids={3.0: 2}))
+    assert report.drone_continuity == pytest.approx(2 / 3)
+    assert report.drone_track_ids == 2
 
 
 def test_report_says_when_nothing_was_measured(tmp_path: Path, reference: Scenario) -> None:

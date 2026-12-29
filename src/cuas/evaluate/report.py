@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from cuas.contracts import SCHEMA_VERSION, Track, TrackStatus
+from cuas.contracts import SCHEMA_VERSION, ObjectClass, Track, TrackStatus
 from cuas.evaluate.gospa import gospa
 from cuas.eventlog import read_events
 from cuas.geometry import Array
@@ -36,6 +36,8 @@ class Report:
     false_tracks: int  # distinct tracks never within the cutoff of a real object
     first_confirmed_s: float | None
     first_confirmed_range_m: float | None
+    drone_continuity: float | None  # share of samples a drone is tracked, once first tracked
+    drone_track_ids: float | None  # track numbers used per tracked drone; 1 is ideal
     horizontal_rmse_m: float | None
     horizontal_rmse_1_to_2_km_m: float | None
 
@@ -47,6 +49,7 @@ class Report:
             return "not measured" if value is None else f"{value:.1f} {unit}"
 
         missed = None if self.missed_fraction is None else 100 * self.missed_fraction
+        held = None if self.drone_continuity is None else 100 * self.drone_continuity
         return "\n".join(
             [
                 f"mean GOSPA          {show(self.mean_gospa_m, 'm')} "
@@ -55,6 +58,7 @@ class Report:
                 f"false tracks        {self.false_tracks} ({self.false_track_samples} samples)",
                 f"first confirmed     {show(self.first_confirmed_range_m, 'm')} "
                 f"at {show(self.first_confirmed_s, 's')}",
+                f"drone kept in track {show(held, '% after first confirmed')}",
                 f"horizontal RMSE     {show(self.horizontal_rmse_m, 'm')}",
                 f"  at 1 to 2 km      {show(self.horizontal_rmse_1_to_2_km_m, 'm')}",
             ]
@@ -100,12 +104,23 @@ def score(events_file: Path) -> Report:
     first: tuple[float, float] | None = None
     seen: set[int] = set()
     genuine: set[int] = set()
+    held: dict[str, list[bool]] = defaultdict(list)  # per drone, from its first tracked sample
+    numbers: dict[str, set[int]] = defaultdict(set)
     for time in times:
         actual, estimated = _positions(truths[time]), _positions(tracks[time])
         result = gospa(actual, estimated, GOSPA_CUTOFF_M, GOSPA_ORDER)
         distances.append(result.distance)
         missed += result.missed
         false += result.false
+        for truth, position in zip(truths[time], actual, strict=True):
+            if truth.object_class is not ObjectClass.DRONE:
+                continue
+            gaps = np.linalg.norm(estimated - position, axis=1)
+            close = len(gaps) > 0 and bool(np.min(gaps) < GOSPA_CUTOFF_M)
+            if close:
+                numbers[truth.target_id].add(tracks[time][int(np.argmin(gaps))].track_id)
+            if close or truth.target_id in held:
+                held[truth.target_id].append(close)
         seen.update(track.track_id for track in tracks[time])
         if len(actual) == 0 or len(estimated) == 0:
             continue
@@ -123,6 +138,7 @@ def score(events_file: Path) -> Report:
             if first is None:
                 first = (time, ground_range)
 
+    kept = [tracked for samples in held.values() for tracked in samples]
     target_samples = sum(len(truths[time]) for time in times)
     return Report(
         scenario=header["scenario"]["name"],
@@ -135,6 +151,8 @@ def score(events_file: Path) -> Report:
         false_tracks=len(seen - genuine),
         first_confirmed_s=first[0] if first else None,
         first_confirmed_range_m=first[1] if first else None,
+        drone_continuity=sum(kept) / len(kept) if kept else None,
+        drone_track_ids=float(np.mean([len(n) for n in numbers.values()])) if numbers else None,
         horizontal_rmse_m=_rmse(errors),
         horizontal_rmse_1_to_2_km_m=_rmse(band_errors),
     )
