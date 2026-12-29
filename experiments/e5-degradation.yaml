@@ -1,0 +1,16 @@
+# E5: how does performance fall when sensors fail or the weather is bad?
+name: e5-degradation
+question: What is lost with each sensor failure and each kind of weather?
+seeds: {first: 72000, count: 30}
+scenarios: [s1-single-inbound, s2-fast-low, s4-stop-and-hover]
+configurations:
+  all sensors: {}
+variations:
+  as written: {}
+  RF fails at 60 s: {faults: [{sensor: rf-1, start_s: 60, failed: true}]}
+  camera fails at 60 s: {faults: [{sensor: eo-1, start_s: 60, failed: true}]}
+  radar fails at 60 s: {faults: [{sensor: radar-1, start_s: 60, failed: true}]}
+  radar loses 30% of reports: {faults: [{sensor: radar-1, drop_fraction: 0.3}]}
+  heavy rain: {weather: {rain_mm_h: 25}}
+  fog: {weather: {visibility_m: 300}}
+  strong wind: {weather: {wind_mps: [12, 0]}}

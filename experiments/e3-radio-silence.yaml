@@ -1,0 +1,16 @@
+# E3: does it matter how radio silence is treated? (hypothesis H2)
+#
+# "ignored" is the simplest possible remedy. The proposed method has to be compared with
+# it, and not only with conventional fusion.
+name: e3-radio-silence
+question: Does estimating whether a drone transmits keep silent drones tracked?
+seeds: {first: 71000, count: 40}
+scenarios: [s7-five-drones]
+configurations:
+  estimated: {fusion: {rf_silence: emission}}
+  means absent: {fusion: {rf_silence: absence}}
+  ignored: {fusion: {rf_silence: ignored}}
+variations:
+  0% silent: {targets: {"*": {emitting: true}}}
+  40% silent: {targets: {"*": {emitting: true}, north-a: {emitting: false}, west: {emitting: false}}}
+  100% silent: {targets: {"*": {emitting: false}}}

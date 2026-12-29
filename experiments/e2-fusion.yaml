@@ -1,0 +1,22 @@
+# E2: does combining sensors help? (hypothesis H1)
+#
+# Only the radar measures distance, so only the radar can start a track. RF, sound or
+# camera alone would therefore track nothing, and radar alone is the best single sensor.
+name: e2-fusion
+question: Does using all four sensors give a lower error than the best single sensor?
+seeds: {first: 70000, count: 30}
+scenarios:
+  - s1-single-inbound
+  - s2-fast-low
+  - s3-radio-silent
+  - s4-stop-and-hover
+  - s5-birds-only
+  - s6-through-a-flock
+  - s7-five-drones
+  - s8-authorised-and-false
+configurations:
+  all sensors: {}
+  radar only: {fusion: {sensors: [radar-1]}}
+  without RF: {fusion: {sensors: [radar-1, acoustic-1, eo-1]}}
+  without sound: {fusion: {sensors: [radar-1, rf-1, eo-1]}}
+  without camera: {fusion: {sensors: [radar-1, rf-1, acoustic-1]}}

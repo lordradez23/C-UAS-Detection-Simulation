@@ -1,0 +1,10 @@
+# E3, second part: a drone that falls silent on the way, and birds only as the guard,
+# since keeping silent tracks alive might also keep false ones.
+name: e3-guard
+question: What does the treatment of silence do in S3, and to false tracks in S5?
+seeds: {first: 71000, count: 30}
+scenarios: [s3-radio-silent, s5-birds-only]
+configurations:
+  estimated: {fusion: {rf_silence: emission}}
+  means absent: {fusion: {rf_silence: absence}}
+  ignored: {fusion: {rf_silence: ignored}}
