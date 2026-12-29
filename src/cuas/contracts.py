@@ -166,6 +166,8 @@ class SensorStatus(Message):
     arrived_at: Time
     health: SensorHealth
     coverage_m: Annotated[float, Field(gt=0)]
+    # Azimuth and elevation in radians, for a sensor that must be aimed.
+    pointing: tuple[float, float] | None = None
 
 
 class Cue(Message):

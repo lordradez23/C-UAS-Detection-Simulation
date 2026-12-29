@@ -80,9 +80,11 @@ def test_record_holds_everything_needed_to_repeat_the_run(
     expected = list(sensor_reports(reference))
     statuses = [SensorStatus.model_validate(e) for e in events if e["type"] == "sensor_status"]
     plots = [Plot.model_validate(e) for e in events if e["type"] == "plot"]
-    assert statuses == [report.status for report in expected]
-    # The tracker points the camera, so a simulator running alone cannot repeat its plots.
+    # The tracker points the camera, so a simulator running alone cannot repeat what it does.
     repeated = [plot for report in expected for plot in report.plots]
+    assert [s.model_copy(update={"pointing": None}) for s in statuses] == [
+        r.status.model_copy(update={"pointing": None}) for r in expected
+    ]
     recorded, repeated = (
         [plot for plot in some if plot.sensor_kind is not SensorKind.EO_IR]
         for some in (plots, repeated)

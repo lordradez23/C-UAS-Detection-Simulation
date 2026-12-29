@@ -98,6 +98,8 @@ class Simulator:
         failed = any(f.failed for f in faults)
         # A failed sensor still scans, unheard, so its noise is unchanged after recovery.
         plots = self._models[sensor.id].scan(now, arrival)
+        model = self._models[sensor.id]
+        pointing = (model.azimuth, model.elevation) if isinstance(model, CameraSensor) else None
         for fault in faults:
             plots = self._spoil(plots, fault)
         status = SensorStatus(
@@ -107,6 +109,7 @@ class Simulator:
             arrived_at=arrival,
             health=SensorHealth.FAILED if failed else SensorHealth.OK,
             coverage_m=sensor.coverage_m,
+            pointing=pointing,
         )
         return SensorReport(status, () if failed else tuple(plots))
 
