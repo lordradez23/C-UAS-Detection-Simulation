@@ -128,7 +128,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     speed = batch_speed()
     delays, late, tracks = live()
-    computer = f"{platform.machine()}, {os.cpu_count()} cores"
+    computer = f"{platform.machine()}, {os.cpu_count()} processor threads"
     rows: list[list[object]] = [
         ["batch speed, one core (times real time)", f"{speed:.1f}", "at least 10", computer],
         ["live: mean tracks on screen, 20 drones", f"{tracks:.1f}", "", computer],
