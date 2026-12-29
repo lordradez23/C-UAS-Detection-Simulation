@@ -26,6 +26,9 @@ class EventLog:
         self._hash.update(encoded)
         self.count += 1
 
+    def close(self) -> None:
+        self._file.close()
+
     @property
     def sha256(self) -> str:
         return self._hash.hexdigest()
@@ -39,7 +42,7 @@ class EventLog:
         exc: BaseException | None,
         traceback: TracebackType | None,
     ) -> None:
-        self._file.close()
+        self.close()
 
 
 def read_events(path: Path) -> Iterator[dict[str, Any]]:

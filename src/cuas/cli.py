@@ -1,4 +1,4 @@
-"""Command line: ``cuas validate``, ``run``, ``report`` and ``experiment``."""
+"""Command line: ``cuas validate``, ``run``, ``report``, ``experiment`` and ``console``."""
 
 import argparse
 import json
@@ -62,6 +62,14 @@ def _parser() -> argparse.ArgumentParser:
     batch.add_argument("--out", type=Path, help="output folder (default runs/NAME)")
     batch.add_argument("--runs", type=int, help="seeds per case, instead of the number in the file")
     batch.add_argument("--scenarios", type=Path, default=Path("scenarios"))
+
+    console = commands.add_parser("console", help="open the live operator console")
+    console.add_argument("--port", type=int, default=8000)
+    console.add_argument(
+        "--host", default="127.0.0.1", help="address to serve on (default: this computer only)"
+    )
+    console.add_argument("--scenarios", type=Path, default=Path("scenarios"))
+    console.add_argument("--runs", type=Path, default=Path("runs"))
     return parser
 
 
@@ -70,6 +78,20 @@ def _score(directory: Path) -> Report:
     text = json.dumps(result.as_dict(), indent=2) + "\n"
     (directory / REPORT_FILE).write_text(text, encoding="utf-8")
     return result
+
+
+def _serve(args: argparse.Namespace) -> int:
+    # Loaded only here, since the other commands do not need a web server.
+    import uvicorn
+
+    from cuas.console.server import LOCAL, create_app
+
+    if not args.scenarios.is_dir():
+        raise ScenarioError(f"{args.scenarios}: no such folder")
+    app = create_app(args.scenarios, args.runs, (*LOCAL, args.host))
+    print(f"Console at http://{args.host}:{args.port} (stop with Ctrl+C)")
+    uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -85,6 +107,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             rows = run_experiment(args.experiment, args.scenarios, out, args.runs)
             print(f"{len(rows)} runs saved to {out}")
             return 0
+        if args.command == "console":
+            return _serve(args)
         scenario = load_scenario(args.scenario)
         if args.command == "validate":
             print(f"{args.scenario}: valid")

@@ -66,10 +66,19 @@ def run(
         power = np.array([s.power_db for s in pipeline.signatures])
         np.save(directory / SIGNATURES_FILE, np.clip(np.round(power), -20, 100).astype(np.int8))
 
+    write_manifest(directory, scenario, log)
+    return RunResult(directory, log.count, log.sha256)
+
+
+def write_manifest(
+    directory: Path, scenario: Scenario, log: EventLog, *, complete: bool = True
+) -> None:
+    """Say what was run, with what, and the hash of the result."""
     # Environment details stay out of the hashed log so they cannot disguise or fake a change.
     manifest = {
         "scenario": scenario.name,
         "seed": scenario.seed,
+        "complete": complete,
         "events": log.count,
         "sha256": log.sha256,
         "cuas_version": __version__,
@@ -79,4 +88,3 @@ def run(
         "machine": platform.machine(),
     }
     (directory / MANIFEST_FILE).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    return RunResult(directory, log.count, log.sha256)

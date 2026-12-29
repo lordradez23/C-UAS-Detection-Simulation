@@ -187,6 +187,19 @@ class Pipeline:
                 self._lost = coverage.lost
                 self._record(coverage)
 
+    def positions(self) -> list[Track]:
+        """Tracks at this very moment, for display. Not recorded, and changes nothing.
+
+        Classes are those last judged, up to half a second ago.
+        """
+        known = {track.track_id: track.class_probabilities for track in self.tracks}
+        return [
+            track.model_copy(
+                update={"class_probabilities": known.get(track.track_id, track.class_probabilities)}
+            )
+            for track in self._tracker.tracks_at(self.time)
+        ]
+
     # What the operator, or an examiner, may do during a live run. Each action is
     # recorded, so a recording explains any sudden change in it.
 
