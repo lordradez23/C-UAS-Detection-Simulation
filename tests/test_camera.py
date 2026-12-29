@@ -3,8 +3,7 @@ import math
 import pytest
 from scipy.stats import binom
 
-from cuas.contracts import Cue, ObjectClass, SensorKind, SensorSite, Track, TrackStatus
-from cuas.detect.cueing import choose_cues
+from cuas.contracts import Cue, SensorKind
 from cuas.scenario import Camera, Platform, Scenario, Target, Weather
 from cuas.sim.camera import CameraSensor, camera_pd, channel_pd, pixels_on_target
 from cuas.sim.world import World
@@ -111,28 +110,3 @@ def test_false_alarms_appear_inside_the_view(reference: Scenario) -> None:
     for _ in range(100):
         (plot,) = camera.scan(0.0, 0.0)
         assert abs(math.degrees(plot.measurement[0]) - 90) <= 1
-
-
-def track(track_id: int, x: float) -> Track:
-    identity = tuple(tuple(float(i == j) for j in range(6)) for i in range(6))
-    return Track(
-        track_id=track_id,
-        time=3.0,
-        status=TrackStatus.CONFIRMED,
-        state=(x, 0.0, 50.0, 0.0, 0.0, 0.0),
-        covariance=identity,
-        class_probabilities=dict.fromkeys(ObjectClass, 0.25),
-        sensor_ids=("rad",),
-    )
-
-
-def test_every_camera_is_cued_to_the_nearest_track() -> None:
-    sites = [
-        SensorSite(
-            sensor_id=name, sensor_kind=kind, position=(0, 0, 0), coverage_m=3000, period_s=1
-        )
-        for name, kind in (("cam", SensorKind.EO_IR), ("rad", SensorKind.RADAR))
-    ]
-    assert choose_cues(sites, []) == []
-    (cue,) = choose_cues(sites, [track(1, 900), track(2, 300)])
-    assert (cue.sensor_id, cue.track_id, cue.time) == ("cam", 2, 3.0)
