@@ -375,6 +375,18 @@ $$r' = \frac{r\,(1-eP_D)}{1-r\,e\,P_D},\qquad e' = \frac{e\,(1-P_D)}{1-eP_D}$$
 
 Conventional fusion is the special case $e=1$. As silence persists, $e$ falls towards zero and further silence stops reducing $r$. An RF detection raises both. A two-state Markov model lets a drone start or stop transmitting. The risk to test is that false tracks also survive longer, hence the guard metric in E3.
 
+Implementation choices, all assumed†: emission starts at 0.5 for a new track; drones start and stop transmitting on average once in 300 s. When RF does detect the track, $e$ becomes 1.
+
+**A.7 Tracking.**
+
+- **Motion (IMM).** Three models run together: steady (acceleration noise 0.3 m²/s³†), manoeuvre (40†, a tenth of that vertically) and hover, in which velocity decays with a 1 s† time constant.
+- **Association (JPDA).** Pairing probabilities are found by belief propagation [10], not full enumeration, which would be impractical inside a flock. On random three-track, four-plot cases the mean worst error against enumeration is below 0.03, and the largest below 0.2.
+- **Existence.** A miss is weighed separately for each motion model, using $P_D$ for that sensor, range and geometry. Radar $P_D$ includes the chance that the radial speed is inside the Doppler notch, so misses favour the hover model over disappearance. $P_D$ is capped at 0.95†.
+- **Terrain.** The tracker is given the site's terrain and buildings, as a site survey would provide, and expects little from a sensor whose view of a track is blocked. It is not told the weather or target type: it always assumes a 0.01 m² multirotor in clear air.
+- **Starting and stopping.** Only radar can start a track. Confirmation needs detections in 4 of 5 scans and existence of at least 0.9†. A track is shown while existence is at least 0.5† and position uncertainty is within 100 m†, and forgotten below 0.05†, or after 15 s† without any detection.
+- **Order.** Reports wait 0.2 s† so that late ones can be used in the order measured. Later ones are counted and ignored.
+- **Known weakness.** JPDA pulls the estimates of closely spaced targets towards each other, which matters most inside flocks.
+
 ## Appendix B. References
 
 1. CEN-CENELEC, [CWA 18150:2024, *Unmanned aircraft systems – Counter UAS – Testing methodology*](https://www.cencenelec.eu/media/CEN-CENELEC/CWAs/ICT/cwa-18150.pdf).
@@ -386,5 +398,6 @@ Conventional fusion is the special case $e=1$. As silence persists, $e$ falls to
 7. F. Svanström, F. Alonso-Fernandez, C. Englund, "A dataset for multi-sensor drone detection," *Data in Brief* 39, 107521, 2021. [arXiv:2111.01888](https://arxiv.org/abs/2111.01888). Maximum recorded range is 200 m, so it cannot validate long-range EO/IR performance.
 8. D. White, M. Jahangir, C. J. Baker, M. Antoniou, "Urban Bird-Drone Classification with Synthetic Micro-Doppler Spectrograms," *IEEE Transactions on Radar Systems*, 2023. [doi:10.1109/TRS.2023.3326317](https://doi.org/10.1109/TRS.2023.3326317).
 9. M. F. Al-Sa'd et al., "RF-based drone detection and identification using deep learning approaches," *Future Generation Computer Systems* 100, pp. 86–97, 2019. Companion dataset: [DroneRF](https://data.mendeley.com/datasets/f4c2b4n755/1). Candidate for RF signature validation.
+10. J. L. Williams, R. A. Lau, "Approximate evaluation of marginal association probabilities with belief propagation," *IEEE Transactions on Aerospace and Electronic Systems* 50(4), pp. 2942–2959, 2014. [arXiv:1209.6299](https://arxiv.org/abs/1209.6299).
 
 These were located through search summaries. Read each source in full before citing it in the thesis.
