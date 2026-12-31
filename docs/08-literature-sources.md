@@ -30,13 +30,17 @@ Sources for chapter 2 of the [thesis](07-thesis-outline.md), grouped by the sect
 | Targets | Ships | Drones |
 | Silent source | Reports carrying an identity | Any radio signal, without an identity |
 | Can a target fall silent again? | No: once cooperative, it stays cooperative | Yes: drones start and stop transmitting |
-| Compared with treating silence as absence? | Not seen in the passages checked. **Confirm when reading** | Yes, and with ignoring silence (E3) |
+| Compared with treating silence as absence? | In effect, yes. Their "all-TIPS" version treats the reports as an ordinary sensor with a fixed detection probability. It also ignores identities, so the two effects are mixed | Yes, on its own (E3) |
+| Compared with using detections but ignoring silence? | No. Their "no-TDRS" version drops the reports altogether | Yes (E3): it does as well |
+| Results for silent targets alone? | No. Results are averaged over all targets, three of nine being silent. In the real data there is no true position for silent ships | Yes: 94.7% against 66.0% of the time tracked |
+
+In their simulation a target was split over 2.45 tracks on average with the full method, against 3.67 to 4.81 with the reports treated as an ordinary sensor (section VI-C). So the general finding, that a source which can be silent should not be treated as an ordinary sensor, is **supported by earlier work, not new here**.
 
 A safer wording of the contribution:
 
-> Earlier work models targets that exist without being detectable, and ships that do not report. This project applies the idea to the passive radio receiver of a drone detection system, where a target may start and stop transmitting, and measures its effect against two simpler choices: treating silence as absence, and ignoring silence.
+> Earlier work models targets that exist without being detectable, and ships that do not report. This project applies the idea to the passive radio receiver of a drone detection system, where a target may start and stop transmitting, and measures, for silent drones separately, its effect against two simpler choices: treating silence as absence, and ignoring silence.
 
-No publication was found that makes this comparison for drones. That comes from a limited web search, not a systematic review. Write "to the author's knowledge", and only after searching IEEE Xplore and Scopus through your library.
+No publication was found that makes this three-way comparison for drones. That comes from a limited web search, not a systematic review. Write "to the author's knowledge", and only after searching IEEE Xplore and Scopus through your library.
 
 ## Sources by section
 
