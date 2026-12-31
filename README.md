@@ -62,6 +62,24 @@ flowchart LR
 
 **Steps 3 to 6 can never read the truth.** An automated test and an import check enforce this. Without it, no result here would mean anything.
 
+## How it was built, from start to finish
+
+Targets were written down first and never changed. Each phase had to pass a test before the next one relied on it.
+
+| Phase | What was built | What came out |
+|---|---|---|
+| Planning | [Product requirements](docs/01-PRD.md), [specification](docs/02-SRS.md), [build plan](docs/03-build-plan.md) and a [feasibility budget](docs/analysis/feasibility.py) | A 3 km detection range is possible; birds, not receiver noise, are the main difficulty |
+| 0. Foundation | Message formats, scenario files, repeatable random numbers, automatic checks | The same seed always gives the same recording |
+| 1. Thin slice | One drone, one ideal radar, one tracker, one score | A working system from end to end |
+| [2. Radar](docs/results/phase-2/README.md) | Realistic radar with noise, clutter and a blind spot for slow objects; a second, signal-level radar model | Both models agree with theory to within 0.014 |
+| [3. Other sensors](docs/results/phase-3/README.md) | Radio receiver, microphones, camera, hills, buildings, weather, birds | All 21 checked points agree with their equations to within 0.007 |
+| [4. Fusion](docs/results/phase-4/README.md) | The tracker that combines all four sensors | A hovering drone stays tracked 100% of the time, against 57% with the earlier radar-only tracker |
+| [5. Classification](docs/results/phase-5/README.md) | Telling drones from birds, and a test on real radar echoes | Rotor signatures add 8.4 points of accuracy; the 90% target is missed |
+| [6. Permission and alerts](docs/results/phase-6/README.md) | Approved flights, false identities, threat score, alerts | 0.15 false alerts per hour among 44 birds |
+| [7. Experiments](docs/results/phase-7/README.md) | Tests of the three hypotheses, of failures and of wrong assumptions | Two hypotheses supported, one not. A tracker fault was found and repaired, and the experiments repeated on new seeds |
+| [8. Console](docs/results/phase-8/README.md) | Live 3D map with alerts, sensor switches, weather and playback | 20 drones followed in real time; under 0.4 s from detection to screen |
+| 9. Freeze | Repeat from a clean copy, audit of every requirement, [demonstration](docs/04-demonstration.md) and [defence](docs/06-defence-questions.md) preparation | [Every requirement checked](docs/05-verification.md): 53 "Must" requirements built, two of them short of their target |
+
 ## Results
 
 | Result so far | Value |
