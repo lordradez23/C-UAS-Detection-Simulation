@@ -12,6 +12,8 @@ It only detects. There is no jamming, spoofing or interception.
 
 **Status:** complete. All planned phases are built, measured and documented. Two performance targets are missed, and are reported as such.
 
+**Contents:** [Problem](#the-problem) · [Question](#the-research-question) · [How it works](#how-it-works) · [Scenarios](#the-eight-scenarios) · [How it was built](#how-it-was-built-from-start-to-finish) · [Results](#results) · [Limits](#limits) · [Run it](#run-it-yourself) · [Layout](#layout) · [Documents](#documents)
+
 ## The problem
 
 A drone at 20 m/s covers the last 2.5 km to a protected site in 125 seconds. In that time a system must find it, be sure that it is not a bird, check whether it is allowed to be there, and tell a person.
@@ -53,7 +55,7 @@ flowchart LR
 ```
 
 1. **World.** Moves every object and alone knows the truth.
-2. **Sensors.** Report what real ones might: noisy, late, sometimes missing, sometimes false. Each follows a published type of equation, with assumed values for a generic device.
+2. **Sensors.** Report what real ones might: noisy, late, sometimes missing, sometimes false. Each follows textbook equations, with assumed values for a generic device.
 3. **Tracker.** Weighs all plausible pairings of reports and tracks (JPDA), and runs three motion models together (steady, manoeuvre, hover).
 4. **Classifier.** Combines how the object moves, the pattern its rotors or wings leave in the radar echo, and whether a radio signal comes from its direction.
 5. **Permission check.** Compares each drone with the approved flights. An identity counts only if it matches where the drone really is.
@@ -62,9 +64,24 @@ flowchart LR
 
 **Steps 3 to 6 can never read the truth.** An automated test and an import check enforce this. Without it, no result here would mean anything.
 
+## The eight scenarios
+
+| File | What it tests |
+|---|---|
+| `s1-single-inbound` | One drone flying straight in |
+| `s2-fast-low` | A fast drone hidden by a ridge and buildings |
+| `s3-radio-silent` | A drone that stops transmitting |
+| `s4-stop-and-hover` | A drone that stops, so the radar loses it |
+| `s5-birds-only` | 44 birds and no drone |
+| `s6-through-a-flock` | A drone flying through a flock |
+| `s7-five-drones` | Five drones arriving together |
+| `s8-authorised-and-false` | An approved flight that strays, and a drone with a false identity |
+
+All share the site in `scenarios/common/`. Weather, terrain and sensor faults can be added to any of them.
+
 ## How it was built, from start to finish
 
-Targets were written down first and never changed. Each phase had to pass a test before the next one relied on it.
+Targets were written down before anything was measured, and never changed. Each phase ended at a gate: something it had to show before the work moved on.
 
 | Phase | What was built | What came out |
 |---|---|---|
@@ -137,13 +154,31 @@ A separate model, trained only on simulated echoes, scored 77% to 90% on public 
 
 Next steps would be a clutter map learnt while running, better rotor models, a second radar, signed identities, and field recordings.
 
-## Run it
+## Run it yourself
 
-Needs [uv](https://docs.astral.sh/uv/), which installs the right Python and exact dependency versions.
+You need Git and [uv](https://docs.astral.sh/uv/), which installs the right Python and exact dependency versions. It runs on Linux and Windows.
+
+```bash
+git clone https://github.com/lordradez23/C-UAS-Detection-Simulation.git
+```
+
+```bash
+cd C-UAS-Detection-Simulation
+```
 
 ```bash
 uv sync --locked
 ```
+
+### See it live
+
+```bash
+uv run cuas console
+```
+
+Then open <http://127.0.0.1:8000>, choose a scenario and press Start. You can switch sensors off, change the weather, change how radio silence is treated, or play back a recording. It needs no internet access. The [demonstration guide](docs/04-demonstration.md) gives a ten-minute sequence.
+
+### Run and score one scenario
 
 ```bash
 uv run cuas run scenarios/s1-single-inbound.yaml
@@ -173,11 +208,7 @@ Limit what the classifier may use (`motion`, `signature`, `both` or `none`; by d
 uv run cuas run scenarios/s5-birds-only.yaml --evidence motion
 ```
 
-Open the live operator console, then visit <http://127.0.0.1:8000>. It needs no internet access. You can switch sensors off, change the weather, or play back any recording while it runs:
-
-```bash
-uv run cuas console
-```
+### Repeat an experiment
 
 Run a small reference experiment, which compares all sensors with radar alone. The results should equal those in `docs/results/reference/`:
 
@@ -185,11 +216,15 @@ Run a small reference experiment, which compares all sensors with radar alone. T
 uv run cuas experiment experiments/reference.yaml --out runs/reference
 ```
 
-Run the tests:
+Each results page names the script that made its tables and figures.
+
+### Run the tests
 
 ```bash
 uv run pytest --cov
 ```
+
+There are 405 tests, covering 98% of the code. They, a strict type check and a style check run on every push. The sensor models are also compared with theory, and the tracker with the independent program [Stone Soup](https://github.com/dstl/Stone-Soup).
 
 Trained classifiers are included. Training them again needs PyTorch, a large download, and is optional:
 
@@ -198,21 +233,6 @@ uv run --group train python experiments/classifier_training.py
 ```
 
 The tests also write `build/traceability.md`, which lists the tests covering each SRS requirement.
-
-## Scenarios
-
-| File | What it tests |
-|---|---|
-| `s1-single-inbound` | One drone flying straight in |
-| `s2-fast-low` | A fast drone hidden by a ridge and buildings |
-| `s3-radio-silent` | A drone that stops transmitting |
-| `s4-stop-and-hover` | A drone that stops, so the radar loses it |
-| `s5-birds-only` | 44 birds and no drone |
-| `s6-through-a-flock` | A drone flying through a flock |
-| `s7-five-drones` | Five drones arriving together |
-| `s8-authorised-and-false` | An approved flight that strays, and a drone with a false identity |
-
-All share the site in `scenarios/common/`. Weather, terrain and sensor faults can be added to any of them.
 
 ## Layout
 
@@ -226,6 +246,8 @@ All share the site in `scenarios/common/`. Weather, terrain and sensor faults ca
 | `src/cuas/console/` | Server for the operator console, and the finished web page |
 | `console/` | Source of that web page |
 | `scenarios/` | Scenario files |
+| `tests/` | Automated tests, named after the requirements they check |
+| `docs/` | Requirements, plans, results and defence material |
 | `experiments/` | Scripts and experiment files that produce the tables and figures in `docs/results/` |
 
 ## Documents
@@ -241,3 +263,9 @@ All share the site in `scenarios/common/`. Weather, terrain and sensor faults ca
 | [Thesis outline](docs/07-thesis-outline.md) | Each chapter, and the evidence for it |
 | [Literature sources](docs/08-literature-sources.md) | What to read for chapter 2, and how far each source was checked |
 | [Feasibility budget](docs/analysis/feasibility.py) | The arithmetic behind the performance targets: `python3 docs/analysis/feasibility.py` |
+
+## Built with
+
+Python 3.12, NumPy and SciPy for the simulation, sensors and tracker, which were written for this project. scikit-learn and PyTorch train the classifiers. FastAPI serves the console, whose map uses TypeScript and three.js. The [specification](docs/02-SRS.md), section 3.4, says what was built and what was reused, and why.
+
+The real radar echoes are [public measurements](https://zenodo.org/records/5511912) by Karlsson, Jansson and Hämäläinen (CC BY 4.0). They are not included here.
