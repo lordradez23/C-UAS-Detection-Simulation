@@ -148,4 +148,5 @@ All share the site in `scenarios/common/`. Weather, terrain and sensor faults ca
 | [Verification](docs/05-verification.md) | Every requirement: met or missed, and the evidence |
 | [Defence questions](docs/06-defence-questions.md) | Likely questions, with short answers |
 | [Thesis outline](docs/07-thesis-outline.md) | Each chapter, and the evidence for it |
+| [Literature sources](docs/08-literature-sources.md) | What to read for chapter 2, and how far each source was checked |
 | [Feasibility budget](docs/analysis/feasibility.py) | The arithmetic behind the performance targets: `python3 docs/analysis/feasibility.py` |
