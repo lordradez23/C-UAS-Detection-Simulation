@@ -82,45 +82,60 @@ Targets were written down first and never changed. Each phase had to pass a test
 
 ## Results
 
-| Result so far | Value |
-|---|---|
-| 0.01 m² drone at 20 m/s, confirmed by 3.0 km | 99.7% of 385 runs |
-| Same at 40 m/s, confirmed by 2.7 km | 99.5% of 385 runs |
-| False tracks in empty sky | None in 20 hours (95% interval up to 0.18 per hour) |
-| Horizontal error at 1–2 km | 3.2 m at 20 m/s, 3.8 m at 40 m/s |
-| All four sensors against radar alone, average over 8 scenarios (H1) | Error 102.5 m against 110.8 m; **supported** |
-| Silent drones, share of time tracked: treating silence as absence, or estimating it (H2) | 66% against 95%; **supported**, but ignoring silence does as well |
-| Rotor signatures added to motion, false alerts from birds (H3) | **Not supported**: motion alone already gave none in 10 hours |
-| Drone or bird, balanced accuracy after 10 s | 84.4% over all ranges, **short of the 90% target**; 91% or more up to 2 km |
-| False alerts, 44 birds and no drone | 0.15 per hour (95% interval 0.03 to 0.44); the limit is 1 |
-| Alert within 10 s of confirmation | 99.5% of transmitting drones; **8.3% of silent ones, short of the 90% target**, though all are alerted on later |
-| Trained on simulated echoes, tested on real ones from another radar | 77% to 90%, depending on the noise level assumed |
+Ranges in brackets are 95% intervals. They cover chance within the simulation, not the difference between the simulation and a real site.
 
-The first four rows use all four sensors in clear air, without birds or obstructions, and with assumed sensor parameters. The [Phase 2 results](docs/results/phase-2/README.md) check the radar model itself.
+### Performance targets
 
-No single sensor sees a drone in every situation, which is the case for combining them:
+| Target | Result | Met? |
+|---|---|---|
+| Drone at 20 m/s confirmed by 3.0 km in 90% of runs | 99.7% of 385 runs | Yes |
+| Drone at 40 m/s confirmed by 2.7 km in 90% of runs | 99.5% of 385 runs | Yes |
+| Horizontal error at 1–2 km no more than 15 m | 3.2 m at 20 m/s, 3.8 m at 40 m/s | Yes |
+| At most 1 false alert per hour, with 44 birds and no drone | 0.15 per hour (0.03 to 0.44) | Yes |
+| Alert within 10 s of confirmation in 90% of runs, drone transmitting | 99.5% (98.1 to 99.9) | Yes |
+| The same, drone that never transmits | 8.3% (5.9 to 11.5); all are alerted on later, usually after 24 s | **No** |
+| Drone or bird, 90% balanced accuracy after 10 s | 84.4% (81.6 to 87.4); above 90% up to 2 km | **No** |
 
-![When each sensor detects the drone in four scenarios](docs/results/phase-3/who-sees-the-drone.png)
+Range and position error were measured in clear air, without birds or obstructions, for a 0.01 m² drone.
 
-[Full Phase 3 results](docs/results/phase-3/README.md). Combining them helps most when a drone stops and hovers, where the radar alone loses it:
+Both misses have the same cause. Beyond about 2 km the echo from the rotors sinks into the noise, and a silent drone and a bird are both a small moving dot.
 
-![Tracking error with different sensors in four scenarios](docs/results/phase-4/fusion-comparison.png)
+### H1: combining sensors helps, mostly in two cases
 
-[Full Phase 4 results](docs/results/phase-4/README.md), including where combining sensors does not help. Long radar looks that show rotors tell drones from birds better than motion alone, up to the range where the blades fade into noise:
+Averaged over eight scenarios the tracking error fell from 110.8 m to 102.5 m, a gain of 8.3 m (7.7 to 8.8). It was largest when a drone hovers (31.5 m) and when five arrive together (16.8 m). Elsewhere it was 2 to 5 m.
+
+![Extra error in each scenario when sensors are removed](docs/results/phase-7/fusion.png)
+
+### H2: silence is not absence
+
+| Five drones, of which | Silence means absent (usual) | Estimated (this project) | Silence ignored |
+|---|---|---|---|
+| none is silent | 98.9% | 99.0% | 99.3% |
+| two are silent | 93.1% | 98.6% | 98.8% |
+| all are silent | **66.0%** | **94.7%** | 94.5% |
+
+*Share of time tracked.* The usual treatment is clearly wrong for silent drones. Ignoring silence tracks them as well as estimating it does. What the estimate adds is an answer to "is this drone transmitting?", which the operator sees.
+
+### H3: rotor signatures did not cut false alerts
+
+Movement alone already gave none in 10 simulated hours, so there was nothing left to improve. The signatures do help to classify a track early.
 
 ![Accuracy against range for motion, radar signature and both](docs/results/phase-5/accuracy-vs-range.png)
 
-[Full Phase 5 results](docs/results/phase-5/README.md), including the missed target.
+### Real radar echoes
 
-[Full Phase 6 results](docs/results/phase-6/README.md): how alerts trade false alarms against delay, and which false identities are caught.
+A separate model, trained only on simulated echoes, scored 77% to 90% on public recordings from a real 77 GHz radar, depending on the noise level assumed.
 
-**[Full Phase 7 results](docs/results/phase-7/README.md)**: the three hypotheses, what each sensor adds, and where the system fails. Losing the radar, and vegetation moving faster than assumed, do the most harm:
+## Limits
 
-![Extra error for each wrong assumption in two scenarios](docs/results/phase-7/wrong-assumptions.png)
+- **The numbers do not predict a real site.** Sensor values are assumed and the birds are simulated. Comparisons between configurations are the credible result.
+- **Losing the radar is the worst failure.** Only the radar measures distance, so without it no new track can start.
+- **Vegetation moving twice as fast as assumed** causes about 8 false alerts an hour with one drone, against a limit of 1.
+- **A drone hovering in fog or heavy rain** is tracked only 55% of the time.
+- **A copied identity is accepted** if the drone also sends its true position from inside the approved area. Only signed messages could prevent that.
+- **Not built:** realistic flights from the PX4 autopilot, and export in the SAPIENT format. Both were optional.
 
-The operator console, here showing a drone that borrows an approved identity ([Phase 8 results](docs/results/phase-8/README.md)):
-
-![Console showing a drone with a false identity, its alert and the reasons for it](docs/results/phase-8/alert.png)
+Next steps would be a clutter map learnt while running, better rotor models, a second radar, signed identities, and field recordings.
 
 ## Run it
 
