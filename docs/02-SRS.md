@@ -382,7 +382,7 @@ The implemented curve is $P_D = x^4/(1+x^4)$ with $x$ = pixels × remaining cont
 
 $$r' = \frac{r\,(1-eP_D)}{1-r\,e\,P_D},\qquad e' = \frac{e\,(1-P_D)}{1-eP_D}$$
 
-Conventional fusion is the special case $e=1$. The state "exists but cannot be detected" was introduced by Musicki and Evans [11] for a target as a whole; here it belongs to the RF receiver alone. As silence persists, $e$ falls towards zero and further silence stops reducing $r$. An RF detection raises both. A two-state Markov model lets a drone start or stop transmitting. The risk to test is that false tracks also survive longer, hence the guard metric in E3.
+Conventional fusion is the special case $e=1$. The state "exists but cannot be detected" is described by Musicki and Evans [11] for a target as a whole; here it belongs to the RF receiver alone. Gaglione et al. ([source 12](08-literature-sources.md)) use a similar state for ships that send no reports. As silence persists, $e$ falls towards zero and further silence stops reducing $r$. An RF detection raises both. A two-state Markov model lets a drone start or stop transmitting. The risk to test is that false tracks also survive longer, hence the guard metric in E3.
 
 Implementation choices, all assumed†: emission starts at 0.5 for a new track; drones start and stop transmitting on average once in 300 s. When RF does detect the track, $e$ becomes 1.
 
@@ -424,15 +424,15 @@ $$\log P(c) = \log \pi_c + a \log\frac{p_m(c)}{1/3} + \frac{b}{1 + r(n-1)} \sum_
 ## Appendix B. References
 
 1. CEN-CENELEC, [CWA 18150:2024, *Unmanned aircraft systems – Counter UAS – Testing methodology*](https://www.cencenelec.eu/media/CEN-CENELEC/CWAs/ICT/cwa-18150.pdf).
-2. A. S. Rahmathullah, Á. F. García-Fernández, L. Svensson, "Generalized optimal sub-pattern assignment metric," FUSION 2017, pp. 182–189. [arXiv:1601.05585](https://arxiv.org/abs/1601.05585).
+2. A. S. Rahmathullah, Á. F. García-Fernández, L. Svensson, "Generalized optimal sub-pattern assignment metric," FUSION 2017, pp. 1–8. [arXiv:1601.05585](https://arxiv.org/abs/1601.05585).
 3. X-band drone RCS review, [NSF public access repository 10379104](https://par.nsf.gov/servlets/purl/10379104). *Complete the citation from the document.*
 4. Dstl, [Stone Soup](https://github.com/dstl/Stone-Soup), MIT licence.
-5. Radar measurements of drones, birds and humans at 77 GHz, [doi:10.5281/zenodo.5896641](https://researchdata.se/en/catalogue/dataset/doi-10-5281-zenodo-5896641); used in Karlsson, Jansson and Hämäläinen, IEEE Radar Conference 2022.
+5. Radar measurements of drones, birds and humans at 77 GHz, [doi:10.5281/zenodo.5896641](https://researchdata.se/en/catalogue/dataset/doi-10-5281-zenodo-5896641); used in A. Karlsson, M. Jansson, M. Hämäläinen, "Model-Aided Drone Classification Using Convolutional Neural Networks," IEEE Radar Conference 2022. [doi:10.1109/RadarConf2248738.2022.9764194](https://doi.org/10.1109/RadarConf2248738.2022.9764194).
 6. BSI Flex 335 v2.0, [SAPIENT interface control document](https://www.gov.uk/guidance/sapient-autonomous-sensor-system).
 7. F. Svanström, F. Alonso-Fernandez, C. Englund, "A dataset for multi-sensor drone detection," *Data in Brief* 39, 107521, 2021. [arXiv:2111.01888](https://arxiv.org/abs/2111.01888). Maximum recorded range is 200 m, so it cannot validate long-range EO/IR performance.
-8. D. White, M. Jahangir, C. J. Baker, M. Antoniou, "Urban Bird-Drone Classification with Synthetic Micro-Doppler Spectrograms," *IEEE Transactions on Radar Systems*, 2023. [doi:10.1109/TRS.2023.3326317](https://doi.org/10.1109/TRS.2023.3326317).
+8. D. White, M. Jahangir, C. J. Baker, M. Antoniou, "Urban Bird-Drone Classification with Synthetic Micro-Doppler Spectrograms," *IEEE Transactions on Radar Systems* 2, pp. 167–179, 2024. [doi:10.1109/TRS.2023.3326317](https://doi.org/10.1109/TRS.2023.3326317).
 9. M. F. Al-Sa'd et al., "RF-based drone detection and identification using deep learning approaches," *Future Generation Computer Systems* 100, pp. 86–97, 2019. Companion dataset: [DroneRF](https://data.mendeley.com/datasets/f4c2b4n755/1). Candidate for RF signature validation.
 10. J. L. Williams, R. A. Lau, "Approximate evaluation of marginal association probabilities with belief propagation," *IEEE Transactions on Aerospace and Electronic Systems* 50(4), pp. 2942–2959, 2014. [arXiv:1209.6299](https://arxiv.org/abs/1209.6299).
 11. D. Musicki, R. Evans, "Joint integrated probabilistic data association: JIPDA," *IEEE Transactions on Aerospace and Electronic Systems* 40(3), pp. 1093–1099, 2004. [IEEE Xplore 1337482](https://ieeexplore.ieee.org/document/1337482/).
 
-These were located through search summaries. Read each source in full before citing it in the thesis.
+Read each source in full before citing it in the thesis. More sources, and how far each has been checked, are in [Literature sources](08-literature-sources.md).
