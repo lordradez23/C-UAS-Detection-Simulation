@@ -30,16 +30,16 @@ Every chapter should serve that paragraph. If a section does not, move it to an 
 
 ## 2. Background and literature (about 20%)
 
-This is the chapter with the least material ready. The reference list in the SRS is a start, not a review: those sources were found through search summaries, so **read each one before citing it**, and complete reference 3.
+This is the chapter with the least written. [Literature sources](08-literature-sources.md) lists what to read for each section, and in what order. **Read each source before citing it.**
 
-| Section | The question to answer | Start from (SRS references) |
+| Section | The question to answer | Start from |
 |---|---|---|
-| 2.1 Rules on drones and broadcast identity | What makes a flight unauthorised in your country? | To find |
-| 2.2 Sensors for detecting drones | What can each one do and not do? | 3, 7, 9 |
-| 2.3 Micro-Doppler and telling drones from birds | How well does it work, and on what data? | 5, 8 |
-| 2.4 Tracking several targets | What do association, motion models and existence probability each solve? | 10, 11 |
-| 2.5 Targets that exist but cannot be detected | What did Musicki and Evans do, and what is different here? | 11 |
-| 2.6 Testing such systems | How are they measured? | 1, 2 |
+| 2.1 Rules on drones and broadcast identity | What makes a flight unauthorised in your country? | 14, and your own country's rules |
+| 2.2 Sensors for detecting drones | What can each one do and not do? | 7, 9, 15 to 19, 21, 22 |
+| 2.3 Micro-Doppler and telling drones from birds | How well does it work, and on what data? | 5, 8, 20, 23 to 26 |
+| 2.4 Tracking several targets | What do association, motion models and existence probability each solve? | 10, 27 to 30 |
+| 2.5 Targets that exist but cannot be detected | What did Gaglione et al. and Musicki and Evans do, and what is different here? | 11, 12, 13, 31 |
+| 2.6 Combining sensors, and testing | What has been built, and how is it measured? | 1, 2, 32 to 34 |
 | 2.7 The gap | What has not been measured? | All of the above |
 
 Search terms to begin with: *counter-UAS sensor fusion*, *drone detection survey*, *radio-silent* or *autonomous drone detection*, *integrated probabilistic data association*, *target visibility* or *observability in tracking*, *bird drone radar classification*.
