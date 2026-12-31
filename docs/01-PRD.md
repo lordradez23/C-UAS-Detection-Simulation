@@ -45,7 +45,7 @@ These are design estimates from assumed generic sensor parameters. They are not 
 
 This is a hypothesis, and may fail; a well-measured negative result is still a valid outcome.
 
-**How new is it?** The mathematics is not new. Musicki and Evans (2004, reference 11 of the SRS) already let a target exist without being detectable, as a third state of a Markov chain. What this project adds is to apply that state to one sensor only, the RF receiver, so that silence says nothing against a drone the radar still sees; to report it to the operator as "transmitting or not"; and to measure whether it helps. A first search found no published test of this for drones. That search covered titles and abstracts, not every paper in full, so the thesis should claim an application and an evaluation, not a new method.
+**How new is it?** The mathematics is not new. Musicki and Evans (2004, reference 11 of the SRS) already let a target exist without being detectable, as a third state of a Markov chain. Gaglione et al. (2022, [source 12](08-literature-sources.md)) model ships that send no reports about themselves but are still tracked by radar, which is closer still. What this project adds is to apply that state to one sensor only, the RF receiver, so that silence says nothing against a drone the radar still sees; to report it to the operator as "transmitting or not"; and to measure whether it helps. A first search found no published test of this for drones. That search covered titles and abstracts, not every paper in full, so the thesis should claim an application and an evaluation, not a new method.
 
 ## 4. Users
 
@@ -123,7 +123,7 @@ Missing a target is reportable, not fatal. Changing a target after seeing result
 1. **Separation.** The detection pipeline never sees ground truth, enforced by an automated test.
 2. **Deliberate mismatch.** Experiment E6 runs the tracker with wrong assumptions about noise, radar cross-section and motion, and reports how performance falls.
 3. **Independent checks.** Sensor models are compared with closed-form theory, and the tracker with the independent open-source Stone Soup framework.
-4. **Real data.** Classifiers trained on synthetic signatures are tested on public measurements. Published work found this feasible: a network trained on synthetic micro-Doppler reached 86.6% on real data against 89.7% when trained on real data ([White et al., 2023](https://research.birmingham.ac.uk/en/publications/urban-bird-drone-classification-with-synthetic-micro-doppler-spec)).
+4. **Real data.** Classifiers trained on synthetic signatures are tested on public measurements. Published work found this feasible: a network trained on synthetic micro-Doppler reached 86.6% on real data against 89.7% when trained on real data ([White et al., 2024](https://research.birmingham.ac.uk/en/publications/urban-bird-drone-classification-with-synthetic-micro-doppler-spec)).
 
 What remains true, and must be said in the thesis: absolute numbers are not predictions of field performance. **Comparisons between configurations are the credible result.**
 
