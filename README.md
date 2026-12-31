@@ -2,9 +2,67 @@
 
 Final-year project: *Design and Simulation of an Unauthorized UAV/Drone Detection System for Restricted Airspace Environments.*
 
-A physics-based, fully simulated multi-sensor system (radar, passive RF, acoustic, EO/IR) that detects, tracks and classifies small drones, decides whether each is authorised, and measures its own performance statistically. Detection only: no jamming, spoofing or interception.
+A complete software simulation of a protected site. Drones and birds fly past four simulated sensors: radar, a radio receiver, microphones and a camera. The system combines their reports, follows every object, tells drones from birds, checks whether each drone has permission, and raises alerts that state their reasons. An operator sees it live on a 3D map, and every result is measured against the known truth.
 
-**Status:** All phases of the [build plan](docs/03-build-plan.md) are built and measured. Two performance targets are missed; [Verification](docs/05-verification.md) lists every requirement. Drones and birds fly past four simulated sensors, among hills, buildings and weather. A tracker combines what all four sensors report, a classifier tells drones from birds and aircraft, and each recording is scored against the truth. Drones that no approval covers raise an alert that states its reasons.
+It only detects. There is no jamming, spoofing or interception.
+
+![Console showing a drone with a false identity, its alert and the reasons for it](docs/results/phase-8/alert.png)
+
+*The operator console. The drone at the bottom claims to be an approved survey but is not where it says, so it raises an alert. The approved survey, in green, is left alone.*
+
+**Status:** complete. All planned phases are built, measured and documented. Two performance targets are missed, and are reported as such.
+
+## The problem
+
+A drone at 20 m/s covers the last 2.5 km to a protected site in 125 seconds. In that time a system must find it, be sure that it is not a bird, check whether it is allowed to be there, and tell a person.
+
+No single sensor can do this:
+
+| Sensor | Good at | Blind spot |
+|---|---|---|
+| Radar | Distance and speed, day and night | Hovering drones; birds look like drones |
+| Radio receiver | Hears a drone's control link; birds never transmit | Drones that fly without transmitting |
+| Microphones | Need no light and no transmission | Reach only about 200 m; wind and noise |
+| Camera and infrared | Accurate direction; can follow a hovering drone | Fog, rain and night; must be told where to look |
+
+## The research question
+
+> How much does multi-sensor fusion improve detection of unauthorised drones over the best single sensor, and does it still hold when drones are radio-silent, hovering, or hidden among birds?
+
+| Hypothesis | Answer |
+|---|---|
+| **H1** Combining four sensors tracks better than radar alone | **Supported** |
+| **H2** Estimating whether a drone is transmitting keeps silent drones tracked | **Supported**, but simply ignoring silence does as well |
+| **H3** Rotor signatures in the radar echo cut false alerts from birds | **Not supported** |
+
+**The central idea.** Usual tracking logic lowers its confidence whenever a sensor misses a target. For a radio receiver that is wrong: silence may mean "no drone", or "a drone that is not transmitting". Here each track carries two probabilities, that the object exists and that it is transmitting, so a silent drone is recognised as silent instead of being dropped.
+
+The mathematics is not new. The contribution is applying it to drones and measuring it against simpler choices; [Literature sources](docs/08-literature-sources.md) names the closest earlier work.
+
+## How it works
+
+```mermaid
+flowchart LR
+  W[Simulated world:<br/>drones, birds, hills, weather] --> S[Four sensors and an<br/>identity receiver]
+  S --> T[Tracker: where is it,<br/>is it real, is it transmitting?]
+  T --> C[Classifier: drone,<br/>bird or aircraft?]
+  C --> A[Permission check<br/>and threat score]
+  A --> O[Alerts and<br/>operator console]
+  W -. truth .-> E[Scoring]
+  T & A --> E
+```
+
+1. **World.** Moves every object and alone knows the truth.
+2. **Sensors.** Report what real ones might: noisy, late, sometimes missing, sometimes false. Each follows a published type of equation, with assumed values for a generic device.
+3. **Tracker.** Weighs all plausible pairings of reports and tracks (JPDA), and runs three motion models together (steady, manoeuvre, hover).
+4. **Classifier.** Combines how the object moves, the pattern its rotors or wings leave in the radar echo, and whether a radio signal comes from its direction.
+5. **Permission check.** Compares each drone with the approved flights. An identity counts only if it matches where the drone really is.
+6. **Alerts.** Give a threat level and the reasons for it.
+7. **Scoring.** Compares the recording with the truth afterwards.
+
+**Steps 3 to 6 can never read the truth.** An automated test and an import check enforce this. Without it, no result here would mean anything.
+
+## Results
 
 | Result so far | Value |
 |---|---|
