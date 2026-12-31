@@ -147,4 +147,5 @@ All share the site in `scenarios/common/`. Weather, terrain and sensor faults ca
 | [Demonstration guide](docs/04-demonstration.md) | What to show in ten minutes, step by step |
 | [Verification](docs/05-verification.md) | Every requirement: met or missed, and the evidence |
 | [Defence questions](docs/06-defence-questions.md) | Likely questions, with short answers |
+| [Thesis outline](docs/07-thesis-outline.md) | Each chapter, and the evidence for it |
 | [Feasibility budget](docs/analysis/feasibility.py) | The arithmetic behind the performance targets: `python3 docs/analysis/feasibility.py` |

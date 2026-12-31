@@ -137,4 +137,4 @@ See the [defence questions](06-defence-questions.md).
 1. Install the project on the defence laptop and run `experiments/live_performance.py` there.
 2. Rehearse the demonstration, with Wi-Fi off, until it needs no notes.
 3. Answer the questions of section 3 aloud.
-4. Write the thesis. The results pages hold the tables, figures and limits for its chapters.
+4. Write the thesis, following the [outline](07-thesis-outline.md).
