@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Drone detection console</title>
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="/assets/index-BMGCz6aG.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-BM1Vv0yV.css">
+    <script type="module" crossorigin src="/assets/index-ye5OqGLw.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DKRhAyLV.css">
   </head>
   <body>
     <header id="bar">
@@ -34,17 +34,22 @@
     </header>
 
     <main>
+      <div id="ground">
       <section id="map" aria-label="Map">
         <div id="labels"></div>
         <p id="truth-banner" hidden>True positions shown. The system cannot see these.</p>
-        <div id="views" role="group" aria-label="View">
-          <button data-view="tilted">Tilted</button>
-          <button data-view="above">From above</button>
-          <button data-view="low">Low</button>
-        </div>
-        <label id="examiner"><input type="checkbox" id="truth" /> Show true positions</label>
         <div id="empty"><p>Choose a scenario above and press Start.</p></div>
       </section>
+      <div id="map-tools">
+        <div id="views" role="group" aria-label="View">
+          <button data-view="tilted">Tilted</button>
+          <button data-view="above">Above</button>
+          <button data-view="low">Low</button>
+        </div>
+        <p>Heights drawn 3 times taller</p>
+        <label id="examiner"><input type="checkbox" id="truth" /> <span><span class="extra">Show </span>true positions</span></label>
+      </div>
+      </div>
 
       <aside>
         <section id="alerts-panel" aria-live="polite">
