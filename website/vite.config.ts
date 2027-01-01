@@ -36,7 +36,13 @@ function shared(): Plugin {
           .slice(console.indexOf('<header id="bar">'), console.indexOf("<script"))
           .replace("Choose a scenario above and press Start.", "Fetching the recording.")
           .replace("<aside>", `${HINT}\n<aside>`);
-        return html
+        let charts = 0;
+        return (page.startsWith("documents/") ? html : html.replace(/<table>.*?<\/table>/gs, nameCells))
+          // A chart keeps a readable size on a phone, and is moved sideways instead.
+          .replace(
+            /<figure>(<img [^>]+>)/g,
+            (_, image: string) => `<figure><div class="chart" tabindex="0" role="region" aria-label="Chart ${++charts}">${image}</div>`,
+          )
           .replace("<!-- navigation -->", `<nav class="site" aria-label="Site"><a class="name" href="${up}/index.html">Drone detection</a>
             <button popovertarget="menu">Menu</button><ul id="menu" popover>${links}</ul></nav>`)
           .replace("</title>", '</title>\n    <meta name="theme-color" content="#1b2a33" />')
@@ -45,6 +51,19 @@ function shared(): Plugin {
       },
     },
   };
+}
+
+/** On a phone each row becomes a short list, so each cell carries its column's name, and the roles stay. */
+function nameCells(table: string): string {
+  const names = [...table.matchAll(/<th>(.*?)<\/th>/g)].map(([, name]) => name);
+  return table
+    .replace("<table>", '<table role="table">')
+    .replace(/<(thead|tbody)>/g, '<$1 role="rowgroup">')
+    .replaceAll("<th>", '<th role="columnheader">')
+    .replace(/<tr>(.*?)<\/tr>/gs, (_, cells: string) => {
+      let column = 0;
+      return `<tr role="row">${cells.replace(/<td/g, () => `<td role="cell" data-name="${names[column++]}"`)}</tr>`;
+    });
 }
 
 const HINT = `<div id="hint" hidden><button id="go-live">Simulate this live</button>
