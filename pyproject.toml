@@ -59,7 +59,7 @@ show_missing = true
 
 [tool.mypy]
 strict = true
-files = ["src", "tests", "experiments"]
+files = ["src", "tests", "experiments", "website/prepare.py"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
