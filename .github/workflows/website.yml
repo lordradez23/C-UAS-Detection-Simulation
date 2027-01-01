@@ -11,7 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - name: Keep Python for browsers between runs
@@ -27,8 +27,8 @@ jobs:
         run: npm ci --prefix console && npm ci --prefix website
       - name: Build
         run: npm run build --prefix website
-      - name: Install the test browser
-        run: npx playwright install --with-deps chromium
+      - name: Install the test browsers
+        run: npx playwright install --with-deps chromium firefox webkit
         working-directory: website
       - name: Test in a browser
         run: npm test
