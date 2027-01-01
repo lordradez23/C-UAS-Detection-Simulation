@@ -109,6 +109,8 @@ test.describe("on a phone", () => {
 });
 
 test("without 3D graphics the alerts and controls still work", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
@@ -121,4 +123,5 @@ test("without 3D graphics the alerts and controls still work", async ({ page }) 
   await expect(page.locator("#play")).toHaveText("Play");
   await page.locator("#alerts .head").first().click();
   await expect(page.locator("#track-panel")).toContainText("Distance");
+  expect(problems).toEqual([]);
 });
