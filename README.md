@@ -234,7 +234,7 @@ Each results page names the script that made its tables and figures.
 uv run pytest --cov
 ```
 
-There are 414 tests, covering 98% of the code. They, a strict type check and a style check run on every push. The sensor models are also compared with theory, and the tracker with the independent program [Stone Soup](https://github.com/dstl/Stone-Soup).
+There are 417 tests, covering 98% of the code. They, a strict type check and a style check run on every push. The sensor models are also compared with theory, and the tracker with the independent program [Stone Soup](https://github.com/dstl/Stone-Soup).
 
 Trained classifiers are included. Training them again needs PyTorch, a large download, and is optional:
 
