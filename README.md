@@ -19,7 +19,7 @@ It only detects. There is no jamming, spoofing or interception.
 | On the web | On a computer |
 |---|---|
 | **<https://c-uas-detection-simulation.vercel.app>** | `uv run cuas console` |
-| Nothing to install; tested in Chromium browsers such as Chrome and Edge | Works without internet |
+| Nothing to install; fits phones, tablets and computers; tested in the engines of Chrome, Firefox and Safari | Works without internet |
 | Recordings of all eight scenarios, or the real simulator running live inside the browser | The full program, with experiments and scoring |
 
 Both use the same simulator and the same map. The [website plan](docs/09-website-plan.md) explains how the web version was built.

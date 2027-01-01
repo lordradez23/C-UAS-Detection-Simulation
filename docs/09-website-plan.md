@@ -38,7 +38,7 @@ Each stage ends at a gate: something it must show before the next one starts.
 | 4 | Complete | Live 9 s after the click here, without the time to download; keeps up with five drones at 5 times real speed |
 | 5 | Complete | A test looks up every decimal and percentage on these pages in the README |
 | 6 | Complete | 13 documents; a test follows every link within the site, and checks that files linked in the repository exist |
-| 7 | Complete | 73 browser tests in `website/tests/` |
+| 7 | Complete | 75 browser tests in `website/tests/`; on GitHub also in the engines of Firefox and Safari |
 | 8 | Complete; updated by hand | <https://c-uas-detection-simulation.vercel.app>; see below |
 
 ### Stage 7: what the tests cover
@@ -49,7 +49,9 @@ Each stage ends at a gate: something it must show before the next one starts.
 - Every recording plays. One is also paused, moved to another time, and shown to refuse changes.
 - The simulator starts in the browser. In S7 it raises its first alert in the same second, on the same track, as on a computer. Then the radar is switched off and repaired, and fog is brought in.
 
-**Not tested:** real phones, and browsers other than Chromium. The phone test only uses a phone's screen size. Live simulation needs far more memory and computing power than a recording, so an old phone may manage only the recordings.
+**Other browsers.** GitHub runs the tests in the engines of Chrome, Firefox and Safari, including the live simulation. Its computers give Firefox no 3D graphics, so the map itself has not been seen in Firefox; everything around it has.
+
+**Not tested:** real phones. The phone tests use a phone's screen size and touch. Live simulation needs far more memory and computing power than a recording, so an old phone may manage only the recordings.
 
 ### Stage 8: where it is published
 
@@ -135,7 +137,8 @@ On every screen:
 - The map's own buttons are in a strip below it and hide nothing on the ground.
 - On touch screens, buttons and lists are at least 44 pixels high, the size that touch guidelines recommend.
 - A narrow map widens its view until the outer zone fits, and a track's label changes sides at the edge.
-- On phones, the links to other pages are behind one menu button.
+- On phones, the links to other pages are behind one menu button, tables become short lists, and charts keep a readable size and move sideways.
+- Alerts use the same marks as the map. They stand in one column beside the map, and in two below it on a tablet.
 
 ### The public website against the console on a computer
 
@@ -155,4 +158,4 @@ Both versions were given the same work and compared.
 
 The comparison found two faults, in both versions. Replaying a run that was still going could miss its last moments, and the newest run was not always first in the list. Both are repaired and have tests.
 
-Not tested: real phones, Safari and Firefox.
+This comparison was made in Chromium only, and not on a real phone.
