@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How it works, drone detection</title>
+    <meta name="description" content="From simulated world to alert, in seven steps" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./src/site.css" />
+  </head>
+  <body>
+    <!-- navigation -->
+<main>
+      <h1>How it works</h1>
+      <p class="lead">Drones and birds fly past simulated sensors. The system sees only what the sensors report, and has to work out the rest.</p>
+      <h2>From the sky to an alert</h2>
+      <ol class="steps">
+        <li><div><h3>World</h3><p>Moves every drone and bird over hills and buildings, in any weather. It alone knows the truth.</p></div></li>
+        <li><div><h3>Sensors</h3><p>Report what real ones might: noisy, late, sometimes missing, sometimes false. Each follows textbook equations, with assumed values for a generic device.</p></div></li>
+        <li><div><h3>Tracker</h3><p>Joins reports into tracks. It weighs all plausible pairings of reports and tracks, and runs three motion models together: steady flight, manoeuvre and hover.</p></div></li>
+        <li><div><h3>Classifier</h3><p>Decides between drone, bird and aircraft from how the object moves, the pattern its rotors or wings leave in the radar echo, and whether a radio signal comes from its direction.</p></div></li>
+        <li><div><h3>Permission check</h3><p>Compares each drone with the approved flights. An identity counts only if it matches where the drone really is.</p></div></li>
+        <li><div><h3>Alerts</h3><p>Give a threat level, and the reasons for it in words.</p></div></li>
+        <li><div><h3>Scoring</h3><p>Compares the recording with the truth afterwards.</p></div></li>
+      </ol>
+      <h2>Why four sensors</h2>
+      <div class="wide" tabindex="0" role="region" aria-label="The four sensors"><table>
+      <thead><tr><th>Sensor</th><th>Good at</th><th>Blind spot</th></tr></thead>
+      <tbody>
+      <tr><td>Radar</td><td>Distance and speed, day and night</td><td>Hovering drones; birds look like drones</td></tr>
+      <tr><td>Radio receiver</td><td>Hears a drone's control link; birds never transmit</td><td>Drones that fly without transmitting</td></tr>
+      <tr><td>Microphones</td><td>Need no light and no transmission</td><td>Reach only about 200 m; wind and noise</td></tr>
+      <tr><td>Camera and infrared</td><td>Accurate direction; can follow a hovering drone</td><td>Fog, rain and night; must be told where to look</td></tr>
+      </tbody></table></div>
+      <h2>The central idea: silence is not absence</h2>
+      <p>Usual tracking logic lowers its confidence whenever a sensor misses a target. For a radio receiver that is wrong. Silence may mean "no drone", or "a drone that is not transmitting".</p>
+      <p>Here each track carries two probabilities: that the object exists, and that it is transmitting. So a silent drone is recognised as silent instead of being dropped.</p>
+      <p>The mathematics is not new. The contribution is applying it to drones and measuring it against simpler choices. The <a href="./documents/sources.html">sources</a> name the closest earlier work.</p>
+      <h2>The system can never see the truth</h2>
+      <p>Steps 3 to 6 cannot read the true positions. An automated test and a check of the program's structure enforce this. Without it, no result here would mean anything.</p>
+      <p>On the simulation page you can tick "Show true positions" to compare them with what the system believes. They are shown to you only.</p>
+      <div class="actions"><a class="button first" href="./simulation.html">Open the simulation</a><a class="button" href="./documents/specification.html">Read the specification</a></div>
+
+    </main>
+    <!-- footer -->
+    
+  </body>
+</html>

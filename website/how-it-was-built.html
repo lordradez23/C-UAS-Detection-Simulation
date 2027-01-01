@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How it was built, drone detection</title>
+    <meta name="description" content="Ten phases, each with something it had to show" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./src/site.css" />
+  </head>
+  <body>
+    <!-- navigation -->
+<main>
+      <h1>How it was built</h1>
+      <p class="lead">Targets were written down before anything was measured, and never changed. Each phase ended at a gate: something it had to show before the work moved on.</p>
+      <p>Planning came first: <a href="./documents/requirements.html">what to build</a>, <a href="./documents/specification.html">exactly how it must behave</a>, and <a href="./documents/build-plan.html">in what order</a>.</p>
+      <h2>The ten phases</h2>
+      <ol class="steps from-zero">
+        <li><div><h3>Foundation</h3><p>Message formats, scenario files, repeatable random numbers and automatic checks. The same seed always gives the same recording.</p></div></li>
+        <li><div><h3>Thin slice</h3><p>One drone, one ideal radar, one tracker, one score: a working system from end to end.</p></div></li>
+        <li><div><h3>Radar</h3><p>A realistic radar with noise, clutter and a blind spot for slow objects, and a second, signal-level model. Both agree with theory to within 0.014. <a href="./documents/radar.html">Radar: full results</a></p></div></li>
+        <li><div><h3>Other sensors</h3><p>Radio receiver, microphones, camera, hills, buildings, weather and birds. All 21 checked points agree with their equations to within 0.007. <a href="./documents/other-sensors.html">Other sensors: full results</a></p></div></li>
+        <li><div><h3>Fusion</h3><p>The tracker that combines all four sensors. A hovering drone stays tracked 100% of the time, against 57% with the earlier radar-only tracker. <a href="./documents/fusion.html">Fusion: full results</a></p></div></li>
+        <li><div><h3>Classification</h3><p>Telling drones from birds, and a test on real radar echoes. Rotor signatures add 8.4 points of accuracy; the 90% target is missed. <a href="./documents/classification.html">Classification: full results</a></p></div></li>
+        <li><div><h3>Permission and alerts</h3><p>Approved flights, false identities, threat score and alerts. 0.15 false alerts per hour among 44 birds. <a href="./documents/alerts.html">Permission and alerts: full results</a></p></div></li>
+        <li><div><h3>Experiments</h3><p>Tests of the three hypotheses, of failures and of wrong assumptions. A tracker fault was found and repaired, and the experiments repeated on new seeds. <a href="./documents/experiments.html">Experiments: full results</a></p></div></li>
+        <li><div><h3>Console</h3><p>A live 3D map with alerts, sensor switches, weather and playback. 20 drones followed in real time; under 0.4 s from detection to screen. <a href="./documents/console.html">Console: full results</a></p></div></li>
+        <li><div><h3>Freeze</h3><p>Everything repeated from a clean copy, and every requirement checked: 53 "Must" requirements built, two of them short of their target. <a href="./documents/verification.html">Every requirement</a></p></div></li>
+        </ol>
+      <h2>And then this website</h2>
+      <p>The simulation page is not a copy. It runs the same program, unchanged, inside your browser. <a href="./documents/website-plan.html">How that was done</a></p>
+      <h2>Built with</h2>
+      <p>Python, NumPy and SciPy for the simulation, sensors and tracker, which were written for this project. scikit-learn and PyTorch train the classifiers. The map uses TypeScript and three.js. On this website Python runs through Pyodide.</p>
+      <p>The real radar echoes are <a href="https://zenodo.org/records/5511912">public measurements</a> by Karlsson, Jansson and Hämäläinen (CC BY 4.0).</p>
+
+    </main>
+    <!-- footer -->
+    
+  </body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Results, drone detection</title>
+    <meta name="description" content="Targets, hypotheses and limits, as measured" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./src/site.css" />
+  </head>
+  <body>
+    <!-- navigation -->
+<main>
+      <h1>Results</h1>
+      <p class="lead">Five of seven targets were met, and two of three hypotheses were supported. The targets were written down before anything was measured.</p>
+      <p>Ranges in brackets are 95% intervals. They cover chance within the simulation, not the difference between the simulation and a real site.</p>
+      <h2>Performance targets</h2>
+      <div class="wide" tabindex="0" role="region" aria-label="Performance targets"><table>
+      <thead><tr><th>Target</th><th>Result</th><th>Met?</th></tr></thead><tbody>
+      <tr><td>Drone at 20 m/s confirmed by 3.0 km in 90% of runs</td><td>99.7% of 385 runs</td><td class="yes">Yes</td></tr>
+      <tr><td>Drone at 40 m/s confirmed by 2.7 km in 90% of runs</td><td>99.5% of 385 runs</td><td class="yes">Yes</td></tr>
+      <tr><td>Horizontal error at 1–2 km no more than 15 m</td><td>3.2 m at 20 m/s, 3.8 m at 40 m/s</td><td class="yes">Yes</td></tr>
+      <tr><td>At most 1 false alert per hour, with 44 birds and no drone</td><td>0.15 per hour (0.03 to 0.44)</td><td class="yes">Yes</td></tr>
+      <tr><td>Alert within 10 s of confirmation in 90% of runs, drone transmitting</td><td>99.5% (98.1 to 99.9)</td><td class="yes">Yes</td></tr>
+      <tr><td>The same, drone that never transmits</td><td>8.3% (5.9 to 11.5); all are alerted on later, usually after 24 s</td><td class="no">No</td></tr>
+      <tr><td>Drone or bird, 90% balanced accuracy after 10 s</td><td>84.4% (81.6 to 87.4); above 90% up to 2 km</td><td class="no">No</td></tr>
+      </tbody></table></div>
+      <p>Both misses have the same cause. Beyond about 2 km the echo from the rotors sinks into the noise, and a silent drone and a bird are both a small moving dot.</p>
+
+      <h2>Combining sensors helps, mostly in two cases</h2>
+      <p>Averaged over eight scenarios the tracking error fell from 110.8 m to 102.5 m, a gain of 8.3 m (7.7 to 8.8). It was largest when a drone hovers (31.5 m) and when five arrive together (16.8 m). Elsewhere it was 2 to 5 m.</p>
+      <figure><img src="../docs/results/phase-7/fusion.png" alt="Extra tracking error in each scenario when sensors are removed; largest for stop and hover, and for five drones" loading="lazy" /><figcaption>Extra error in each scenario when sensors are removed.</figcaption></figure>
+
+      <h2>Silence is not absence</h2>
+      <p>Share of time that drones stayed tracked, by what the system concludes when it hears no radio signal from them:</p>
+      <div class="bars"><section><h3>None of five drones is silent</h3><dl><div class="row usual"><dt>Means absent (usual)</dt><dd class="amount" style="--share: 98.9%"></dd><dd>98.9%</dd></div><div class="row"><dt>Estimated (this project)</dt><dd class="amount" style="--share: 99.0%"></dd><dd>99.0%</dd></div><div class="row"><dt>Ignored</dt><dd class="amount" style="--share: 99.3%"></dd><dd>99.3%</dd></div></dl></section><section><h3>Two of five are silent</h3><dl><div class="row usual"><dt>Means absent (usual)</dt><dd class="amount" style="--share: 93.1%"></dd><dd>93.1%</dd></div><div class="row"><dt>Estimated (this project)</dt><dd class="amount" style="--share: 98.6%"></dd><dd>98.6%</dd></div><div class="row"><dt>Ignored</dt><dd class="amount" style="--share: 98.8%"></dd><dd>98.8%</dd></div></dl></section><section><h3>All five are silent</h3><dl><div class="row usual"><dt>Means absent (usual)</dt><dd class="amount" style="--share: 66.0%"></dd><dd>66.0%</dd></div><div class="row"><dt>Estimated (this project)</dt><dd class="amount" style="--share: 94.7%"></dd><dd>94.7%</dd></div><div class="row"><dt>Ignored</dt><dd class="amount" style="--share: 94.5%"></dd><dd>94.5%</dd></div></dl></section></div>
+      <p>The usual treatment is clearly wrong for silent drones. Ignoring silence tracks them as well as estimating it does. What the estimate adds is an answer to "is this drone transmitting?", which the operator sees.</p>
+
+      <h2>Rotor signatures did not cut false alerts</h2>
+      <p>Movement alone already gave none in 10 simulated hours, so there was nothing left to improve. The signatures do help to classify a track early: they add 8.4 points of accuracy.</p>
+      <figure><img src="../docs/results/phase-5/accuracy-vs-range.png" alt="Accuracy against range for motion, radar signature and both together; both is best at short range" loading="lazy" /><figcaption>Accuracy by range, for movement, radar signature, and both.</figcaption></figure>
+
+      <h2>Real radar echoes</h2>
+      <p>A separate model, trained only on simulated echoes, scored 77% to 90% on public recordings from a real 77 GHz radar, depending on the noise level assumed.</p>
+
+      <h2 id="limits">Limits</h2>
+      <ul>
+        <li><strong>The numbers do not predict a real site.</strong> Sensor values are assumed and the birds are simulated. Comparisons between configurations are the credible result.</li>
+        <li><strong>Losing the radar is the worst failure.</strong> Only the radar measures distance, so without it no new track can start.</li>
+        <li><strong>Vegetation moving twice as fast as assumed</strong> causes about 8 false alerts an hour with one drone, against a limit of 1.</li>
+        <li><strong>A drone hovering in fog or heavy rain</strong> is tracked only 55% of the time.</li>
+        <li><strong>A copied identity is accepted</strong> if the drone also sends its true position from inside the approved area.</li>
+      </ul>
+      <div class="actions"><a class="button first" href="./documents/experiments.html">Read the full experiments</a><a class="button" href="./documents/verification.html">See every requirement</a></div>
+
+    </main>
+    <!-- footer -->
+    
+  </body>
+</html>
