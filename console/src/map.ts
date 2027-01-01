@@ -111,6 +111,7 @@ export class ChartMap {
   private readonly placeLabels: { element: HTMLElement; at: THREE.Vector3 }[] = [];
   private sites = new Map<string, SensorSite>();
   private highlighted: string | null = null;
+  private shown = 0; // time of the last frame
 
   constructor(
     private readonly holder: HTMLElement,
@@ -206,8 +207,19 @@ export class ChartMap {
     }
   }
 
+  /** For a picture that is not to be moved: dragging and scrolling go to the page instead. */
+  freeze(): void {
+    this.controls.enabled = false;
+    this.renderer.domElement.style.touchAction = "auto";
+  }
+
   update(frame: Frame): void {
     this.clearMoving();
+    // After a jump in a recording, a trail would join places that were never joined.
+    if (frame.time < this.shown || frame.time > this.shown + 10) {
+      for (const mark of this.marks.values()) mark.path.length = 0;
+    }
+    this.shown = frame.time;
     const seen = new Set(frame.tracks.map((track) => track.track_id));
     for (const id of [...this.marks.keys()]) if (!seen.has(id)) this.forget(id);
     for (const track of frame.tracks) this.drawTrack(track, frame.time);
