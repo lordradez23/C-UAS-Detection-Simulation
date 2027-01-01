@@ -81,9 +81,12 @@ const page = openConsole(link, (setting) => {
 });
 goLive.addEventListener("click", async () => {
   if (!shown) return;
+  const name = goLive.textContent;
   goLive.disabled = true;
+  goLive.textContent = "Starting";
   await page.start(`scenario:${shown.name}`);
   goLive.disabled = false;
+  goLive.textContent = name;
 });
 
 const wanted = new URLSearchParams(location.search).get("scenario");
