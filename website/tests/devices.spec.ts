@@ -96,6 +96,17 @@ test.describe("on a phone", () => {
     await expect(page).toHaveURL(/results/);
   });
 
+  test("tables become lists, and charts keep a readable size", async ({ page }) => {
+    await page.goto("results.html");
+    const row = page.locator("tbody tr").first();
+    const [target, result] = [row.locator("td").nth(0), row.locator("td").nth(1)];
+    expect((await result.boundingBox())!.y).toBeGreaterThan((await target.boundingBox())!.y);
+    expect(await result.evaluate((cell) => getComputedStyle(cell, "::before").content)).toBe('"Result"');
+    await expect(page.getByRole("table")).toBeVisible();
+    await expect(page.getByRole("cell", { name: "99.7% of 385 runs" })).toBeVisible();
+    expect((await page.locator(".chart img").first().boundingBox())!.width).toBeGreaterThan(600);
+  });
+
   test("labels of tracks stay on the map", async ({ page }) => {
     await playing(page);
     const outside = await page.locator("#labels .track.unauthorised:visible").evaluateAll((all) =>
@@ -106,6 +117,13 @@ test.describe("on a phone", () => {
     );
     expect(outside).toBe(0);
   });
+});
+
+test("on an upright tablet the title does not cover the map", async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.goto("index.html");
+  const map = (await page.locator("#map").boundingBox())!;
+  expect((await page.locator(".title-block").boundingBox())!.y).toBeGreaterThanOrEqual(map.y + map.height - 1);
 });
 
 test("without 3D graphics the alerts and controls still work", async ({ page }) => {
