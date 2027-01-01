@@ -158,11 +158,9 @@ export class ChartMap {
   }
 
   private startDrawing(): THREE.WebGLRenderer | null {
-    try {
-      return new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
-    } catch {
-      return null;
-    }
+    // Asked for here, because the library reports an error to the browser if there is none.
+    const context = this.canvas.getContext("webgl2", { antialias: true, stencil: false });
+    return context && new THREE.WebGLRenderer({ canvas: this.canvas, context });
   }
 
   look(view: string): void {
