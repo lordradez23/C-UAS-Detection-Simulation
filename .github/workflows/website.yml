@@ -44,7 +44,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null)" = workflow ]; then
+          answer=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>&1) || true
+          echo "GitHub answers: $answer"
+          if [ "$answer" = workflow ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::Not published. In Settings, Pages, set Source to GitHub Actions, then run this again."
