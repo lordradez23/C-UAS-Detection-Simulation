@@ -1,0 +1,10 @@
+/* The links above every page. */
+nav.site { background: var(--ink); }
+nav.site ul { display: flex; flex-wrap: wrap; margin: 0; padding: 0 0.5rem; list-style: none; }
+nav.site a { display: block; padding: 0.7rem; color: #fff; text-decoration: none; border-bottom: 3px solid transparent; }
+nav.site a:hover { text-decoration: underline; }
+nav.site a[aria-current] { border-color: #fff; font-weight: 700; }
+nav.site a:focus-visible { outline-color: #fff; outline-offset: -4px; }
+@media (max-width: 600px) {
+  nav.site a { padding: 0.55rem 0.5rem; font-size: 0.93rem; }
+}
