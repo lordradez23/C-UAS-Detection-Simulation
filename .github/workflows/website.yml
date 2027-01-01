@@ -1,0 +1,71 @@
+name: Website
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      publish: ${{ steps.pages.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Keep Python for browsers between runs
+        uses: actions/cache@v6
+        with:
+          path: website/.cache
+          key: pyodide-${{ hashFiles('website/prepare.py') }}
+      - name: Install uv
+        run: pipx install uv
+      - name: Recordings, simulator and Python
+        run: uv run --locked python website/prepare.py
+      - name: Install locked dependencies
+        run: npm ci --prefix console && npm ci --prefix website
+      - name: Build
+        run: npm run build --prefix website
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+        working-directory: website
+      - name: Test in a browser
+        run: npm test
+        working-directory: website
+      - name: Is publishing switched on?
+        id: pages
+        if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null)" = workflow ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Not published. In Settings, Pages, set Source to GitHub Actions, then run this again."
+          fi
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outputs.ready == 'true'
+        with:
+          path: website/dist
+
+  publish:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency: pages
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
