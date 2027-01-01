@@ -7,6 +7,7 @@ import type { Area, Detection, Frame, SensorSite, Setting, Track } from "./messa
 
 export const HEIGHT_SCALE = 3;
 const TRAIL_POINTS = 60;
+const LEAST_ACROSS = 0.46; // half the width of the view, as a share of its distance
 const COLOURS = {
   land: 0xdfe8de,
   hill: 0xc3b48f,
@@ -113,6 +114,8 @@ export class ChartMap {
   private sites = new Map<string, SensorSite>();
   private highlighted: string | null = null;
   private aside = 0;
+  private symbolSize = 1;
+  private labelRoom = 0; // a track's label goes to the left of its symbol if there is less than this
   private shown = 0; // time of the last frame
 
   constructor(
@@ -288,7 +291,7 @@ export class ChartMap {
     const [x, y, z] = positionAt(track, time);
     const at = place(x, y, z);
     mark.sprite.material = this.symbols[status];
-    mark.sprite.scale.setScalar(status === "none" ? 0.022 : 0.03);
+    mark.sprite.scale.setScalar((status === "none" ? 0.022 : 0.03) * this.symbolSize);
     mark.sprite.position.copy(at);
 
     const { radii, axes } = track.uncertainty;
@@ -531,15 +534,26 @@ export class ChartMap {
     const visible = point.z < 1 && Math.abs(point.x) < 1.05 && Math.abs(point.y) < 1.05;
     element.hidden = !visible;
     if (!visible) return;
-    const x = ((point.x + 1) / 2) * this.holder.clientWidth + right;
+    const width = this.holder.clientWidth;
+    const x = ((point.x + 1) / 2) * width;
     const y = ((1 - point.y) / 2) * this.holder.clientHeight + down;
-    element.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    // A track's label changes sides at the edge. The name of a place only moves inwards.
+    const across =
+      right && x + right > width - this.labelRoom
+        ? `calc(${(x - right).toFixed(1)}px - 100%)`
+        : `min(${(x + right).toFixed(1)}px, ${width - 4}px - 100%)`;
+    element.style.transform = `translate(${across}, ${y.toFixed(1)}px)`;
   }
 
   private resize(): void {
     const { clientWidth: width, clientHeight: height } = this.holder;
     if (!width || !height) return;
     this.renderer?.setSize(width, height);
+    // A narrow map looks wider, so that the outer zone still fits across it.
+    const half = Math.max(Math.tan(THREE.MathUtils.degToRad(20)), (LEAST_ACROSS * height) / width);
+    this.camera.fov = Math.min(2 * THREE.MathUtils.radToDeg(Math.atan(half)), 75);
+    this.symbolSize = (Math.max(1, 560 / height) * half) / Math.tan(THREE.MathUtils.degToRad(20));
+    this.labelRoom = 8.5 * parseFloat(getComputedStyle(document.documentElement).fontSize);
     this.camera.setViewOffset(width, height, -this.aside * width, 0, width, height);
   }
 }
