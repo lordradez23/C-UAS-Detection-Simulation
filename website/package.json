@@ -1,0 +1,24 @@
+{
+  "name": "cuas-website",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "documents": "node documents.mjs",
+    "build": "node documents.mjs && tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.20.8",
+    "marked": "^18.4.5",
+    "mermaid": "^13.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
+  }
+}
