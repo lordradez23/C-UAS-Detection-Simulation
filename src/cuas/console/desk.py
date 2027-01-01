@@ -78,6 +78,7 @@ class Console:
                 scenario = scenario.model_copy(update={"seed": wanted.seed})
             stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
             name = f"live/{scenario.name}-{scenario.seed}-{stamp}"
+            self._end_present()  # before the new one begins, so that the new one is the newest
             source = LiveRun(scenario, self._runs / name, wanted.rf_silence)
         else:
             name = str(wanted.recording)

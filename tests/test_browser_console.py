@@ -77,6 +77,14 @@ def test_a_run_still_going_is_shown_again_in_full(console: BrowserConsole) -> No
     assert again["detections"][-5:] == reached["detections"][-5:]  # the newest are the last
 
 
+def test_the_newest_run_is_offered_first(console: BrowserConsole) -> None:
+    for scenario in ("s7-five-drones", "s2-fast-low", "s3-radio-silent"):
+        console.start(json.dumps({"scenario": scenario}))
+        assert console.recordings()[0].startswith(f"live/{scenario}")
+        console.obey('{"do": "speed", "value": 20}')
+        until(console, lambda f: f["time"] > 10)
+
+
 def test_a_bad_start_leaves_the_present_run_going(console: BrowserConsole) -> None:
     console.start('{"scenario": "s2-fast-low"}')
     console.start('{"recording": "live/none"}')
