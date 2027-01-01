@@ -47,7 +47,7 @@ Each stage ends at a gate: something it must show before the next one starts.
 - Every recording plays. One is also paused, moved to another time, and shown to refuse changes.
 - The simulator starts in the browser. In S7 it raises its first alert in the same second, on the same track, as on a computer. Then the radar is switched off and repaired, and fog is brought in.
 
-**Not tested:** real phones, and browsers other than Chromium. The phone test only uses a phone's screen size. Live simulation needs several hundred megabytes of memory, so an old phone may manage only the recordings.
+**Not tested:** real phones, and browsers other than Chromium. The phone test only uses a phone's screen size. Live simulation needs far more memory and computing power than a recording, so an old phone may manage only the recordings.
 
 ### Stage 8: switching publishing on
 
