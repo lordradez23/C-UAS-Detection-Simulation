@@ -63,3 +63,22 @@ def test_a_run_can_be_shown_again(console: BrowserConsole) -> None:
 @pytest.mark.parametrize("wanted", ['{"scenario": "../secret"}', "{}", '{"seed": -1}', "no"])
 def test_a_bad_start_is_explained(console: BrowserConsole, wanted: str) -> None:
     assert "could not start" in json.loads(console.start(wanted))["message"]
+
+
+def test_a_run_still_going_is_shown_again_in_full(console: BrowserConsole) -> None:
+    console.start('{"scenario": "s7-five-drones"}')
+    console.obey('{"do": "speed", "value": 20}')
+    reached = until(console, lambda f: f["time"] > 20 and len(f["detections"]) > 5)
+    (name,) = console.recordings()
+    console.start(json.dumps({"recording": name}))
+    console.obey('{"do": "pause"}')
+    console.obey(json.dumps({"do": "seek", "time": reached["time"] + 0.001}))  # it is rounded
+    again = json.loads(console.frame() or "")
+    assert again["detections"][-5:] == reached["detections"][-5:]  # the newest are the last
+
+
+def test_a_bad_start_leaves_the_present_run_going(console: BrowserConsole) -> None:
+    console.start('{"scenario": "s2-fast-low"}')
+    console.start('{"recording": "live/none"}')
+    assert console.obey('{"do": "weather", "weather": {}}') is None
+    until(console, lambda f: f["time"] > 0.5)

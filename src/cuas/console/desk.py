@@ -84,12 +84,19 @@ class Console:
             folder = self.recordings().get(name)
             if folder is None:
                 raise KeyError(f"no recording is called '{name}'")
+            if self.session is not None and self.session.name == name:
+                self._end_present()  # its last moments may not have been written yet
             source = Replay(folder)
         with self._lock:
             old, self.session = self.session, Session(source, name, threaded=self._threaded)
         if old is not None:
             old.close()
         return self.session
+
+    def _end_present(self) -> None:
+        """It stays on screen, stopped, until the next one takes its place."""
+        if self.session is not None:
+            self.session.close()
 
     def close(self) -> None:
         with self._lock:
