@@ -99,7 +99,8 @@ export class ChartMap {
   onSelect: (track: number) => void = () => {};
   selected: number | null = null;
 
-  private readonly renderer = new THREE.WebGLRenderer({ antialias: true });
+  private readonly canvas = document.createElement("canvas");
+  private readonly renderer = this.startDrawing(); // none if the browser has no 3D graphics
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(40, 1, 10, 60000);
   private readonly controls: OrbitControls;
@@ -118,14 +119,21 @@ export class ChartMap {
     private readonly holder: HTMLElement,
     private readonly labels: HTMLElement,
   ) {
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    holder.prepend(this.renderer.domElement);
+    this.renderer?.setPixelRatio(Math.min(devicePixelRatio, 2));
+    holder.prepend(this.canvas);
+    if (!this.renderer) {
+      const note = document.createElement("p");
+      note.id = "no-map";
+      note.textContent =
+        "This browser cannot draw the 3D map, so only the names are shown. Everything else works.";
+      holder.append(note);
+    }
     this.scene.background = new THREE.Color(COLOURS.land);
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0xb8c4b8, 2.6));
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
     sun.position.set(-3000, 5000, -2000);
     this.scene.add(sun, this.fixed, this.moving);
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.maxPolarAngle = Math.PI / 2 - 0.03;
     this.controls.minDistance = 200;
     this.controls.maxDistance = 16000;
@@ -144,6 +152,14 @@ export class ChartMap {
     this.look("tilted");
     new ResizeObserver(() => this.resize()).observe(holder);
     this.resize();
+  }
+
+  private startDrawing(): THREE.WebGLRenderer | null {
+    try {
+      return new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
+    } catch {
+      return null;
+    }
   }
 
   look(view: string): void {
@@ -211,7 +227,7 @@ export class ChartMap {
   /** For a picture that is not to be moved: dragging and scrolling go to the page instead. */
   freeze(): void {
     this.controls.enabled = false;
-    this.renderer.domElement.style.touchAction = "auto";
+    this.canvas.style.touchAction = "auto";
   }
 
   /** Moves the middle of the picture right by a share of its width, to make room on the left. */
@@ -260,7 +276,7 @@ export class ChartMap {
 
   render(): void {
     this.controls.update();
-    this.renderer.render(this.scene, this.camera);
+    this.renderer?.render(this.scene, this.camera);
     for (const { element, at } of this.placeLabels) this.pin(element, at, 0, -4);
     for (const mark of this.marks.values()) this.pin(mark.label, mark.sprite.position, 14, -10);
   }
@@ -523,7 +539,7 @@ export class ChartMap {
   private resize(): void {
     const { clientWidth: width, clientHeight: height } = this.holder;
     if (!width || !height) return;
-    this.renderer.setSize(width, height);
+    this.renderer?.setSize(width, height);
     this.camera.setViewOffset(width, height, -this.aside * width, 0, width, height);
   }
 }
