@@ -1,6 +1,6 @@
 // Everything around the map: alerts, the selected track, sensors and conditions.
 
-import type { Alert, Frame, SensorSite, Setting, Track, Weather } from "./messages";
+import type { Frame, SensorSite, Setting, Track, Weather } from "./messages";
 
 type Send = (command: Record<string, unknown>) => void;
 
@@ -33,23 +33,16 @@ function refresh(holder: HTMLElement, key: string, build: () => Node[]): void {
   holder.replaceChildren(...build());
 }
 
-const LEVEL_SHAPE = {
-  high: "M10 1 L19 18 L1 18 Z",
-  medium: "M10 1 L19 10 L10 19 L1 10 Z",
-  low: "M10 3 A7 7 0 1 0 10.01 3 Z",
-};
+const WINDS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
 
-function shape(level: Alert["level"]): SVGSVGElement {
-  const space = "http://www.w3.org/2000/svg";
-  const picture = document.createElementNS(space, "svg");
-  picture.setAttribute("viewBox", "0 0 20 20");
-  picture.setAttribute("aria-hidden", "true");
-  const path = document.createElementNS(space, "path");
-  path.setAttribute("d", LEVEL_SHAPE[level]);
-  picture.append(path);
-  return picture;
+/** Where a track is now, as seen from the protected site. */
+function whereabouts(track: Track): string {
+  const [east, north] = track.state;
+  const wind = WINDS[(Math.round(Math.atan2(east, north) / (Math.PI / 4)) + 8) % 8];
+  return `${(Math.hypot(east, north) / 1000).toFixed(1)} km ${wind}`;
 }
 
+/** Each alert is laid out like a flight progress strip, with the number that its track has on the map. */
 export function showAlerts(
   frame: Frame,
   selected: number | null,
@@ -60,32 +53,40 @@ export function showAlerts(
     frame.alerts.map((a) => [a.alert_id, a.level, a.state, a.reasons.slice(0, 2)]),
     selected,
   ]);
-  refresh(find("#alerts"), key, () => {
+  const holder = find("#alerts");
+  refresh(holder, key, () => {
     if (!frame.alerts.length) return [make("li", "None. Nothing is judged to be an unauthorised drone.", "none")];
     return frame.alerts.map((alert) => {
       const item = make("li", "", `alert ${alert.level} ${alert.state}`);
       if (alert.track_id === selected) item.classList.add("chosen");
       const head = make("button", "", "head");
-      const title = make("strong", `${capital(alert.level)} threat, track ${alert.track_id}`);
-      const when = make("span", alert.state === "closed" ? "Closed" : `Since ${minutes(alert.raised_at)}`);
-      head.append(shape(alert.level), title, when);
+      const number = make("span", "", "number");
+      number.append(make("span", "Track ", "unseen"), String(alert.track_id));
+      const title = make("span", "", "title");
+      title.append(make("strong", `${capital(alert.level)} threat`), ` since ${minutes(alert.raised_at)}`);
+      head.append(number, title);
+      // The later reasons are figures that go out of date; the last line and the track panel have them live.
+      head.append(...alert.reasons.slice(0, 2).map((reason) => make("span", capital(reason), "reason")));
       head.addEventListener("click", () => select(alert.track_id));
-      const reasons = make("ul");
-      reasons.append(// The later reasons are figures that go out of date; the track panel has them live.
-        ...alert.reasons.slice(0, 2).map((reason) => make("li", capital(reason))));
-      item.append(head, reasons);
+      const place = make("span", "", "place");
+      place.dataset["track"] = String(alert.track_id);
+      place.setAttribute("aria-live", "off"); // it changes every second
+      item.append(head, place);
       if (alert.state === "open") {
-        const button = make("button", "Acknowledge");
+        const button = make("button", "Acknowledge", "answer");
         button.addEventListener("click", () =>
           send({ do: "acknowledge", alert_id: alert.alert_id }),
         );
         item.append(button);
-      } else if (alert.state === "acknowledged") {
-        item.append(make("p", "Acknowledged", "note"));
-      }
+      } else item.append(make("span", capital(alert.state), "answer"));
       return item;
     });
   });
+  for (const place of holder.querySelectorAll<HTMLElement>(".place")) {
+    const track = frame.tracks.find((each) => String(each.track_id) === place.dataset["track"]);
+    const text = track ? whereabouts(track) : "Not followed now";
+    if (place.textContent !== text) place.textContent = text;
+  }
 }
 
 const FACTOR = {

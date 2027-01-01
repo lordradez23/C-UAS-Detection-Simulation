@@ -62,8 +62,8 @@ test("the simulator runs in the browser, obeys, and agrees with the computer", a
   const first = page.locator("#alerts .alert .head").first();
   await expect(first).toBeVisible({ timeout: 40_000 });
   const { raised_at, track_id } = saved("s7-five-drones").frames.flatMap((frame) => frame.alerts)[0]!;
-  await expect(first).toContainText(`track ${track_id}`);
-  await expect(first).toContainText(`Since 0:${String(Math.floor(raised_at)).padStart(2, "0")}`);
+  await expect(first).toContainText(`Track ${track_id}`);
+  await expect(first).toContainText(`since 0:${String(Math.floor(raised_at)).padStart(2, "0")}`);
 
   await page.getByRole("button", { name: "Switch off: Radar" }).click();
   await expect(page.locator("#sensors .failed")).toContainText("Radar");
