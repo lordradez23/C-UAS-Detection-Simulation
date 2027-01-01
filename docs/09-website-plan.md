@@ -33,6 +33,72 @@ Each stage ends at a gate: something it must show before the next one starts.
 | Stage | State | Evidence |
 |---|---|---|
 | 1 | Complete | Below |
+| 2 | Complete | `tests/test_browser_console.py`; the live console's own tests still pass |
+| 3 | Complete | 8 recordings, 3.3 MB in all when compressed; `tests/test_saved.py` |
+| 4 | Complete | Live 9 s after the click here, without the time to download; keeps up with five drones at 5 times real speed |
+| 5 | Complete | A test looks up every decimal and percentage on these pages in the README |
+| 6 | Complete | 13 documents; a test follows every link within the site, and checks that files linked in the repository exist |
+| 7 | Complete | 45 browser tests in `website/tests/` |
+| 8 | Built; **needs one setting** | See below |
+
+### Stage 7: what the tests cover
+
+- Every page opens without errors, fits a computer and a phone screen, and passes an automated accessibility check.
+- Every recording plays. One is also paused, moved to another time, and shown to refuse changes.
+- The simulator starts in the browser. In S7 it raises its first alert in the same second, on the same track, as on a computer. Then the radar is switched off and repaired, and fog is brought in.
+
+**Not tested:** real phones, and browsers other than Chromium. The phone test only uses a phone's screen size. Live simulation needs several hundred megabytes of memory, so an old phone may manage only the recordings.
+
+### Stage 8: switching publishing on
+
+Only the owner of the repository can do this, once:
+
+1. On GitHub, open the repository's **Settings**, then **Pages**.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Open **Actions**, choose **Website**, and press **Run workflow**.
+
+The address will be <https://lordradez23.github.io/C-UAS-Detection-Simulation/>. After that, every change to the default branch is tested and published automatically.
+
+### How the parts fit together
+
+```mermaid
+flowchart LR
+  subgraph Shared
+    E[Simulator and tracker<br/>src/cuas]
+    M[Map and panels<br/>console/src]
+  end
+  E --> S[Server on this computer<br/>uv run cuas console] --> L[Console]
+  M --> L
+  E --> W[Python in the browser<br/>website/src/worker.ts] --> P[Simulation page]
+  E --> R[Recordings<br/>made when the site is built] --> P
+  M --> P
+```
+
+### Building it on a computer
+
+This needs [Node.js](https://nodejs.org) 22 or later as well as uv. The first step downloads 340 MB once.
+
+```bash
+uv run python website/prepare.py
+```
+
+```bash
+npm ci --prefix console
+```
+
+```bash
+npm ci --prefix website
+```
+
+```bash
+npm run build --prefix website
+```
+
+```bash
+npm run preview --prefix website
+```
+
+Then open <http://localhost:4173>.
 
 ### Stage 1: can a browser run it?
 
