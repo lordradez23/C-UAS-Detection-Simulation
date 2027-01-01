@@ -14,9 +14,9 @@ const button = find<HTMLButtonElement>("#watching button");
 const status = find("#watching output");
 map.freeze();
 
-// The title covers the left of the map on a wide screen, and nothing on a narrow one.
-const wide = matchMedia("(min-width: 721px)");
-const makeRoom = () => map.shift(wide.matches ? 0.16 : 0);
+// The title covers the left of the map on a wide screen, and little or nothing on an upright one.
+const wide = matchMedia("(min-width: 721px) and (orientation: landscape)");
+const makeRoom = () => map.shift(wide.matches ? 0.18 : 0);
 wide.addEventListener("change", makeRoom);
 makeRoom();
 
