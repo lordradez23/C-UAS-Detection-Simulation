@@ -1,0 +1,48 @@
+# Website Plan
+
+One repository, two ways to use the same project:
+
+| | On a computer | On the web |
+|---|---|---|
+| How to open it | `uv run cuas console` | A link, nothing to install |
+| Where the simulation runs | Python on that computer | The same Python, inside the visitor's browser |
+| Internet needed | No | To load the page; not while simulating |
+| Used for | Measurements, the defence | Sharing, and as a backup |
+
+**The website adds to the project and replaces nothing.** All measured results come from the version on a computer. Both use the same files for the simulation, the map and the panels, so a change to one reaches the other.
+
+There is no server behind the website. Each visitor runs their own simulation, so one person switching off the radar affects nobody else.
+
+## Stages
+
+Each stage ends at a gate: something it must show before the next one starts.
+
+| Stage | Build | Gate |
+|---|---|---|
+| **1. Prove it** | Run the unchanged simulator in a browser's Python | Faster than real time, and the same results as on a computer |
+| **2. Engine** | The console's session without a server or threads; a background worker that runs it | Same controls as the live console; tests pass |
+| **3. Recordings** | All eight scenarios saved as small files that play at once | Every scenario plays, pauses and seeks without Python |
+| **4. Simulation page** | The existing map and panels, fed by stage 2 or stage 3 | Sensors, weather and radio silence can be changed live |
+| **5. Project pages** | Home, how it works, results, how it was built | Every number agrees with the results files |
+| **6. Documents** | The requirements, plan, verification, sources and results, made into pages from the same files as in `docs/` | No second copy to keep up to date; no broken links |
+| **7. Checks** | Automated browser tests, at computer and phone size; accessibility | All pass, and run on every push |
+| **8. Publish** | Automatic publication on GitHub Pages | The public address shows the site |
+
+## Progress
+
+| Stage | State | Evidence |
+|---|---|---|
+| 1 | Complete | Below |
+
+### Stage 1: can a browser run it?
+
+Yes. [Pyodide](https://pyodide.org) is Python compiled for browsers, and it runs the simulator without any change to it. Measured in Node.js, which uses the same engine as Chrome, on a 4-core cloud computer:
+
+| Scenario | On a computer | In the browser's Python |
+|---|---|---|
+| S1, one drone, 180 s | 8.2 s | 10.0 to 13.2 s |
+| S7, five drones, 150 s | 10.1 s | 16.1 s |
+
+So it runs 9 to 18 times faster than real time.
+
+The results agree. For S1 both versions made the same 9,926 records, and no number differed by more than one part in a billion. The fingerprints of the two files do differ, because those last digits are rounded differently.
