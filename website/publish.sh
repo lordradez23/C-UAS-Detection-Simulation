@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the whole website on Vercel, which runs this on every push.
+# Builds the whole website on Vercel, which runs this at every publication.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

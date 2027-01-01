@@ -39,7 +39,7 @@ Each stage ends at a gate: something it must show before the next one starts.
 | 5 | Complete | A test looks up every decimal and percentage on these pages in the README |
 | 6 | Complete | 13 documents; a test follows every link within the site, and checks that files linked in the repository exist |
 | 7 | Complete | 46 browser tests in `website/tests/` |
-| 8 | Complete; automatic updates **need one permission** | <https://c-uas-detection-simulation.vercel.app>; see below |
+| 8 | Complete; updated by hand | <https://c-uas-detection-simulation.vercel.app>; see below |
 
 ### Stage 7: what the tests cover
 
@@ -55,7 +55,7 @@ The website is at <https://c-uas-detection-simulation.vercel.app>, on Vercel's f
 
 Vercel downloads this public repository and runs `website/publish.sh`, which takes about two minutes.
 
-**Updates are not automatic yet.** Vercel may only watch the repositories that the owner has chosen. To add this one:
+**Updates are made by hand:** a change to the repository reaches the website at the next publication. To make them automatic, let Vercel watch this repository:
 
 1. On GitHub, open **Settings** for the account, then **Applications**, and press **Configure** beside **Vercel**.
 2. Under **Repository access**, add `C-UAS-Detection-Simulation` and save.
