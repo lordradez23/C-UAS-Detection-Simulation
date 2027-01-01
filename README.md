@@ -12,7 +12,17 @@ It only detects. There is no jamming, spoofing or interception.
 
 **Status:** complete. All planned phases are built, measured and documented. Two performance targets are missed, and are reported as such.
 
-**Contents:** [Problem](#the-problem) · [Question](#the-research-question) · [How it works](#how-it-works) · [Scenarios](#the-eight-scenarios) · [How it was built](#how-it-was-built-from-start-to-finish) · [Results](#results) · [Limits](#limits) · [Run it](#run-it-yourself) · [Layout](#layout) · [Documents](#documents)
+**Contents:** [Two ways to use it](#two-ways-to-use-it) · [Problem](#the-problem) · [Question](#the-research-question) · [How it works](#how-it-works) · [Scenarios](#the-eight-scenarios) · [How it was built](#how-it-was-built-from-start-to-finish) · [Results](#results) · [Limits](#limits) · [Run it](#run-it-yourself) · [Layout](#layout) · [Documents](#documents)
+
+## Two ways to use it
+
+| On the web | On a computer |
+|---|---|
+| **<https://lordradez23.github.io/C-UAS-Detection-Simulation/>** | `uv run cuas console` |
+| Nothing to install; tested in Chromium browsers such as Chrome and Edge | Works without internet |
+| Recordings of all eight scenarios, or the real simulator running live inside the browser | The full program, with experiments and scoring |
+
+Both use the same simulator and the same map. The address works once publishing has been switched on, as the [website plan](docs/09-website-plan.md) explains.
 
 ## The problem
 
@@ -224,7 +234,7 @@ Each results page names the script that made its tables and figures.
 uv run pytest --cov
 ```
 
-There are 405 tests, covering 98% of the code. They, a strict type check and a style check run on every push. The sensor models are also compared with theory, and the tracker with the independent program [Stone Soup](https://github.com/dstl/Stone-Soup).
+There are 414 tests, covering 98% of the code. They, a strict type check and a style check run on every push. The sensor models are also compared with theory, and the tracker with the independent program [Stone Soup](https://github.com/dstl/Stone-Soup).
 
 Trained classifiers are included. Training them again needs PyTorch, a large download, and is optional:
 
@@ -245,6 +255,7 @@ The tests also write `build/traceability.md`, which lists the tests covering eac
 | `src/cuas/evaluate/` | Scoring against ground truth |
 | `src/cuas/console/` | Server for the operator console, and the finished web page |
 | `console/` | Source of that web page |
+| `website/` | The public website, which reuses the simulator and the console's map |
 | `scenarios/` | Scenario files |
 | `tests/` | Automated tests, named after the requirements they check |
 | `docs/` | Requirements, plans, results and defence material |
@@ -262,10 +273,11 @@ The tests also write `build/traceability.md`, which lists the tests covering eac
 | [Defence questions](docs/06-defence-questions.md) | Likely questions, with short answers |
 | [Thesis outline](docs/07-thesis-outline.md) | Each chapter, and the evidence for it |
 | [Literature sources](docs/08-literature-sources.md) | What to read for chapter 2, and how far each source was checked |
+| [Website plan](docs/09-website-plan.md) | How the same project runs on the web, in eight stages |
 | [Feasibility budget](docs/analysis/feasibility.py) | The arithmetic behind the performance targets: `python3 docs/analysis/feasibility.py` |
 
 ## Built with
 
-Python 3.12, NumPy and SciPy for the simulation, sensors and tracker, which were written for this project. scikit-learn and PyTorch train the classifiers. FastAPI serves the console, whose map uses TypeScript and three.js. The [specification](docs/02-SRS.md), section 3.4, says what was built and what was reused, and why.
+Python 3.12, NumPy and SciPy for the simulation, sensors and tracker, which were written for this project. scikit-learn and PyTorch train the classifiers. FastAPI serves the console, whose map uses TypeScript and three.js. On the website, Python runs through Pyodide. The [specification](docs/02-SRS.md), section 3.4, says what was built and what was reused, and why.
 
 The real radar echoes are [public measurements](https://zenodo.org/records/5511912) by Karlsson, Jansson and Hämäläinen (CC BY 4.0). They are not included here.
