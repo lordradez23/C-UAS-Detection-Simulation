@@ -73,15 +73,16 @@ const link: Link = {
 
 const hint = document.querySelector<HTMLElement>("#hint")!;
 const goLive = document.querySelector<HTMLButtonElement>("#go-live")!;
-let shown: Setting | null = null;
+let shown: Setting | null = null; // until then the button is hidden: it would not know what to start
 
 const page = openConsole(link, (setting) => {
   shown = setting;
   hint.hidden = setting.live;
 });
 goLive.addEventListener("click", async () => {
+  if (!shown) return;
   goLive.disabled = true;
-  await page.start(`scenario:${shown?.name ?? FIRST}`);
+  await page.start(`scenario:${shown.name}`);
   goLive.disabled = false;
 });
 

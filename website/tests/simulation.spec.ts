@@ -79,3 +79,17 @@ test("the simulator runs in the browser, obeys, and agrees with the computer", a
   await expect(page.locator("#clock")).toContainText("of");
   await expect(page.locator("#choice")).toHaveValue("saved:s2-fast-low");
 });
+
+test("going live before the recording has arrived cannot start another scenario", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route("**/recordings/s7-five-drones.json", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("simulation.html?scenario=s7-five-drones");
+  await expect(page.locator("#choice")).toHaveValue("saved:s7-five-drones");
+  await expect(page.locator("#go-live")).toBeHidden();
+  release();
+  await expect(page.locator("#go-live")).toBeVisible();
+});

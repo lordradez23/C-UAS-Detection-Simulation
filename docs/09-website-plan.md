@@ -38,7 +38,7 @@ Each stage ends at a gate: something it must show before the next one starts.
 | 4 | Complete | Live 9 s after the click here, without the time to download; keeps up with five drones at 5 times real speed |
 | 5 | Complete | A test looks up every decimal and percentage on these pages in the README |
 | 6 | Complete | 13 documents; a test follows every link within the site, and checks that files linked in the repository exist |
-| 7 | Complete | 45 browser tests in `website/tests/` |
+| 7 | Complete | 46 browser tests in `website/tests/` |
 | 8 | Built; **needs one setting** | See below |
 
 ### Stage 7: what the tests cover

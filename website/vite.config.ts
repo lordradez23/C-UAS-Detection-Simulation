@@ -44,7 +44,7 @@ function shared(): Plugin {
   };
 }
 
-const HINT = `<p id="hint"><button id="go-live">Simulate this live</button>
+const HINT = `<p id="hint" hidden><button id="go-live">Simulate this live</button>
   This is a recording. Live, you can switch sensors off and change the weather. The first time
   downloads about 35 MB.</p>`;
 
