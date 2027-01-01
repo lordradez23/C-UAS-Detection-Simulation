@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Drone detection for restricted airspace</title>
+    <meta name="description" content="A simulation of a system that finds unauthorised drones near a protected site, which you can run in your browser" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./src/site.css" />
+  </head>
+  <body>
+    <!-- navigation -->
+    <section id="opening" aria-label="The system at work">
+      <div id="map"><div id="labels" aria-hidden="true" inert></div></div>
+      <div id="watching"><output></output><button>Pause</button></div>
+      <div class="title-block">
+        <h1>Finding unauthorised drones near a protected site</h1>
+        <p>A complete simulation: radar, radio, microphones and a camera watch the sky together, tell drones from birds, and raise alerts that state their reasons.</p>
+        <div class="actions">
+          <a class="button first" href="./simulation.html">Open the simulation</a>
+          <a class="button" href="./results.html">See the results</a>
+        </div>
+      </div>
+    </section>
+<main>
+      <h2 id="problem">Two minutes to decide</h2>
+      <p>A drone at 20 m/s covers the last 2.5 km to a protected site in 125 seconds. In that time a system must find it, be sure that it is not a bird, check whether it is allowed to be there, and tell a person.</p>
+      <div class="approach">
+        <svg viewBox="0 0 900 130" role="img" aria-label="A line from 3 km to the site, to scale. The critical zone begins at 500 m. The drone takes 125 seconds from 3 km to there.">
+          <line x1="20" y1="60" x2="880" y2="60" stroke="#1b2a33" stroke-width="2" />
+          <rect x="736.7" y="48" width="143.3" height="24" fill="#b0005e" />
+          <path d="M20 46 L34 70 L6 70 Z" fill="#b0005e" />
+          <path d="M20 84 V92 H736 V84" fill="none" stroke="#4d5f68" stroke-width="1.5" />
+          <text x="40" y="38">Drone at 3 km</text>
+          <text x="378" y="122" text-anchor="middle">2.5 km, 125 seconds</text>
+          <text x="880" y="38" text-anchor="end">Critical zone, last 500 m</text>
+        </svg>
+      </div>
+      <p>No single sensor can do this. Each has a blind spot that another one covers.</p>
+      <div class="wide" tabindex="0" role="region" aria-label="The four sensors"><table>
+      <thead><tr><th>Sensor</th><th>Good at</th><th>Blind spot</th></tr></thead>
+      <tbody>
+      <tr><td>Radar</td><td>Distance and speed, day and night</td><td>Hovering drones; birds look like drones</td></tr>
+      <tr><td>Radio receiver</td><td>Hears a drone's control link; birds never transmit</td><td>Drones that fly without transmitting</td></tr>
+      <tr><td>Microphones</td><td>Need no light and no transmission</td><td>Reach only about 200 m; wind and noise</td></tr>
+      <tr><td>Camera and infrared</td><td>Accurate direction; can follow a hovering drone</td><td>Fog, rain and night; must be told where to look</td></tr>
+      </tbody></table></div>
+
+      <h2>The question</h2>
+      <p class="lead">How much does combining sensors improve detection of unauthorised drones over the best single sensor, and does it still hold when drones are radio-silent, hovering, or hidden among birds?</p>
+      <ul class="answers">
+        <li><strong class="yes">Supported</strong><p>Combining four sensors tracks better than radar alone. It helps most when a drone hovers or several arrive together.</p></li>
+        <li><strong class="yes">Supported</strong><p>Estimating whether a drone is transmitting keeps silent drones tracked: 94.7% of the time, against 66.0% with the usual treatment. Simply ignoring silence does as well.</p></li>
+        <li><strong class="no">Not supported</strong><p>Rotor signatures in the radar echo did not cut false alerts from birds, because movement alone already gave none.</p></li>
+      </ul>
+      <p><a href="./results.html">All results, including the two targets that were missed</a></p>
+
+      <h2>Try it yourself</h2>
+      <p>The <a href="./simulation.html">simulation page</a> plays all eight scenarios at once. It can also run the project's own program inside your browser, and then you can switch sensors off, bring in fog or rain, and see what the system loses.</p>
+      <p>Nothing is installed, and nothing you do is sent anywhere.</p>
+
+    </main>
+    <!-- footer -->
+    <script type="module" src="./src/home.ts"></script>
+  </body>
+</html>
