@@ -1,5 +1,6 @@
 // Everything around the map: alerts, the selected track, sensors and conditions.
 
+import { statusOf } from "./map";
 import type { Frame, SensorSite, Setting, Track, Weather } from "./messages";
 
 type Send = (command: Record<string, unknown>) => void;
@@ -42,15 +43,35 @@ function whereabouts(track: Track): string {
   return `${(Math.hypot(east, north) / 1000).toFixed(1)} km ${wind}`;
 }
 
-/** Each alert is laid out like a flight progress strip, with the number that its track has on the map. */
+// The same marks as on the map, so that an alert and its drone are easy to match.
+const MARK = {
+  unauthorised: "M10 1 L19 18 L1 18 Z",
+  undetermined: "M10 1 L19 10 L10 19 L1 10 Z",
+  authorised: "M10 2.5 A7.5 7.5 0 1 0 10.01 2.5 Z",
+  none: "M10 5 A5 5 0 1 0 10.01 5 Z",
+};
+
+function mark(status: keyof typeof MARK): SVGSVGElement {
+  const space = "http://www.w3.org/2000/svg";
+  const picture = document.createElementNS(space, "svg");
+  picture.setAttribute("viewBox", "0 0 20 20");
+  picture.setAttribute("aria-hidden", "true");
+  picture.setAttribute("class", `mark ${status}`);
+  const path = document.createElementNS(space, "path");
+  path.setAttribute("d", MARK[status]);
+  picture.append(path);
+  return picture;
+}
+
 export function showAlerts(
   frame: Frame,
   selected: number | null,
   send: Send,
   select: (track: number) => void,
 ): void {
+  const status = new Map(frame.tracks.map((track) => [track.track_id, statusOf(track)]));
   const key = JSON.stringify([
-    frame.alerts.map((a) => [a.alert_id, a.level, a.state, a.reasons.slice(0, 2)]),
+    frame.alerts.map((a) => [a.alert_id, a.level, a.state, a.reasons.slice(0, 2), status.get(a.track_id)]),
     selected,
   ]);
   const holder = find("#alerts");
@@ -60,25 +81,28 @@ export function showAlerts(
       const item = make("li", "", `alert ${alert.level} ${alert.state}`);
       if (alert.track_id === selected) item.classList.add("chosen");
       const head = make("button", "", "head");
-      const number = make("span", "", "number");
-      number.append(make("span", "Track ", "unseen"), String(alert.track_id));
-      const title = make("span", "", "title");
-      title.append(make("strong", `${capital(alert.level)} threat`), ` since ${minutes(alert.raised_at)}`);
-      head.append(number, title);
       // The later reasons are figures that go out of date; the last line and the track panel have them live.
-      head.append(...alert.reasons.slice(0, 2).map((reason) => make("span", capital(reason), "reason")));
+      const why = make("span", "", "why");
+      const reasons = alert.reasons.slice(0, 2).map((reason) => ` ${capital(reason)}.`);
+      why.append(make("strong", `${capital(alert.level)} threat.`), ...reasons);
+      head.append(
+        mark(status.get(alert.track_id) ?? "none"),
+        make("strong", `Track ${alert.track_id}`),
+        make("span", `since ${minutes(alert.raised_at)}`, "when"),
+        why,
+      );
       head.addEventListener("click", () => select(alert.track_id));
       const place = make("span", "", "place");
       place.dataset["track"] = String(alert.track_id);
       place.setAttribute("aria-live", "off"); // it changes every second
       item.append(head, place);
       if (alert.state === "open") {
-        const button = make("button", "Acknowledge", "answer");
+        const button = make("button", "Acknowledge");
         button.addEventListener("click", () =>
           send({ do: "acknowledge", alert_id: alert.alert_id }),
         );
         item.append(button);
-      } else item.append(make("span", capital(alert.state), "answer"));
+      } else item.append(make("span", capital(alert.state), "when"));
       return item;
     });
   });
