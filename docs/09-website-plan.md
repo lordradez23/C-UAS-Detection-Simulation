@@ -38,12 +38,14 @@ Each stage ends at a gate: something it must show before the next one starts.
 | 4 | Complete | Live 9 s after the click here, without the time to download; keeps up with five drones at 5 times real speed |
 | 5 | Complete | A test looks up every decimal and percentage on these pages in the README |
 | 6 | Complete | 13 documents; a test follows every link within the site, and checks that files linked in the repository exist |
-| 7 | Complete | 46 browser tests in `website/tests/` |
+| 7 | Complete | 73 browser tests in `website/tests/` |
 | 8 | Complete; updated by hand | <https://c-uas-detection-simulation.vercel.app>; see below |
 
 ### Stage 7: what the tests cover
 
 - Every page opens without errors, fits a computer and a phone screen, and passes an automated accessibility check.
+- The simulation and the home page fit eight screen sizes, from a 320 × 568 phone to a 2560 × 1440 screen. See "One layout for each kind of screen" below.
+- Without 3D graphics, the alerts and controls still work and the page says why there is no map.
 - Every recording plays. One is also paused, moved to another time, and shown to refuse changes.
 - The simulator starts in the browser. In S7 it raises its first alert in the same second, on the same track, as on a computer. Then the radar is switched off and repaired, and fog is brought in.
 
@@ -116,6 +118,24 @@ Yes. [Pyodide](https://pyodide.org) is Python compiled for browsers, and it runs
 So it runs 9 to 18 times faster than real time.
 
 The results agree. For S1 both versions made the same 9,926 records, and no number differed by more than one part in a billion. The fingerprints of the two files do differ, because those last digits are rounded differently.
+
+### One layout for each kind of screen
+
+The website and the console on a computer share one layout, so both changed.
+
+| Screen | Layout of the simulation |
+|---|---|
+| Upright phone or tablet | The map stays at the top while the page scrolls beneath it, so a change and its effect are seen together |
+| Phone on its side, small tablet on its side | The map stays on the left; alerts and controls scroll beside it |
+| Laptop | Map, alerts and controls all in view without scrolling |
+| Large screen or projector | The same, with larger text |
+
+On every screen:
+
+- The map's own buttons are in a strip below it and hide nothing on the ground.
+- On touch screens, buttons and lists are at least 44 pixels high, the size that touch guidelines recommend.
+- A narrow map widens its view until the outer zone fits, and a track's label changes sides at the edge.
+- On phones, the links to other pages are behind one menu button.
 
 ### The public website against the console on a computer
 
