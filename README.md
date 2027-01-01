@@ -18,11 +18,11 @@ It only detects. There is no jamming, spoofing or interception.
 
 | On the web | On a computer |
 |---|---|
-| **<https://lordradez23.github.io/C-UAS-Detection-Simulation/>** | `uv run cuas console` |
+| **<https://c-uas-detection-simulation.vercel.app>** | `uv run cuas console` |
 | Nothing to install; tested in Chromium browsers such as Chrome and Edge | Works without internet |
 | Recordings of all eight scenarios, or the real simulator running live inside the browser | The full program, with experiments and scoring |
 
-Both use the same simulator and the same map. The address works once publishing has been switched on, as the [website plan](docs/09-website-plan.md) explains.
+Both use the same simulator and the same map. The [website plan](docs/09-website-plan.md) explains how the web version was built.
 
 ## The problem
 

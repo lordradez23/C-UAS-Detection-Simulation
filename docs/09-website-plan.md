@@ -26,7 +26,7 @@ Each stage ends at a gate: something it must show before the next one starts.
 | **5. Project pages** | Home, how it works, results, how it was built | Every number agrees with the results files |
 | **6. Documents** | The requirements, plan, verification, sources and results, made into pages from the same files as in `docs/` | No second copy to keep up to date; no broken links |
 | **7. Checks** | Automated browser tests, at computer and phone size; accessibility | All pass, and run on every push |
-| **8. Publish** | Automatic publication on GitHub Pages | The public address shows the site |
+| **8. Publish** | Publication on Vercel | The public address shows the site |
 
 ## Progress
 
@@ -39,7 +39,7 @@ Each stage ends at a gate: something it must show before the next one starts.
 | 5 | Complete | A test looks up every decimal and percentage on these pages in the README |
 | 6 | Complete | 13 documents; a test follows every link within the site, and checks that files linked in the repository exist |
 | 7 | Complete | 46 browser tests in `website/tests/` |
-| 8 | Built; **needs one setting** | See below |
+| 8 | Complete; automatic updates **need one permission** | <https://c-uas-detection-simulation.vercel.app>; see below |
 
 ### Stage 7: what the tests cover
 
@@ -49,15 +49,19 @@ Each stage ends at a gate: something it must show before the next one starts.
 
 **Not tested:** real phones, and browsers other than Chromium. The phone test only uses a phone's screen size. Live simulation needs far more memory and computing power than a recording, so an old phone may manage only the recordings.
 
-### Stage 8: switching publishing on
+### Stage 8: where it is published
 
-Only the owner of the repository can do this, once:
+The website is at <https://c-uas-detection-simulation.vercel.app>, on Vercel's free plan. GitHub Pages was the first choice, but could not be switched on for this repository.
 
-1. On GitHub, open the repository's **Settings**, then **Pages**.
-2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-3. Open **Actions**, choose **Website**, and press **Run workflow**.
+Vercel downloads this public repository and runs `website/publish.sh`, which takes about two minutes.
 
-The address will be <https://lordradez23.github.io/C-UAS-Detection-Simulation/>. After that, every change to the default branch is tested and published automatically.
+**Updates are not automatic yet.** Vercel may only watch the repositories that the owner has chosen. To add this one:
+
+1. On GitHub, open **Settings** for the account, then **Applications**, and press **Configure** beside **Vercel**.
+2. Under **Repository access**, add `C-UAS-Detection-Simulation` and save.
+3. In the Vercel project `c-uas-detection-simulation`, open **Settings**, then **Git**, and connect the repository.
+
+After that, every change to the default branch is published. GitHub tests the website at the same time, but a failed test does not stop publication.
 
 ### How the parts fit together
 
