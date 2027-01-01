@@ -34,9 +34,12 @@ function shared(): Plugin {
         const console = readFileSync(resolve(here, "../console/index.html"), "utf8");
         const body = console
           .slice(console.indexOf('<header id="bar">'), console.indexOf("<script"))
-          .replace('<section id="controls">', `<section id="controls">\n${HINT}`);
+          .replace("Choose a scenario above and press Start.", "Fetching the recording.")
+          .replace("<aside>", `${HINT}\n<aside>`);
         return html
-          .replace("<!-- navigation -->", `<nav class="site" aria-label="Site"><ul>${links}</ul></nav>`)
+          .replace("<!-- navigation -->", `<nav class="site" aria-label="Site"><a class="name" href="${up}/index.html">Drone detection</a>
+            <button popovertarget="menu">Menu</button><ul id="menu" popover>${links}</ul></nav>`)
+          .replace("</title>", '</title>\n    <meta name="theme-color" content="#1b2a33" />')
           .replace("<!-- console -->", body)
           .replace("<!-- footer -->", FOOTER);
       },
@@ -44,9 +47,9 @@ function shared(): Plugin {
   };
 }
 
-const HINT = `<p id="hint" hidden><button id="go-live">Simulate this live</button>
-  This is a recording. Live, you can switch sensors off and change the weather. The first time
-  downloads about 35 MB.</p>`;
+const HINT = `<div id="hint" hidden><button id="go-live">Simulate this live</button>
+  <p>This is a recording. Live, you can switch sensors off and change the weather. The first time
+  downloads about 35 MB.</p></div>`;
 
 const FOOTER = `<footer class="site"><p>Final-year project: Design and Simulation of an Unauthorized
   UAV/Drone Detection System for Restricted Airspace Environments.</p>

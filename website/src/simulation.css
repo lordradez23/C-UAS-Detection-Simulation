@@ -1,6 +1,9 @@
 @import "./site-header.css";
 
-#hint { grid-column: 1 / -1; }
-#go-live { background: var(--ink); color: #fff; border-color: var(--ink); margin-right: 0.5rem; }
-#go-live:hover:not(:disabled) { background: var(--blue); }
+#hint { grid-area: hint; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; padding: 0.7rem 1rem; border-top: 1px solid var(--line); }
+#hint p { flex: 1 1 16rem; }
+#go-live { flex: none; background: var(--ink); color: #fff; border-color: var(--ink); }
+#go-live:disabled { background: var(--quiet); border-color: var(--quiet); }
+@media (hover: hover) { #go-live:hover:not(:disabled) { background: var(--blue); } }
 @media (min-width: 601px) { #choice { max-width: 21rem; } }
+@media (max-width: 600px) { #go-live { flex: 1 0 100%; } }

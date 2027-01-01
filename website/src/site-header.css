@@ -1,10 +1,24 @@
-/* The links above every page. */
-nav.site { background: var(--ink); }
-nav.site ul { display: flex; flex-wrap: wrap; margin: 0; padding: 0 0.5rem; list-style: none; }
-nav.site a { display: block; padding: 0.7rem; color: #fff; text-decoration: none; border-bottom: 3px solid transparent; }
-nav.site a:hover { text-decoration: underline; }
-nav.site a[aria-current] { border-color: #fff; font-weight: 700; }
-nav.site a:focus-visible { outline-color: #fff; outline-offset: -4px; }
-@media (max-width: 600px) {
-  nav.site a { padding: 0.55rem 0.5rem; font-size: 0.93rem; }
+/* The links above every page. On a narrow screen they are behind one button. */
+nav.site { background: var(--ink); color: #fff; }
+nav.site ul {
+  display: flex; flex-wrap: wrap; position: static; width: auto; height: auto; overflow: visible;
+  margin: 0; padding: 0 0.5rem; border: 0; background: none; color: inherit; list-style: none;
+}
+nav.site a { display: flex; align-items: center; min-height: 44px; padding: 0 0.7rem; color: #fff; text-decoration: none; border-block: 3px solid transparent; }
+nav.site a[aria-current] { border-bottom-color: #fff; font-weight: 700; }
+nav.site :focus-visible { outline-color: #fff; outline-offset: -4px; }
+nav.site .name, nav.site button { display: none; }
+@media (hover: hover) { nav.site a:hover { text-decoration: underline; } }
+
+/* A browser that cannot open the menu shows all the links instead. */
+@supports selector(:popover-open) {
+  @media (max-width: 700px) {
+    nav.site { display: flex; justify-content: space-between; }
+    nav.site .name { display: flex; font-weight: 700; padding-left: 1rem; }
+    nav.site button { display: block; min-height: 44px; padding: 0 1rem; border: 0; border-radius: 0; background: none; color: #fff; font: inherit; cursor: pointer; }
+    nav.site ul:not(:popover-open) { display: none; }
+    nav.site ul { display: block; position: absolute; inset: 44px 0 auto auto; width: min(18rem, 100%); padding: 0.3rem 0; background: var(--ink); color: #fff; border-top: 1px solid var(--quiet); }
+    nav.site li a { min-height: 48px; padding: 0 1.2rem; border-block: 0; border-left: 4px solid transparent; }
+    nav.site a[aria-current] { border-left-color: #fff; }
+  }
 }
