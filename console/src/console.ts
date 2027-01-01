@@ -118,8 +118,9 @@ export function openConsole(link: Link, started: (setting: Setting) => void = ()
   }
 
   async function start(value: string): Promise<void> {
-    choice.value = value;
     startButton.disabled = true;
+    if (!choice.options.length) await offer();
+    choice.value = value;
     try {
       const problem = await link.start(value);
       if (problem) tell(problem);

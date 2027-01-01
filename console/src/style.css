@@ -89,3 +89,10 @@ dd { text-align: right; font-variant-numeric: tabular-nums; }
   aside { border-left: 0; }
   #controls { grid-template-columns: 1fr; }
 }
+@media (max-width: 600px) {
+  .picker, #choice { width: 100%; max-width: 100%; }
+  .transport { flex-wrap: wrap; }
+  #views button { white-space: nowrap; }
+  #examiner { top: 0.8rem; bottom: auto; }
+  #truth-banner { top: 3rem; width: max-content; max-width: 90%; }
+}

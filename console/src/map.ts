@@ -111,6 +111,7 @@ export class ChartMap {
   private readonly placeLabels: { element: HTMLElement; at: THREE.Vector3 }[] = [];
   private sites = new Map<string, SensorSite>();
   private highlighted: string | null = null;
+  private aside = 0;
   private shown = 0; // time of the last frame
 
   constructor(
@@ -211,6 +212,12 @@ export class ChartMap {
   freeze(): void {
     this.controls.enabled = false;
     this.renderer.domElement.style.touchAction = "auto";
+  }
+
+  /** Moves the middle of the picture right by a share of its width, to make room on the left. */
+  shift(share: number): void {
+    this.aside = share;
+    this.resize();
   }
 
   update(frame: Frame): void {
@@ -517,8 +524,7 @@ export class ChartMap {
     const { clientWidth: width, clientHeight: height } = this.holder;
     if (!width || !height) return;
     this.renderer.setSize(width, height);
-    this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
+    this.camera.setViewOffset(width, height, -this.aside * width, 0, width, height);
   }
 }
 
