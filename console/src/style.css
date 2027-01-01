@@ -14,7 +14,7 @@ button, select {
   padding: 0.3rem 0.7rem;
   cursor: pointer;
 }
-button:hover:not(:disabled) { background: var(--land); }
+@media (hover: hover) { button:hover:not(:disabled, [aria-pressed="true"]) { background: var(--land); } }
 button:disabled { color: var(--quiet); border-color: var(--line); cursor: default; }
 button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
@@ -23,7 +23,7 @@ button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); 
 #bar label span { margin-right: 0.4rem; color: var(--quiet); }
 #choice { max-width: 26rem; }
 #start { background: var(--ink); color: #fff; border-color: var(--ink); }
-#start:hover:not(:disabled) { background: var(--blue); }
+@media (hover: hover) { #start:hover:not(:disabled) { background: var(--blue); } }
 .transport { display: flex; align-items: center; gap: 0.6rem; }
 #play { min-width: 5.6rem; }
 #clock { font-weight: 700; font-size: 1.2rem; font-variant-numeric: tabular-nums; margin-left: auto; }
@@ -34,7 +34,8 @@ main {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template: "map aside" minmax(0, 1fr) "controls aside" auto / minmax(0, 1fr) 22rem;
+  /* The website puts a hint between the map and the controls. Here that row is empty. */
+  grid-template: "map aside" minmax(0, 1fr) "hint aside" auto "controls aside" auto / minmax(0, 1fr) 22rem;
   border-top: 2px solid var(--ink);
 }
 #map { grid-area: map; }
@@ -81,18 +82,57 @@ dd { text-align: right; font-variant-numeric: tabular-nums; }
 #weather, #silence { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 #examiner { position: absolute; right: 0.8rem; bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
 #examiner input { width: 1.1rem; height: 1.1rem; accent-color: var(--ink); }
-#message { position: fixed; left: 50%; bottom: 1.2rem; translate: -50% 0; max-width: 36rem; background: var(--ink); color: #fff; padding: 0.6rem 1rem; border-radius: 3px; }
+#message { position: fixed; left: 50%; bottom: 1.2rem; translate: -50% 0; width: max-content; max-width: min(36rem, 100% - 2rem); z-index: 2; background: var(--ink); color: #fff; padding: 0.6rem 1rem; border-radius: 3px; }
 
-@media (max-width: 900px) {
+/* Fingers need bigger targets than a mouse. Below 16 px, a phone zooms in on a list that is opened. */
+@media (pointer: coarse), (max-width: 600px) {
+  button, select, #sensors button { min-height: 44px; }
+  select { font-size: max(1rem, 16px); }
+  #seek { height: 44px; }
+  #examiner { min-height: 44px; }
+  #examiner input { width: 1.5rem; height: 1.5rem; }
+  #weather, #silence, #views { gap: 0.5rem; }
+  .alert .head { min-height: 44px; }
+}
+
+/* Small tablets and phones on their side: the map stays, and the rest scrolls beside it. */
+@media (min-width: 601px) and (max-height: 560px), (min-width: 901px) and (max-width: 1180px) {
+  main {
+    container-type: size;
+    overflow-y: auto;
+    grid-template: "map hint" auto "map aside" auto "map controls" 1fr / minmax(0, 1fr) clamp(18rem, 40%, 24rem);
+  }
+  #map { position: sticky; top: 0; height: 100cqh; }
+  aside { overflow: visible; }
+  #hint, #controls { border-left: 1px solid var(--line); }
+  #controls { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  #views::after { display: none; }
+}
+
+/* Upright phones and tablets: the page scrolls under the map, so a change and its effect are seen together. */
+@media (max-width: 900px) and (min-height: 561px), (max-width: 600px) {
   body { height: auto; }
-  main { grid-template: "map" 60dvh "aside" auto "controls" auto / minmax(0, 1fr); }
+  main { display: flex; flex-direction: column; }
+  #map { position: sticky; top: 0; z-index: 1; flex: none; height: clamp(13rem, 46svh, 44rem); border-bottom: 1px solid var(--line); }
   aside { border-left: 0; }
-  #controls { grid-template-columns: 1fr; }
+  #controls { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Little room above the map: the words that the controls do not need are left to screen readers. */
+@media (max-width: 600px), (min-width: 601px) and (max-height: 560px) {
+  #bar { gap: 0.5rem 0.6rem; padding: 0.5rem 0.8rem; }
+  #bar h1, #bar label span, #mode { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .picker { flex: 1 1 0; min-width: 0; }
+  #choice { width: 100%; max-width: none; }
 }
 @media (max-width: 600px) {
-  .picker, #choice { width: 100%; max-width: 100%; }
-  .transport { flex-wrap: wrap; }
+  .picker { flex-basis: 60%; }
+  .transport { display: contents; }
+  #seek { order: 1; width: 100%; height: 32px; margin: 0; }
+  #late { order: 1; }
+  #views { flex-wrap: wrap; right: 0.8rem; bottom: 0.6rem; }
+  #views::after { order: -1; width: 100%; margin: 0; }
   #views button { white-space: nowrap; }
-  #examiner { top: 0.8rem; bottom: auto; }
-  #truth-banner { top: 3rem; width: max-content; max-width: 90%; }
+  #examiner { top: 0; bottom: auto; }
+  #truth-banner { top: 2.9rem; width: max-content; max-width: 94%; font-size: 0.87rem; }
 }
