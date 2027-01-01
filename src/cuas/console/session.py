@@ -205,9 +205,12 @@ class Replay:
 
 
 class Session:
-    """Runs a source in its own thread. All methods may be called from any other."""
+    """Runs a source in its own thread. All methods may be called from any other.
 
-    def __init__(self, source: Source, name: str) -> None:
+    A browser has no threads. There, ``threaded`` is false and the page calls ``tick``.
+    """
+
+    def __init__(self, source: Source, name: str, *, threaded: bool = True) -> None:
         self.name = name
         self._source = source
         self._lock = threading.Lock()
@@ -217,22 +220,28 @@ class Session:
         self._owed_s = 0.0  # simulated time still to run; below zero if slightly ahead
         self._lost_s = 0.0  # given up because the computer was too slow
         self.error: str | None = None
-        self._thread = threading.Thread(target=self._run, daemon=True, name="session")
-        self._thread.start()
+        self._before = clock.monotonic()
+        self._thread: threading.Thread | None = None
+        if threaded:
+            self._thread = threading.Thread(target=self._run, daemon=True, name="session")
+            self._thread.start()
 
     @property
     def setting(self) -> Json:
         return self._source.setting | {"live": self._source.live, "session": self.name}
 
     def _run(self) -> None:
+        while not self._stop.wait(TICK_S):
+            self.tick()
+
+    def tick(self) -> None:
+        """Move the source on by the real time that has passed since the last call."""
+        now = clock.monotonic()
+        elapsed, self._before = now - self._before, now
         try:
-            before = clock.monotonic()
-            while not self._stop.wait(TICK_S):
-                now = clock.monotonic()
-                elapsed, before = now - before, now
-                with self._lock:
-                    if self._playing and not self._source.finished:
-                        self._catch_up(now, elapsed)
+            with self._lock:
+                if self._playing and not self._source.finished:
+                    self._catch_up(now, elapsed)
         except Exception as error:
             self.error = f"{type(error).__name__}: {error}"
             raise
@@ -280,6 +289,7 @@ class Session:
 
     def close(self) -> None:
         self._stop.set()
-        self._thread.join(timeout=5)
+        if self._thread is not None:
+            self._thread.join(timeout=5)
         with self._lock:
             self._source.close()
