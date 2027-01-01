@@ -49,6 +49,8 @@ for (const [name, [width, height]] of Object.entries(screens)) {
         expect(box.left, box.name).toBeGreaterThanOrEqual(0);
         expect(box.right, box.name).toBeLessThanOrEqual(width);
       }
+      const ground = (await page.locator("#map").boundingBox())!;
+      for (const box of boxes.slice(6)) expect(box.top, `${box.name} on the map`).toBeGreaterThanOrEqual(ground.y + ground.height);
       const bar = boxes.slice(0, 6);
       for (const [i, a] of bar.entries()) {
         for (const b of bar.slice(i + 1)) {
