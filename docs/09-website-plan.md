@@ -116,3 +116,23 @@ Yes. [Pyodide](https://pyodide.org) is Python compiled for browsers, and it runs
 So it runs 9 to 18 times faster than real time.
 
 The results agree. For S1 both versions made the same 9,926 records, and no number differed by more than one part in a billion. The fingerprints of the two files do differ, because those last digits are rounded differently.
+
+### The public website against the console on a computer
+
+Both versions were given the same work and compared.
+
+| Compared | Result |
+|---|---|
+| The simulator the public site serves | The same files as in this project, byte for byte |
+| All 8 scenarios, once undisturbed and once with sensors failing, weather changing and the treatment of silence changing | The same alerts, tracks and sensor states at every second. Positions differ by at most 0.2 m, from rounding in the last digits |
+| Every control: start, pause, speed, views, turning and zooming the map, choosing a track, true positions, acknowledging, failing and repairing each of the 5 sensors, 5 kinds of weather, 3 treatments of silence | The same in both |
+| Radio silence in S3 | The usual way raises alerts on three tracks for one drone, this project's way on one, in both |
+| Replaying, jumping, changing scenario during a run | The same in both |
+| The simulator cannot be downloaded | The page says so, the recording keeps playing, and a second try works |
+| A phone-sized screen | Nothing is cut off, and the live simulation runs |
+
+**One difference remains: speed.** The browser's Python runs at about half the speed of ordinary Python. On the 4-core test computer, which was running a second browser at the same time, 1×, 2× and 5× kept up with five drones, but 10× reached about 8×. S5 and S6, with their many birds, run at only 4 to 7 times real time there. When the simulation cannot keep up, the page shows how far behind it is, and the results do not change.
+
+The comparison found two faults, in both versions. Replaying a run that was still going could miss its last moments, and the newest run was not always first in the list. Both are repaired and have tests.
+
+Not tested: real phones, Safari and Firefox.
